@@ -1,4 +1,4 @@
-package com.mercurary.backend.health;
+package com.mercury.backend.health;
 
 import java.time.LocalDateTime;
 import java.util.Map;
