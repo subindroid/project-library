@@ -1,0 +1,25 @@
+{
+    "documents": [
+        {
+            "authors": [
+                "양귀자"
+            ],
+            "contents": "양귀자 소설의 힘을 보여준 베스트셀러 『모순』. 1998년에 초판이 출간된 이후 132쇄를 찍으며 여전히 많은 사랑을 받고 있는 작품을, 오래도록 소장할 수 있는 양장본으로 새롭게 선보인다. 스물다섯 살 미혼여성 안진진을 통해 모순으로 가득한 우리의 인생을 들여다본다. 작가 특유의 섬세한 문장들로 여러 인물들의 삶을 생생하게 그려내고 있다.  시장에서 내복을 팔고 있는 억척스런 어머니와 행방불명 상태로 떠돌다 가끔씩 귀가하는 아버지, 조폭의 보스",
+            "datetime": "2013-04-01T00:00:00.000+09:00",
+            "isbn": "8998441012 9788998441012",
+            "price": 13000,
+            "publisher": "쓰다",
+            "sale_price": 11700,
+            "status": "정상판매",
+            "thumbnail": "https://search1.kakaocdn.net/thumb/R120x174.q85/?fname=http%3A%2F%2Ft1.daumcdn.net%2Flbook%2Fimage%2F1500252%3Ftimestamp%3D20260624111141",
+            "title": "모순",
+            "translators": [],
+            "url": "https://search.daum.net/search?w=bookpage&bookId=1500252&q=%EB%AA%A8%EC%88%9C"
+        }
+    ],
+    "meta": {
+        "is_end": true,
+        "pageable_count": 1,
+        "total_count": 1
+    }
+}

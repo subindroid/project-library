@@ -1,0 +1,220 @@
+{
+    "response": {
+        "request": {
+            "searchDt": "2026-10-30",
+            "format": "json"
+        },
+        "results": [
+            {
+                "result": {
+                    "date": "2026-10-30",
+                    "docs": []
+                }
+            },
+            {
+                "result": {
+                    "date": "2026-10-29",
+                    "docs": [
+                        {
+                            "doc": {
+                                "no": 1,
+                                "difference": 127,
+                                "baseWeekRank": 67,
+                                "pastWeekRank": 194,
+                                "bookname": "고양이 해결사 깜냥",
+                                "authors": "홍민정 동화 ;김재희 그림",
+                                "publisher": "창비",
+                                "publication_year": "2020",
+                                "isbn13": "9788936448950",
+                                "addition_symbol": "73810",
+                                "vol": "8",
+                                "class_no": "813.7",
+                                "class_nm": "문학 > 한국문학 > 소설",
+                                "bookImageURL": "https://image.aladin.co.kr/product/36670/38/cover200/8936448951_1.jpg",
+                                "bookDtlUrl": "https://data4library.kr/bookV?seq=7087444"
+                            }
+                        },
+                        {
+                            "doc": {
+                                "no": 2,
+                                "difference": 80,
+                                "baseWeekRank": 90,
+                                "pastWeekRank": 170,
+                                "bookname": "흔한남매 과학 탐험대",
+                                "authors": "원작: 흔한남매 ;임혜영",
+                                "publisher": "김영사",
+                                "publication_year": "2021",
+                                "isbn13": "9788934935193",
+                                "addition_symbol": "77400",
+                                "vol": "11",
+                                "class_no": "400",
+                                "class_nm": "자연과학 > 자연과학 > 자연과학",
+                                "bookImageURL": "https://image.aladin.co.kr/product/34553/89/cover200/8934935197_1.jpg",
+                                "bookDtlUrl": "https://data4library.kr/bookV?seq=6937593"
+                            }
+                        },
+                        {
+                            "doc": {
+                                "no": 3,
+                                "difference": 79,
+                                "baseWeekRank": 54,
+                                "pastWeekRank": 133,
+                                "bookname": "흔한남매의 흔한 호기심 :일상에서 만나는 과학 상식",
+                                "authors": "원작: 흔한남매 ;그림: 유난희",
+                                "publisher": "미래엔",
+                                "publication_year": "2020",
+                                "isbn13": "9791168411852",
+                                "addition_symbol": "77400",
+                                "vol": "6",
+                                "class_no": "400",
+                                "class_nm": "자연과학 > 자연과학 > 자연과학",
+                                "bookImageURL": "https://image.aladin.co.kr/product/29541/3/cover/k292837956_1.jpg",
+                                "bookDtlUrl": "https://data4library.kr/bookV?seq=6469920"
+                            }
+                        },
+                        {
+                            "doc": {
+                                "no": 4,
+                                "difference": 61,
+                                "baseWeekRank": 62,
+                                "pastWeekRank": 123,
+                                "bookname": "흔한남매 이상한 나라의 고전 읽기",
+                                "authors": "최재훈 글 ;정주연 그림",
+                                "publisher": "미래엔",
+                                "publication_year": "2022",
+                                "isbn13": "9791168412248",
+                                "addition_symbol": "74810",
+                                "vol": "1",
+                                "class_no": "813.5",
+                                "class_nm": "문학 > 한국문학 > 소설",
+                                "bookImageURL": "https://image.aladin.co.kr/product/29683/83/cover/k122838384_1.jpg",
+                                "bookDtlUrl": "https://data4library.kr/bookV?seq=6489268"
+                            }
+                        },
+                        {
+                            "doc": {
+                                "no": 5,
+                                "difference": 60,
+                                "baseWeekRank": 53,
+                                "pastWeekRank": 113,
+                                "bookname": "흔한남매 이상한 나라의 고전 읽기",
+                                "authors": "최재훈 글 ;정주연 그림",
+                                "publisher": "미래엔",
+                                "publication_year": "2022",
+                                "isbn13": "9791168415034",
+                                "addition_symbol": "74810",
+                                "vol": "3",
+                                "class_no": "813.5",
+                                "class_nm": "문학 > 한국문학 > 소설",
+                                "bookImageURL": "https://image.aladin.co.kr/product/31222/3/cover/k112831250_1.jpg",
+                                "bookDtlUrl": "https://data4library.kr/bookV?seq=6647602"
+                            }
+                        }
+                    ]
+                }
+            },
+            {
+                "result": {
+                    "date": "2026-10-28",
+                    "docs": [
+                        {
+                            "doc": {
+                                "no": 1,
+                                "difference": 92,
+                                "baseWeekRank": 86,
+                                "pastWeekRank": 178,
+                                "bookname": "고양이 해결사 깜냥",
+                                "authors": "홍민정 동화 ;김재희 그림",
+                                "publisher": "창비",
+                                "publication_year": "2020",
+                                "isbn13": "9788936448950",
+                                "addition_symbol": "73810",
+                                "vol": "8",
+                                "class_no": "813.7",
+                                "class_nm": "문학 > 한국문학 > 소설",
+                                "bookImageURL": "https://image.aladin.co.kr/product/36670/38/cover200/8936448951_1.jpg",
+                                "bookDtlUrl": "https://data4library.kr/bookV?seq=7087444"
+                            }
+                        },
+                        {
+                            "doc": {
+                                "no": 2,
+                                "difference": 79,
+                                "baseWeekRank": 59,
+                                "pastWeekRank": 138,
+                                "bookname": "위버멘쉬 :누구의 시선도 아닌, 내 의지대로 살겠다는 선언 ",
+                                "authors": "프리디리히 니체 지음 ;어나니머스 옮김",
+                                "publisher": "Rise(떠오름코퍼레이션)",
+                                "publication_year": "2025",
+                                "isbn13": "9791192372730",
+                                "addition_symbol": "03100",
+                                "vol": "",
+                                "class_no": "165.77",
+                                "class_nm": "철학 > 서양철학 > 독일, 오스트리아철학",
+                                "bookImageURL": "https://image.aladin.co.kr/product/35902/54/cover200/k962037084_1.jpg",
+                                "bookDtlUrl": "https://data4library.kr/bookV?seq=7020792"
+                            }
+                        },
+                        {
+                            "doc": {
+                                "no": 3,
+                                "difference": 75,
+                                "baseWeekRank": 78,
+                                "pastWeekRank": 153,
+                                "bookname": "흔한남매 과학 탐험대",
+                                "authors": "원작: 흔한남매 ;임혜영",
+                                "publisher": "김영사",
+                                "publication_year": "2021",
+                                "isbn13": "9788934935193",
+                                "addition_symbol": "77400",
+                                "vol": "11",
+                                "class_no": "400",
+                                "class_nm": "자연과학 > 자연과학 > 자연과학",
+                                "bookImageURL": "https://image.aladin.co.kr/product/34553/89/cover200/8934935197_1.jpg",
+                                "bookDtlUrl": "https://data4library.kr/bookV?seq=6937593"
+                            }
+                        },
+                        {
+                            "doc": {
+                                "no": 4,
+                                "difference": 64,
+                                "baseWeekRank": 62,
+                                "pastWeekRank": 126,
+                                "bookname": "흔한남매 이상한 나라의 고전 읽기",
+                                "authors": "최재훈 글 ;정주연 그림",
+                                "publisher": "미래엔",
+                                "publication_year": "2022",
+                                "isbn13": "9791168415034",
+                                "addition_symbol": "74810",
+                                "vol": "3",
+                                "class_no": "813.5",
+                                "class_nm": "문학 > 한국문학 > 소설",
+                                "bookImageURL": "https://image.aladin.co.kr/product/31222/3/cover/k112831250_1.jpg",
+                                "bookDtlUrl": "https://data4library.kr/bookV?seq=6647602"
+                            }
+                        },
+                        {
+                            "doc": {
+                                "no": 5,
+                                "difference": 55,
+                                "baseWeekRank": 66,
+                                "pastWeekRank": 121,
+                                "bookname": "흔한남매의 흔한 호기심 :일상에서 만나는 과학 상식",
+                                "authors": "원작: 흔한남매 ;그림: 유난희",
+                                "publisher": "미래엔",
+                                "publication_year": "2020",
+                                "isbn13": "9791168411852",
+                                "addition_symbol": "77400",
+                                "vol": "6",
+                                "class_no": "400",
+                                "class_nm": "자연과학 > 자연과학 > 자연과학",
+                                "bookImageURL": "https://image.aladin.co.kr/product/29541/3/cover/k292837956_1.jpg",
+                                "bookDtlUrl": "https://data4library.kr/bookV?seq=6469920"
+                            }
+                        }
+                    ]
+                }
+            }
+        ]
+    }
+}

@@ -1,0 +1,6 @@
+{
+  "response": {
+    "errCode": "libCodeErr",
+    "error": "도서관 코드를 확인하시기 바랍니다."
+  }
+}

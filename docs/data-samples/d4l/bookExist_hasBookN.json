@@ -1,0 +1,13 @@
+{
+    "response": {
+        "request": {
+            "isbn13": "9788972758624",
+            "libCode": "111148",
+            "format": "json"
+        },
+        "result": {
+            "hasBook": "N",
+            "loanAvailable": "N"
+        }
+    }
+}

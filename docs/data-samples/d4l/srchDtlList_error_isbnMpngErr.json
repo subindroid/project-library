@@ -1,0 +1,6 @@
+{
+    "response": {
+        "errCode": "isbnMpngErr",
+        "error": "ISBN에 해당하는 도서가 없습니다."
+    }
+}

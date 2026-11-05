@@ -1,0 +1,3618 @@
+{
+    "response": {
+        "request": {
+            "region": "11",
+            "startDt": "2026-09-01",
+            "endDt": "2026-09-30",
+            "gender": "1",
+            "age": "20",
+            "pageNo": 1,
+            "pageSize": 200,
+            "format": "json"
+        },
+        "resultNum": 200,
+        "numFound": 5000,
+        "docs": [
+            {
+                "doc": {
+                    "no": 1,
+                    "ranking": "1",
+                    "bookname": "절창 :구병모 장편소설 ",
+                    "authors": "지은이: 구병모",
+                    "publisher": "문학동네",
+                    "publication_year": "2025",
+                    "isbn13": "9791141602451",
+                    "addition_symbol": "03810",
+                    "vol": "",
+                    "class_no": "813.7",
+                    "class_nm": "문학 > 한국문학 > 소설",
+                    "bookImageURL": "https://image.aladin.co.kr/product/37172/36/cover200/k662031678_1.jpg",
+                    "bookDtlUrl": "https://data4library.kr/bookV?seq=7149374",
+                    "loan_count": "108"
+                }
+            },
+            {
+                "doc": {
+                    "no": 2,
+                    "ranking": "2",
+                    "bookname": "모순 :양귀자 장편소설 ",
+                    "authors": "지은이: 양귀자",
+                    "publisher": "쓰다",
+                    "publication_year": "2013",
+                    "isbn13": "9788998441012",
+                    "addition_symbol": "03810",
+                    "vol": "",
+                    "class_no": "813.62",
+                    "class_nm": "문학 > 한국문학 > 소설",
+                    "bookImageURL": "https://bookthumb-phinf.pstatic.net/cover/071/902/07190270.jpg?type=m1&udate=20170801",
+                    "bookDtlUrl": "https://data4library.kr/bookV?seq=1938053",
+                    "loan_count": "77"
+                }
+            },
+            {
+                "doc": {
+                    "no": 3,
+                    "ranking": "3",
+                    "bookname": "나는 소망한다 내게 금지된 것을 :양귀자 장편소설 ",
+                    "authors": "지은이: 양귀자",
+                    "publisher": "쓰다",
+                    "publication_year": "2019",
+                    "isbn13": "9788998441074",
+                    "addition_symbol": "03810",
+                    "vol": "",
+                    "class_no": "813.62",
+                    "class_nm": "문학 > 한국문학 > 소설",
+                    "bookImageURL": "https://image.aladin.co.kr/product/18936/52/cover/8998441071_1.jpg",
+                    "bookDtlUrl": "https://data4library.kr/bookV?seq=5395822",
+                    "loan_count": "75"
+                }
+            },
+            {
+                "doc": {
+                    "no": 4,
+                    "ranking": "4",
+                    "bookname": "홍학의 자리 :정해연 장편소설 ",
+                    "authors": "지은이: 정해연",
+                    "publisher": "문학동네",
+                    "publication_year": "2021",
+                    "isbn13": "9788954681155",
+                    "addition_symbol": "03810",
+                    "vol": "",
+                    "class_no": "813.7",
+                    "class_nm": "문학 > 한국문학 > 소설",
+                    "bookImageURL": "https://image.aladin.co.kr/product/27587/94/cover/8954681158_1.jpg",
+                    "bookDtlUrl": "https://data4library.kr/bookV?seq=6050062",
+                    "loan_count": "69"
+                }
+            },
+            {
+                "doc": {
+                    "no": 5,
+                    "ranking": "5",
+                    "bookname": "소년이 온다 :한강 장편소설 ",
+                    "authors": "지은이: 한강",
+                    "publisher": "창비",
+                    "publication_year": "2014",
+                    "isbn13": "9788936434120",
+                    "addition_symbol": "03810",
+                    "vol": "",
+                    "class_no": "813.62",
+                    "class_nm": "문학 > 한국문학 > 소설",
+                    "bookImageURL": "http://image.aladin.co.kr/product/4086/97/cover/8936434128_2.jpg",
+                    "bookDtlUrl": "https://data4library.kr/bookV?seq=2037399",
+                    "loan_count": "67"
+                }
+            },
+            {
+                "doc": {
+                    "no": 6,
+                    "ranking": "6",
+                    "bookname": "자몽살구클럽",
+                    "authors": "한로로 (HANRORO) (지은이)",
+                    "publisher": "어센틱",
+                    "publication_year": "2025",
+                    "isbn13": "9791199305304",
+                    "addition_symbol": "",
+                    "vol": "",
+                    "class_no": "",
+                    "class_nm": "",
+                    "bookImageURL": "https://image.aladin.co.kr/product/36808/37/cover200/k082030009_1.jpg",
+                    "bookDtlUrl": "https://data4library.kr/bookV?seq=7095794",
+                    "loan_count": "66"
+                }
+            },
+            {
+                "doc": {
+                    "no": 7,
+                    "ranking": "7",
+                    "bookname": "급류 :정대건 장편소설 ",
+                    "authors": "지은이: 정대건",
+                    "publisher": "민음사",
+                    "publication_year": "2022",
+                    "isbn13": "9788937473401",
+                    "addition_symbol": "04810",
+                    "vol": "",
+                    "class_no": "813.7",
+                    "class_nm": "문학 > 한국문학 > 소설",
+                    "bookImageURL": "https://image.aladin.co.kr/product/30769/24/cover/8937473402_1.jpg",
+                    "bookDtlUrl": "https://data4library.kr/bookV?seq=6614564",
+                    "loan_count": "63"
+                }
+            },
+            {
+                "doc": {
+                    "no": 8,
+                    "ranking": "8",
+                    "bookname": "물고기는 존재하지 않는다 :상실, 사랑 그리고 숨어 있는 삶의 질서에 관한 이야기 ",
+                    "authors": "룰루 밀러 지음 ;정지인 옮김",
+                    "publisher": "곰출판",
+                    "publication_year": "2021",
+                    "isbn13": "9791189327156",
+                    "addition_symbol": "03400",
+                    "vol": "",
+                    "class_no": "490.99",
+                    "class_nm": "자연과학 > 동물학 > 동물학",
+                    "bookImageURL": "https://image.aladin.co.kr/product/28465/73/cover/k092835920_1.jpg",
+                    "bookDtlUrl": "https://data4library.kr/bookV?seq=6360937",
+                    "loan_count": "61"
+                }
+            },
+            {
+                "doc": {
+                    "no": 9,
+                    "ranking": "9",
+                    "bookname": "작별하지 않는다 :한강 장편소설 ",
+                    "authors": "지은이: 한강",
+                    "publisher": "문학동네",
+                    "publication_year": "2021",
+                    "isbn13": "9788954682152",
+                    "addition_symbol": "03810",
+                    "vol": "",
+                    "class_no": "813.62",
+                    "class_nm": "문학 > 한국문학 > 소설",
+                    "bookImageURL": "https://image.aladin.co.kr/product/27877/5/cover/8954682154_1.jpg",
+                    "bookDtlUrl": "https://data4library.kr/bookV?seq=6086446",
+                    "loan_count": "59"
+                }
+            },
+            {
+                "doc": {
+                    "no": 10,
+                    "ranking": "10",
+                    "bookname": "지구에서 한아뿐 :정세랑 장편소설 ",
+                    "authors": "지은이: 정세랑",
+                    "publisher": "난다",
+                    "publication_year": "2019",
+                    "isbn13": "9791188862290",
+                    "addition_symbol": "03810",
+                    "vol": "",
+                    "class_no": "813.7",
+                    "class_nm": "문학 > 한국문학 > 소설",
+                    "bookImageURL": "https://image.aladin.co.kr/product/19804/82/cover/k072635131_1.jpg",
+                    "bookDtlUrl": "https://data4library.kr/bookV?seq=5446546",
+                    "loan_count": "58"
+                }
+            },
+            {
+                "doc": {
+                    "no": 11,
+                    "ranking": "11",
+                    "bookname": "여름은 고작 계절 :김서해 장편소설 ",
+                    "authors": "지은이: 김서해",
+                    "publisher": "위즈덤하우스",
+                    "publication_year": "2025",
+                    "isbn13": "9791171713929",
+                    "addition_symbol": "03810",
+                    "vol": "",
+                    "class_no": "813.7",
+                    "class_nm": "문학 > 한국문학 > 소설",
+                    "bookImageURL": "https://image.aladin.co.kr/product/36659/27/cover200/k712030086_1.jpg",
+                    "bookDtlUrl": "https://data4library.kr/bookV?seq=7086304",
+                    "loan_count": "57"
+                }
+            },
+            {
+                "doc": {
+                    "no": 12,
+                    "ranking": "12",
+                    "bookname": "혼모노 :성해나 소설집 ",
+                    "authors": "지은이: 성해나",
+                    "publisher": "창비",
+                    "publication_year": "2025",
+                    "isbn13": "9788936439743",
+                    "addition_symbol": "03810",
+                    "vol": "",
+                    "class_no": "813.7",
+                    "class_nm": "문학 > 한국문학 > 소설",
+                    "bookImageURL": "https://image.aladin.co.kr/product/36101/66/cover200/893643974x_1.jpg",
+                    "bookDtlUrl": "https://data4library.kr/bookV?seq=7035395",
+                    "loan_count": "52"
+                }
+            },
+            {
+                "doc": {
+                    "no": 13,
+                    "ranking": "13",
+                    "bookname": "파과 :구병모 장편소설 ",
+                    "authors": "지은이: 구병모",
+                    "publisher": "위즈덤하우스 미디어그룹",
+                    "publication_year": "2018",
+                    "isbn13": "9791162203620",
+                    "addition_symbol": "03810",
+                    "vol": "",
+                    "class_no": "813.7",
+                    "class_nm": "문학 > 한국문학 > 소설",
+                    "bookImageURL": "http://image.aladin.co.kr/product/14224/40/cover/k872532537_1.jpg",
+                    "bookDtlUrl": "https://data4library.kr/bookV?seq=3742540",
+                    "loan_count": "51"
+                }
+            },
+            {
+                "doc": {
+                    "no": 14,
+                    "ranking": "14",
+                    "bookname": "치즈 이야기 :조예은 소설 ",
+                    "authors": "지은이: 조예은",
+                    "publisher": "문학동네",
+                    "publication_year": "2025",
+                    "isbn13": "9791141602567",
+                    "addition_symbol": "03810",
+                    "vol": "",
+                    "class_no": "813.7",
+                    "class_nm": "문학 > 한국문학 > 소설",
+                    "bookImageURL": "https://image.aladin.co.kr/product/36890/78/cover200/k672030717_1.jpg",
+                    "bookDtlUrl": "https://data4library.kr/bookV?seq=7103568",
+                    "loan_count": "50"
+                }
+            },
+            {
+                "doc": {
+                    "no": 15,
+                    "ranking": "15",
+                    "bookname": "단 한 사람 :최진영 장편소설 ",
+                    "authors": "지은이: 최진영",
+                    "publisher": "한겨레엔",
+                    "publication_year": "2023",
+                    "isbn13": "9791160405750",
+                    "addition_symbol": "03810",
+                    "vol": "",
+                    "class_no": "813.7",
+                    "class_nm": "문학 > 한국문학 > 소설",
+                    "bookImageURL": "https://image.aladin.co.kr/product/32496/81/cover/k382935719_1.jpg",
+                    "bookDtlUrl": "https://data4library.kr/bookV?seq=6764215",
+                    "loan_count": "49"
+                }
+            },
+            {
+                "doc": {
+                    "no": 16,
+                    "ranking": "16",
+                    "bookname": "긴키 지방의 어느 장소에 대하여 :세스지 장편소설 ",
+                    "authors": "지은이: 세스지 ;옮긴이: 전선영",
+                    "publisher": "오팬하우스",
+                    "publication_year": "2025",
+                    "isbn13": "9791194654063",
+                    "addition_symbol": "03830",
+                    "vol": "",
+                    "class_no": "833.6",
+                    "class_nm": "문학 > 일본문학 > 소설",
+                    "bookImageURL": "https://image.aladin.co.kr/product/36160/30/cover200/k472038888_1.jpg",
+                    "bookDtlUrl": "https://data4library.kr/bookV?seq=7040759",
+                    "loan_count": "48"
+                }
+            },
+            {
+                "doc": {
+                    "no": 17,
+                    "ranking": "17",
+                    "bookname": "칵테일, 러브, 좀비 ",
+                    "authors": "지은이: 조예은",
+                    "publisher": "안전가옥",
+                    "publication_year": "2020",
+                    "isbn13": "9791190174756",
+                    "addition_symbol": "03810",
+                    "vol": "",
+                    "class_no": "813.7",
+                    "class_nm": "문학 > 한국문학 > 소설",
+                    "bookImageURL": "https://image.aladin.co.kr/product/23736/85/cover/k692639764_1.jpg",
+                    "bookDtlUrl": "https://data4library.kr/bookV?seq=5650149",
+                    "loan_count": "47"
+                }
+            },
+            {
+                "doc": {
+                    "no": 18,
+                    "ranking": "17",
+                    "bookname": "아무도 오지 않는 곳에서",
+                    "authors": "천선란 (지은이)",
+                    "publisher": "허블",
+                    "publication_year": "2025",
+                    "isbn13": "9791193078709",
+                    "addition_symbol": "",
+                    "vol": "",
+                    "class_no": "",
+                    "class_nm": "",
+                    "bookImageURL": "https://image.aladin.co.kr/product/37425/80/cover200/k242032998_1.jpg",
+                    "bookDtlUrl": "https://data4library.kr/bookV?seq=7162630",
+                    "loan_count": "47"
+                }
+            },
+            {
+                "doc": {
+                    "no": 19,
+                    "ranking": "19",
+                    "bookname": "종의 기원 =정유정 장편소설 /The origin of species ",
+                    "authors": "지은이: 정유정",
+                    "publisher": "은행나무",
+                    "publication_year": "2016",
+                    "isbn13": "9788956609959",
+                    "addition_symbol": "03810",
+                    "vol": "",
+                    "class_no": "813.7",
+                    "class_nm": "문학 > 한국문학 > 소설",
+                    "bookImageURL": "http://image.aladin.co.kr/product/7492/9/cover/8956609950_2.jpg",
+                    "bookDtlUrl": "https://data4library.kr/bookV?seq=3151708",
+                    "loan_count": "45"
+                }
+            },
+            {
+                "doc": {
+                    "no": 20,
+                    "ranking": "19",
+                    "bookname": "지구 끝의 온실 :김초엽 장편소설 ",
+                    "authors": "지은이: 김초엽",
+                    "publisher": "Giant Books(자이언트북스)",
+                    "publication_year": "2021",
+                    "isbn13": "9791191824001",
+                    "addition_symbol": "03810",
+                    "vol": "",
+                    "class_no": "813.7",
+                    "class_nm": "문학 > 한국문학 > 소설",
+                    "bookImageURL": "https://image.aladin.co.kr/product/27692/63/cover/k082733434_1.jpg",
+                    "bookDtlUrl": "https://data4library.kr/bookV?seq=6065686",
+                    "loan_count": "45"
+                }
+            },
+            {
+                "doc": {
+                    "no": 21,
+                    "ranking": "19",
+                    "bookname": "궤도 ",
+                    "authors": "지은이: 서맨사 하비 ;옮긴이: 송예슬",
+                    "publisher": "서해문집",
+                    "publication_year": "2025",
+                    "isbn13": "9791194413394",
+                    "addition_symbol": "03840",
+                    "vol": "",
+                    "class_no": "843.6",
+                    "class_nm": "문학 > 영미문학 > 소설",
+                    "bookImageURL": "https://image.aladin.co.kr/product/36599/6/cover200/k212030767_1.jpg",
+                    "bookDtlUrl": "https://data4library.kr/bookV?seq=7079323",
+                    "loan_count": "45"
+                }
+            },
+            {
+                "doc": {
+                    "no": 22,
+                    "ranking": "22",
+                    "bookname": "연매장 :팡팡 장편소설 ",
+                    "authors": "지은이: 팡팡 ;옮긴이: 문현선",
+                    "publisher": "문학동네",
+                    "publication_year": "2025",
+                    "isbn13": "9791141609962",
+                    "addition_symbol": "03820",
+                    "vol": "",
+                    "class_no": "823.7",
+                    "class_nm": "문학 > 중국문학 > 소설",
+                    "bookImageURL": "https://image.aladin.co.kr/product/36254/72/cover200/k322038527_1.jpg",
+                    "bookDtlUrl": "https://data4library.kr/bookV?seq=7051206",
+                    "loan_count": "44"
+                }
+            },
+            {
+                "doc": {
+                    "no": 23,
+                    "ranking": "23",
+                    "bookname": "이끼숲 :천선란 연작소설 ",
+                    "authors": "지은이: 천선란 ;일러스트: 점선면",
+                    "publisher": "자이언트북스",
+                    "publication_year": "2023",
+                    "isbn13": "9791191824216",
+                    "addition_symbol": "03810",
+                    "vol": "",
+                    "class_no": "813.7",
+                    "class_nm": "문학 > 한국문학 > 소설",
+                    "bookImageURL": "https://image.aladin.co.kr/product/31568/81/cover/k672832652_1.jpg",
+                    "bookDtlUrl": "https://data4library.kr/bookV?seq=6682814",
+                    "loan_count": "43"
+                }
+            },
+            {
+                "doc": {
+                    "no": 24,
+                    "ranking": "24",
+                    "bookname": "브람스를 좋아하세요 ",
+                    "authors": "프랑수아즈 사강 [지음] ;김남주 옮김",
+                    "publisher": "민음사",
+                    "publication_year": "2008",
+                    "isbn13": "9788937461798",
+                    "addition_symbol": "04800",
+                    "vol": "179",
+                    "class_no": "863",
+                    "class_nm": "문학 > 프랑스문학 > 소설",
+                    "bookImageURL": "https://bookthumb-phinf.pstatic.net/cover/045/694/04569434.jpg?type=m1&udate=20130412",
+                    "bookDtlUrl": "https://data4library.kr/bookV?seq=2374505",
+                    "loan_count": "42"
+                }
+            },
+            {
+                "doc": {
+                    "no": 25,
+                    "ranking": "24",
+                    "bookname": "오렌지와 빵칼 =청예 장편소설 /Orange and bread knife ",
+                    "authors": "지은이: 청예",
+                    "publisher": "허블",
+                    "publication_year": "2024",
+                    "isbn13": "9791193078259",
+                    "addition_symbol": "03810",
+                    "vol": "",
+                    "class_no": "813.7",
+                    "class_nm": "문학 > 한국문학 > 소설",
+                    "bookImageURL": "https://image.aladin.co.kr/product/34259/77/cover200/k852932962_1.jpg",
+                    "bookDtlUrl": "https://data4library.kr/bookV?seq=6901042",
+                    "loan_count": "42"
+                }
+            },
+            {
+                "doc": {
+                    "no": 26,
+                    "ranking": "26",
+                    "bookname": "괴테는 모든 것을 말했다 ",
+                    "authors": "스즈키 유이 지음 ;이지수 옮김",
+                    "publisher": "콘텐츠그룹 포레스트",
+                    "publication_year": "2025",
+                    "isbn13": "9791194530701",
+                    "addition_symbol": "03830",
+                    "vol": "",
+                    "class_no": "833.6",
+                    "class_nm": "문학 > 일본문학 > 소설",
+                    "bookImageURL": "https://image.aladin.co.kr/product/37676/59/cover200/k212032349_1.jpg",
+                    "bookDtlUrl": "https://data4library.kr/bookV?seq=7177757",
+                    "loan_count": "41"
+                }
+            },
+            {
+                "doc": {
+                    "no": 27,
+                    "ranking": "27",
+                    "bookname": "이중 하나는 거짓말 :김애란 장편소설 ",
+                    "authors": "지은이: 김애란",
+                    "publisher": "문학동네",
+                    "publication_year": "2024",
+                    "isbn13": "9791141601300",
+                    "addition_symbol": "03810",
+                    "vol": "",
+                    "class_no": "813.7",
+                    "class_nm": "문학 > 한국문학 > 소설",
+                    "bookImageURL": "https://image.aladin.co.kr/product/34474/76/cover200/k292932634_1.jpg",
+                    "bookDtlUrl": "https://data4library.kr/bookV?seq=6933234",
+                    "loan_count": "39"
+                }
+            },
+            {
+                "doc": {
+                    "no": 28,
+                    "ranking": "28",
+                    "bookname": "채식주의자 :한강 장편소설 ",
+                    "authors": "지은이: 한강",
+                    "publisher": "창비",
+                    "publication_year": "2022",
+                    "isbn13": "9788936434595",
+                    "addition_symbol": "03810",
+                    "vol": "",
+                    "class_no": "813.62",
+                    "class_nm": "문학 > 한국문학 > 소설",
+                    "bookImageURL": "https://image.aladin.co.kr/product/29137/2/cover/8936434594_1.jpg",
+                    "bookDtlUrl": "https://data4library.kr/bookV?seq=6428779",
+                    "loan_count": "38"
+                }
+            },
+            {
+                "doc": {
+                    "no": 29,
+                    "ranking": "28",
+                    "bookname": "아주 희미한 빛으로도 :최은영 소설 ",
+                    "authors": "지은이: 최은영",
+                    "publisher": "문학동네",
+                    "publication_year": "2023",
+                    "isbn13": "9788954695053",
+                    "addition_symbol": "03810",
+                    "vol": "",
+                    "class_no": "813.7",
+                    "class_nm": "문학 > 한국문학 > 소설",
+                    "bookImageURL": "https://image.aladin.co.kr/product/32129/40/cover/8954695051_1.jpg",
+                    "bookDtlUrl": "https://data4library.kr/bookV?seq=6738257",
+                    "loan_count": "38"
+                }
+            },
+            {
+                "doc": {
+                    "no": 30,
+                    "ranking": "30",
+                    "bookname": "주와 연 :청예 장편소설 ",
+                    "authors": "지은이: 청예",
+                    "publisher": "인플루엔셜",
+                    "publication_year": "2026",
+                    "isbn13": "9791168343887",
+                    "addition_symbol": "03810",
+                    "vol": "",
+                    "class_no": "813.7",
+                    "class_nm": "문학 > 한국문학 > 소설",
+                    "bookImageURL": "https://shopping-phinf.pstatic.net/main_6064140/60641400804.20260630090120.jpg",
+                    "bookDtlUrl": "https://data4library.kr/bookV?seq=7292520",
+                    "loan_count": "37"
+                }
+            },
+            {
+                "doc": {
+                    "no": 31,
+                    "ranking": "31",
+                    "bookname": "돌이킬 수 있는 =문목하 장편소설 /Eversible ",
+                    "authors": "지은이: 문목하",
+                    "publisher": "아작",
+                    "publication_year": "2018",
+                    "isbn13": "9791189015381",
+                    "addition_symbol": "03810",
+                    "vol": "",
+                    "class_no": "813.7",
+                    "class_nm": "문학 > 한국문학 > 소설",
+                    "bookImageURL": "https://image.aladin.co.kr/product/17531/63/cover/k062534304_1.jpg",
+                    "bookDtlUrl": "https://data4library.kr/bookV?seq=5253241",
+                    "loan_count": "35"
+                }
+            },
+            {
+                "doc": {
+                    "no": 32,
+                    "ranking": "32",
+                    "bookname": "해파리 만개 :김초엽 짧은 소설 ",
+                    "authors": "지은이: 김초엽 ;그린이: 박지숙",
+                    "publisher": "마음산책",
+                    "publication_year": "2026",
+                    "isbn13": "9788960909878",
+                    "addition_symbol": "03810",
+                    "vol": "",
+                    "class_no": "813.7",
+                    "class_nm": "문학 > 한국문학 > 소설",
+                    "bookImageURL": "https://image.aladin.co.kr/product/39119/88/cover200/8960909874_3.jpg",
+                    "bookDtlUrl": "https://data4library.kr/bookV?seq=7254655",
+                    "loan_count": "34"
+                }
+            },
+            {
+                "doc": {
+                    "no": 33,
+                    "ranking": "32",
+                    "bookname": "트로피컬 나이트 =조예은 소설집 /Tropical night ",
+                    "authors": "지은이: 조예은",
+                    "publisher": "한겨레엔",
+                    "publication_year": "2022",
+                    "isbn13": "9791160408331",
+                    "addition_symbol": "03810",
+                    "vol": "",
+                    "class_no": "813.7",
+                    "class_nm": "문학 > 한국문학 > 소설",
+                    "bookImageURL": "https://image.aladin.co.kr/product/29946/7/cover/k962838741_1.jpg",
+                    "bookDtlUrl": "https://data4library.kr/bookV?seq=6541800",
+                    "loan_count": "34"
+                }
+            },
+            {
+                "doc": {
+                    "no": 34,
+                    "ranking": "32",
+                    "bookname": "흉담 :전건우 장편소설 ",
+                    "authors": "지은이: 전건우",
+                    "publisher": "인플루엔셜",
+                    "publication_year": "2026",
+                    "isbn13": "9791168343764",
+                    "addition_symbol": "03810",
+                    "vol": "",
+                    "class_no": "813.7",
+                    "class_nm": "문학 > 한국문학 > 소설",
+                    "bookImageURL": "https://image.aladin.co.kr/product/39128/54/cover200/k232137457_1.jpg",
+                    "bookDtlUrl": "https://data4library.kr/bookV?seq=7255135",
+                    "loan_count": "34"
+                }
+            },
+            {
+                "doc": {
+                    "no": 35,
+                    "ranking": "35",
+                    "bookname": "대온실 수리 보고서 :김금희 장편소설 ",
+                    "authors": "지은이: 김금희",
+                    "publisher": "창비",
+                    "publication_year": "2024",
+                    "isbn13": "9788936439651",
+                    "addition_symbol": "03810",
+                    "vol": "",
+                    "class_no": "813.7",
+                    "class_nm": "문학 > 한국문학 > 소설",
+                    "bookImageURL": "https://image.aladin.co.kr/product/34712/24/cover200/8936439650_2.jpg",
+                    "bookDtlUrl": "https://data4library.kr/bookV?seq=6950753",
+                    "loan_count": "33"
+                }
+            },
+            {
+                "doc": {
+                    "no": 36,
+                    "ranking": "35",
+                    "bookname": "구의 증명 ",
+                    "authors": "최진영 지음",
+                    "publisher": "은행나무",
+                    "publication_year": "2023",
+                    "isbn13": "9791167372864",
+                    "addition_symbol": "03810",
+                    "vol": "",
+                    "class_no": "813.7",
+                    "class_nm": "문학 > 한국문학 > 소설",
+                    "bookImageURL": "https://image.aladin.co.kr/product/31561/46/cover/k782832854_1.jpg",
+                    "bookDtlUrl": "https://data4library.kr/bookV?seq=6682008",
+                    "loan_count": "33"
+                }
+            },
+            {
+                "doc": {
+                    "no": 37,
+                    "ranking": "35",
+                    "bookname": "행동은 불안을 이긴다 :의지박약과 만성적 미루기에서 벗어나는 아주 작은 행동 설계 ",
+                    "authors": "롭 다이얼 지음 ;박영준 옮김",
+                    "publisher": "서삼독",
+                    "publication_year": "2025",
+                    "isbn13": "9791193904152",
+                    "addition_symbol": "03190",
+                    "vol": "",
+                    "class_no": "325.211",
+                    "class_nm": "사회과학 > 경제학 > 경영관리",
+                    "bookImageURL": "https://image.aladin.co.kr/product/36196/71/cover200/k362038594_1.jpg",
+                    "bookDtlUrl": "https://data4library.kr/bookV?seq=7045466",
+                    "loan_count": "33"
+                }
+            },
+            {
+                "doc": {
+                    "no": 38,
+                    "ranking": "35",
+                    "bookname": "첫 여름, 완주 :김금희 장편소설 ",
+                    "authors": "저자 : 김금희",
+                    "publisher": "무제",
+                    "publication_year": "2025",
+                    "isbn13": "9791197221989",
+                    "addition_symbol": "03810",
+                    "vol": "",
+                    "class_no": "813.7",
+                    "class_nm": "문학 > 한국문학 > 소설",
+                    "bookImageURL": "https://image.aladin.co.kr/product/36275/58/cover200/k692038832_1.jpg",
+                    "bookDtlUrl": "https://data4library.kr/bookV?seq=7051689",
+                    "loan_count": "33"
+                }
+            },
+            {
+                "doc": {
+                    "no": 39,
+                    "ranking": "39",
+                    "bookname": "귀신들의 땅 :천쓰홍 장편 소설 ",
+                    "authors": "지은이: 천쓰홍 ;옮긴이: 김태성",
+                    "publisher": "민음사",
+                    "publication_year": "2023",
+                    "isbn13": "9788937454820",
+                    "addition_symbol": "03820",
+                    "vol": "",
+                    "class_no": "823.7",
+                    "class_nm": "문학 > 중국문학 > 소설",
+                    "bookImageURL": "https://image.aladin.co.kr/product/33119/32/cover/8937454823_1.jpg",
+                    "bookDtlUrl": "https://data4library.kr/bookV?seq=6811808",
+                    "loan_count": "32"
+                }
+            },
+            {
+                "doc": {
+                    "no": 40,
+                    "ranking": "39",
+                    "bookname": "바깥은 여름 :김애란 소설 ",
+                    "authors": "지은이: 김애란",
+                    "publisher": "문학동네",
+                    "publication_year": "2017",
+                    "isbn13": "9788954646079",
+                    "addition_symbol": "03810",
+                    "vol": "",
+                    "class_no": "813.7",
+                    "class_nm": "문학 > 한국문학 > 소설",
+                    "bookImageURL": "http://image.aladin.co.kr/product/15533/81/cover/k852533629_1.jpg",
+                    "bookDtlUrl": "https://data4library.kr/bookV?seq=3451595",
+                    "loan_count": "32"
+                }
+            },
+            {
+                "doc": {
+                    "no": 41,
+                    "ranking": "39",
+                    "bookname": "완전한 행복 :정유정 장편소설 ",
+                    "authors": "지은이: 정유정",
+                    "publisher": "은행나무",
+                    "publication_year": "2021",
+                    "isbn13": "9791167370280",
+                    "addition_symbol": "03810",
+                    "vol": "",
+                    "class_no": "813.7",
+                    "class_nm": "문학 > 한국문학 > 소설",
+                    "bookImageURL": "https://image.aladin.co.kr/product/27225/29/cover/k432732398_2.jpg",
+                    "bookDtlUrl": "https://data4library.kr/bookV?seq=5987427",
+                    "loan_count": "32"
+                }
+            },
+            {
+                "doc": {
+                    "no": 42,
+                    "ranking": "39",
+                    "bookname": "죽은 왕녀를 위한 파반느 =박민규 장편소설 /Pavane pour une infante défunte ",
+                    "authors": "지은이: 박민규",
+                    "publisher": "위즈덤하우스",
+                    "publication_year": "2025",
+                    "isbn13": "9791171715503",
+                    "addition_symbol": "03810",
+                    "vol": "",
+                    "class_no": "813.7",
+                    "class_nm": "문학 > 한국문학 > 소설",
+                    "bookImageURL": "https://image.aladin.co.kr/product/37794/24/cover200/k002033083_1.jpg",
+                    "bookDtlUrl": "https://data4library.kr/bookV?seq=7181877",
+                    "loan_count": "32"
+                }
+            },
+            {
+                "doc": {
+                    "no": 43,
+                    "ranking": "39",
+                    "bookname": "빵충 사육 준수 사항",
+                    "authors": "김혜영 (지은이)",
+                    "publisher": "안전가옥",
+                    "publication_year": "2026",
+                    "isbn13": "9791194891178",
+                    "addition_symbol": "",
+                    "vol": "",
+                    "class_no": "",
+                    "class_nm": "",
+                    "bookImageURL": "https://image.aladin.co.kr/product/39872/66/cover200/k242130313_1.jpg",
+                    "bookDtlUrl": "https://data4library.kr/bookV?seq=7301611",
+                    "loan_count": "32"
+                }
+            },
+            {
+                "doc": {
+                    "no": 44,
+                    "ranking": "44",
+                    "bookname": "시선으로부터, :정세랑 장편소설 ",
+                    "authors": "지은이: 정세랑",
+                    "publisher": "문학동네",
+                    "publication_year": "2020",
+                    "isbn13": "9788954672214",
+                    "addition_symbol": "03810",
+                    "vol": "",
+                    "class_no": "813.7",
+                    "class_nm": "문학 > 한국문학 > 소설",
+                    "bookImageURL": "https://image.aladin.co.kr/product/24131/37/cover/8954672213_1.jpg",
+                    "bookDtlUrl": "https://data4library.kr/bookV?seq=5674475",
+                    "loan_count": "31"
+                }
+            },
+            {
+                "doc": {
+                    "no": 45,
+                    "ranking": "44",
+                    "bookname": "랑과 나의 사막 :천선란 소설 ",
+                    "authors": "지은이: 천선란",
+                    "publisher": "H(현대문학)",
+                    "publication_year": "2022",
+                    "isbn13": "9791167901354",
+                    "addition_symbol": "04810",
+                    "vol": "",
+                    "class_no": "813.7",
+                    "class_nm": "문학 > 한국문학 > 소설",
+                    "bookImageURL": "https://image.aladin.co.kr/product/30395/18/cover/k572830160_1.jpg",
+                    "bookDtlUrl": "https://data4library.kr/bookV?seq=6580839",
+                    "loan_count": "31"
+                }
+            },
+            {
+                "doc": {
+                    "no": 46,
+                    "ranking": "44",
+                    "bookname": "양면의 조개껍데기 :김초엽 소설집 ",
+                    "authors": "지은이: 김초엽",
+                    "publisher": "인플루엔셜",
+                    "publication_year": "2025",
+                    "isbn13": "9791168343108",
+                    "addition_symbol": "03810",
+                    "vol": "",
+                    "class_no": "813.7",
+                    "class_nm": "문학 > 한국문학 > 소설",
+                    "bookImageURL": "https://image.aladin.co.kr/product/37024/77/cover200/k482030732_1.jpg",
+                    "bookDtlUrl": "https://data4library.kr/bookV?seq=7141109",
+                    "loan_count": "31"
+                }
+            },
+            {
+                "doc": {
+                    "no": 47,
+                    "ranking": "47",
+                    "bookname": "프로젝트 헤일메리 ",
+                    "authors": "앤디 위어 지음 ;강동혁 옮김",
+                    "publisher": "RHK(알에이치코리아)",
+                    "publication_year": "2021",
+                    "isbn13": "9788925588735",
+                    "addition_symbol": "04840",
+                    "vol": "",
+                    "class_no": "843.6",
+                    "class_nm": "문학 > 영미문학 > 소설",
+                    "bookImageURL": "https://image.aladin.co.kr/product/27045/43/cover/8925588730_1.jpg",
+                    "bookDtlUrl": "https://data4library.kr/bookV?seq=5969086",
+                    "loan_count": "30"
+                }
+            },
+            {
+                "doc": {
+                    "no": 48,
+                    "ranking": "47",
+                    "bookname": "고래:천명관 장편소설",
+                    "authors": "천명관 지음",
+                    "publisher": "문학동네",
+                    "publication_year": "2004",
+                    "isbn13": "9788982819278",
+                    "addition_symbol": "03810",
+                    "vol": "",
+                    "class_no": "813.6",
+                    "class_nm": "문학 > 한국문학 > 소설",
+                    "bookImageURL": "https://bookthumb-phinf.pstatic.net/cover/014/849/01484987.jpg?type=m1&udate=20130128",
+                    "bookDtlUrl": "https://data4library.kr/bookV?seq=828740",
+                    "loan_count": "30"
+                }
+            },
+            {
+                "doc": {
+                    "no": 49,
+                    "ranking": "47",
+                    "bookname": "달러구트 꿈 백화점 :주문하신 꿈은 매진입니다 ",
+                    "authors": "지은이: 이미예",
+                    "publisher": "팩토리나인",
+                    "publication_year": "2020",
+                    "isbn13": "9791165341909",
+                    "addition_symbol": "03810",
+                    "vol": "",
+                    "class_no": "813.7",
+                    "class_nm": "문학 > 한국문학 > 소설",
+                    "bookImageURL": "https://image.aladin.co.kr/product/24512/70/cover/k392630952_1.jpg",
+                    "bookDtlUrl": "https://data4library.kr/bookV?seq=5707051",
+                    "loan_count": "30"
+                }
+            },
+            {
+                "doc": {
+                    "no": 50,
+                    "ranking": "47",
+                    "bookname": "우리가 빛의 속도로 갈 수 없다면 :김초엽 소설 ",
+                    "authors": "지은이: 김초엽",
+                    "publisher": "허블",
+                    "publication_year": "2019",
+                    "isbn13": "9791190090018",
+                    "addition_symbol": "03810",
+                    "vol": "",
+                    "class_no": "813.7",
+                    "class_nm": "문학 > 한국문학 > 소설",
+                    "bookImageURL": "https://image.aladin.co.kr/product/19359/16/cover/s972635417_1.jpg",
+                    "bookDtlUrl": "https://data4library.kr/bookV?seq=5430429",
+                    "loan_count": "30"
+                }
+            },
+            {
+                "doc": {
+                    "no": 51,
+                    "ranking": "47",
+                    "bookname": "천 개의 파랑 :천선란 장편소설 ",
+                    "authors": "지은이: 천선란",
+                    "publisher": "허블",
+                    "publication_year": "2020",
+                    "isbn13": "9791190090261",
+                    "addition_symbol": "03810",
+                    "vol": "",
+                    "class_no": "813.7",
+                    "class_nm": "문학 > 한국문학 > 소설",
+                    "bookImageURL": "https://image.aladin.co.kr/product/24895/69/cover/k882632470_2.jpg",
+                    "bookDtlUrl": "https://data4library.kr/bookV?seq=5738747",
+                    "loan_count": "30"
+                }
+            },
+            {
+                "doc": {
+                    "no": 52,
+                    "ranking": "47",
+                    "bookname": "태양 아래 올리브",
+                    "authors": "김초엽 (지은이)",
+                    "publisher": "자이언트북스",
+                    "publication_year": "2026",
+                    "isbn13": "9791191824582",
+                    "addition_symbol": "",
+                    "vol": "",
+                    "class_no": "",
+                    "class_nm": "",
+                    "bookImageURL": "https://image.aladin.co.kr/product/39890/8/cover200/k512130727_1.jpg",
+                    "bookDtlUrl": "https://data4library.kr/bookV?seq=7302181",
+                    "loan_count": "30"
+                }
+            },
+            {
+                "doc": {
+                    "no": 53,
+                    "ranking": "47",
+                    "bookname": "장미와 나이프 ",
+                    "authors": "지은이: 히가시노 게이고 ;옮긴이: 김윤경",
+                    "publisher": "오팬하우스",
+                    "publication_year": "2025",
+                    "isbn13": "9791194930136",
+                    "addition_symbol": "03830",
+                    "vol": "",
+                    "class_no": "833.6",
+                    "class_nm": "문학 > 일본문학 > 소설",
+                    "bookImageURL": "https://image.aladin.co.kr/product/36599/27/cover200/k652030767_1.jpg",
+                    "bookDtlUrl": "https://data4library.kr/bookV?seq=7076174",
+                    "loan_count": "30"
+                }
+            },
+            {
+                "doc": {
+                    "no": 54,
+                    "ranking": "54",
+                    "bookname": "사랑의 기술 ",
+                    "authors": "에리히 프롬 지음 ;황문수 옮김",
+                    "publisher": "문예출판사",
+                    "publication_year": "2019",
+                    "isbn13": "9788931011623",
+                    "addition_symbol": "03180",
+                    "vol": "",
+                    "class_no": "181.71",
+                    "class_nm": "철학 > 심리학 > 각론",
+                    "bookImageURL": "https://image.aladin.co.kr/product/20329/93/cover/8931011628_1.jpg",
+                    "bookDtlUrl": "https://data4library.kr/bookV?seq=5463382",
+                    "loan_count": "29"
+                }
+            },
+            {
+                "doc": {
+                    "no": 55,
+                    "ranking": "54",
+                    "bookname": "비눗방울 퐁 :이유리 소설집 ",
+                    "authors": "지은이: 이유리",
+                    "publisher": "민음사",
+                    "publication_year": "2024",
+                    "isbn13": "9788937428234",
+                    "addition_symbol": "03810",
+                    "vol": "",
+                    "class_no": "813.7",
+                    "class_nm": "문학 > 한국문학 > 소설",
+                    "bookImageURL": "https://image.aladin.co.kr/product/35183/28/cover200/8937428237_1.jpg",
+                    "bookDtlUrl": "https://data4library.kr/bookV?seq=6973602",
+                    "loan_count": "29"
+                }
+            },
+            {
+                "doc": {
+                    "no": 56,
+                    "ranking": "54",
+                    "bookname": "노르웨이의 숲 =Norwegian wood ",
+                    "authors": "지은이: 무라카미 하루키 ;옮긴이: 양억관",
+                    "publisher": "민음사",
+                    "publication_year": "2017",
+                    "isbn13": "9788937434488",
+                    "addition_symbol": "03830",
+                    "vol": "",
+                    "class_no": "833.6",
+                    "class_nm": "문학 > 일본문학 > 소설",
+                    "bookImageURL": "https://bookthumb-phinf.pstatic.net/cover/124/287/12428742.jpg?type=m1&udate=20170930",
+                    "bookDtlUrl": "https://data4library.kr/bookV?seq=3535735",
+                    "loan_count": "29"
+                }
+            },
+            {
+                "doc": {
+                    "no": 57,
+                    "ranking": "54",
+                    "bookname": "희랍어 시간 :한강 장편소설 ",
+                    "authors": "지은이: 한강",
+                    "publisher": "문학동네",
+                    "publication_year": "2011",
+                    "isbn13": "9788954616515",
+                    "addition_symbol": "03810",
+                    "vol": "",
+                    "class_no": "813.62",
+                    "class_nm": "문학 > 한국문학 > 소설",
+                    "bookImageURL": "https://bookthumb-phinf.pstatic.net/cover/067/707/06770742.jpg?type=m1&udate=20170801",
+                    "bookDtlUrl": "https://data4library.kr/bookV?seq=1207905",
+                    "loan_count": "29"
+                }
+            },
+            {
+                "doc": {
+                    "no": 58,
+                    "ranking": "54",
+                    "bookname": "밝은 밤 :최은영 장편소설 ",
+                    "authors": "지은이: 최은영",
+                    "publisher": "문학동네",
+                    "publication_year": "2021",
+                    "isbn13": "9788954681179",
+                    "addition_symbol": "03810",
+                    "vol": "",
+                    "class_no": "813.7",
+                    "class_nm": "문학 > 한국문학 > 소설",
+                    "bookImageURL": "https://image.aladin.co.kr/product/27541/91/cover/8954681174_1.jpg",
+                    "bookDtlUrl": "https://data4library.kr/bookV?seq=6045915",
+                    "loan_count": "29"
+                }
+            },
+            {
+                "doc": {
+                    "no": 59,
+                    "ranking": "54",
+                    "bookname": "불안 ",
+                    "authors": "지은이: 알랭 드 보통 ;정영목 옮김",
+                    "publisher": "은행나무",
+                    "publication_year": "2012",
+                    "isbn13": "9788956605593",
+                    "addition_symbol": "03840",
+                    "vol": "",
+                    "class_no": "332.6",
+                    "class_nm": "사회과학 > 사회학, 사회문제 > 사회조직 및 제도",
+                    "bookImageURL": "https://bookthumb-phinf.pstatic.net/cover/067/930/06793081.jpg?type=m1&udate=20171011",
+                    "bookDtlUrl": "https://data4library.kr/bookV?seq=1226611",
+                    "loan_count": "29"
+                }
+            },
+            {
+                "doc": {
+                    "no": 60,
+                    "ranking": "54",
+                    "bookname": "희망 :양귀자 장편소설 ",
+                    "authors": "지은이: 양귀자",
+                    "publisher": "쓰다",
+                    "publication_year": "2020",
+                    "isbn13": "9788998441081",
+                    "addition_symbol": "03810",
+                    "vol": "",
+                    "class_no": "813.62",
+                    "class_nm": "문학 > 한국문학 > 소설",
+                    "bookImageURL": "https://image.aladin.co.kr/product/24415/15/cover/899844108x_1.jpg",
+                    "bookDtlUrl": "https://data4library.kr/bookV?seq=5701868",
+                    "loan_count": "29"
+                }
+            },
+            {
+                "doc": {
+                    "no": 61,
+                    "ranking": "54",
+                    "bookname": "안녕이라 그랬어 :김애란 소설 ",
+                    "authors": "지은이: 김애란",
+                    "publisher": "문학동네",
+                    "publication_year": "2025",
+                    "isbn13": "9791141602376",
+                    "addition_symbol": "03810",
+                    "vol": "",
+                    "class_no": "813.7",
+                    "class_nm": "문학 > 한국문학 > 소설",
+                    "bookImageURL": "https://image.aladin.co.kr/product/36566/52/cover200/k462039240_1.jpg",
+                    "bookDtlUrl": "https://data4library.kr/bookV?seq=7073819",
+                    "loan_count": "29"
+                }
+            },
+            {
+                "doc": {
+                    "no": 62,
+                    "ranking": "54",
+                    "bookname": "수족관 =유래혁 장편소설 /すいぞくかん ",
+                    "authors": "지은이: 유래혁",
+                    "publisher": "Postershop",
+                    "publication_year": "2023",
+                    "isbn13": "9791198547514",
+                    "addition_symbol": "43810",
+                    "vol": "",
+                    "class_no": "813.7",
+                    "class_nm": "문학 > 한국문학 > 소설",
+                    "bookImageURL": "https://image.aladin.co.kr/product/33081/18/cover/k582937507_1.jpg",
+                    "bookDtlUrl": "https://data4library.kr/bookV?seq=6811756",
+                    "loan_count": "29"
+                }
+            },
+            {
+                "doc": {
+                    "no": 63,
+                    "ranking": "63",
+                    "bookname": "일억 번째 여름 :청예 장편소설 ",
+                    "authors": "지은이: 청예",
+                    "publisher": "창비",
+                    "publication_year": "2025",
+                    "isbn13": "9788936431556",
+                    "addition_symbol": "03810",
+                    "vol": "",
+                    "class_no": "813.7",
+                    "class_nm": "문학 > 한국문학 > 소설",
+                    "bookImageURL": "https://image.aladin.co.kr/product/36422/69/cover200/8936431552_1.jpg",
+                    "bookDtlUrl": "https://data4library.kr/bookV?seq=7063917",
+                    "loan_count": "28"
+                }
+            },
+            {
+                "doc": {
+                    "no": 64,
+                    "ranking": "63",
+                    "bookname": "해가 지는 곳으로 :최진영 장편소설 ",
+                    "authors": "지은이: 최진영",
+                    "publisher": "민음사",
+                    "publication_year": "2017",
+                    "isbn13": "9788937473166",
+                    "addition_symbol": "04810",
+                    "vol": "",
+                    "class_no": "813.7",
+                    "class_nm": "문학 > 한국문학 > 소설",
+                    "bookImageURL": "http://image.aladin.co.kr/product/11281/18/cover/893747316x_1.jpg",
+                    "bookDtlUrl": "https://data4library.kr/bookV?seq=3468676",
+                    "loan_count": "28"
+                }
+            },
+            {
+                "doc": {
+                    "no": 65,
+                    "ranking": "63",
+                    "bookname": "쇼코의 미소 :최은영 소설 ",
+                    "authors": "지은이: 최은영",
+                    "publisher": "문학동네",
+                    "publication_year": "2016",
+                    "isbn13": "9788954641630",
+                    "addition_symbol": "03810",
+                    "vol": "",
+                    "class_no": "813.7",
+                    "class_nm": "문학 > 한국문학 > 소설",
+                    "bookImageURL": "https://bookthumb-phinf.pstatic.net/cover/107/859/10785953.jpg?type=m1&udate=20180717",
+                    "bookDtlUrl": "https://data4library.kr/bookV?seq=3190615",
+                    "loan_count": "28"
+                }
+            },
+            {
+                "doc": {
+                    "no": 66,
+                    "ranking": "63",
+                    "bookname": "용의자 X의 헌신 ",
+                    "authors": "히가시노 게이고 지음 ;양억관 옮김",
+                    "publisher": "재인",
+                    "publication_year": "2017",
+                    "isbn13": "9788990982704",
+                    "addition_symbol": "03830",
+                    "vol": "",
+                    "class_no": "833.6",
+                    "class_nm": "문학 > 일본문학 > 소설",
+                    "bookImageURL": "https://bookthumb-phinf.pstatic.net/cover/124/818/12481857.jpg?type=m1&udate=20170914",
+                    "bookDtlUrl": "https://data4library.kr/bookV?seq=3541024",
+                    "loan_count": "28"
+                }
+            },
+            {
+                "doc": {
+                    "no": 67,
+                    "ranking": "63",
+                    "bookname": "불편한 편의점 :김호연 장편소설 ",
+                    "authors": "지은이: 김호연",
+                    "publisher": "나무옆의자",
+                    "publication_year": "2021",
+                    "isbn13": "9791161571188",
+                    "addition_symbol": "03810",
+                    "vol": "",
+                    "class_no": "813.7",
+                    "class_nm": "문학 > 한국문학 > 소설",
+                    "bookImageURL": "https://image.aladin.co.kr/product/26942/84/cover/k582730818_1.jpg",
+                    "bookDtlUrl": "https://data4library.kr/bookV?seq=5962217",
+                    "loan_count": "28"
+                }
+            },
+            {
+                "doc": {
+                    "no": 68,
+                    "ranking": "63",
+                    "bookname": "행복할 거야 이래도 되나 싶을 정도로 :일홍 에세이 ",
+                    "authors": "지은이: 일홍",
+                    "publisher": "부크럼",
+                    "publication_year": "2024",
+                    "isbn13": "9791162145043",
+                    "addition_symbol": "03800",
+                    "vol": "",
+                    "class_no": "818",
+                    "class_nm": "문학 > 한국문학 > 르포르타주 및 기타",
+                    "bookImageURL": "https://image.aladin.co.kr/product/34385/53/cover200/k082932407_2.jpg",
+                    "bookDtlUrl": "https://data4library.kr/bookV?seq=6924004",
+                    "loan_count": "28"
+                }
+            },
+            {
+                "doc": {
+                    "no": 69,
+                    "ranking": "63",
+                    "bookname": "구원에게 :정영욱 산문 ",
+                    "authors": "지은이: 정영욱",
+                    "publisher": "부크럼",
+                    "publication_year": "2026",
+                    "isbn13": "9791162145418",
+                    "addition_symbol": "03800",
+                    "vol": "",
+                    "class_no": "818",
+                    "class_nm": "문학 > 한국문학 > 르포르타주 및 기타",
+                    "bookImageURL": "https://image.aladin.co.kr/product/38559/40/cover200/k122135952_1.jpg",
+                    "bookDtlUrl": "https://data4library.kr/bookV?seq=7217509",
+                    "loan_count": "28"
+                }
+            },
+            {
+                "doc": {
+                    "no": 70,
+                    "ranking": "63",
+                    "bookname": "달러구트 꿈 백화점 :이미예 장편소설 ",
+                    "authors": "지은이: 이미예",
+                    "publisher": "팩토리나인",
+                    "publication_year": "2021",
+                    "isbn13": "9791165343729",
+                    "addition_symbol": "03810",
+                    "vol": "2",
+                    "class_no": "813.7",
+                    "class_nm": "문학 > 한국문학 > 소설",
+                    "bookImageURL": "https://image.aladin.co.kr/product/27587/47/cover/k962733015_1.jpg",
+                    "bookDtlUrl": "https://data4library.kr/bookV?seq=6049391",
+                    "loan_count": "28"
+                }
+            },
+            {
+                "doc": {
+                    "no": 71,
+                    "ranking": "63",
+                    "bookname": "파쇄 :일단 마음먹고 칼을 집었으면, 뜸 들이지 마 ",
+                    "authors": "지은이: 구병모",
+                    "publisher": "위즈덤하우스",
+                    "publication_year": "2023",
+                    "isbn13": "9791168127012",
+                    "addition_symbol": "04810",
+                    "vol": "",
+                    "class_no": "813.7",
+                    "class_nm": "문학 > 한국문학 > 소설",
+                    "bookImageURL": "https://image.aladin.co.kr/product/31273/29/cover/k592832565_1.jpg",
+                    "bookDtlUrl": "https://data4library.kr/bookV?seq=6652567",
+                    "loan_count": "28"
+                }
+            },
+            {
+                "doc": {
+                    "no": 72,
+                    "ranking": "63",
+                    "bookname": "입속 지느러미 :조예은 장편소설 ",
+                    "authors": "지은이: 조예은",
+                    "publisher": "한겨레엔",
+                    "publication_year": "2024",
+                    "isbn13": "9791172130633",
+                    "addition_symbol": "04810",
+                    "vol": "",
+                    "class_no": "813.7",
+                    "class_nm": "문학 > 한국문학 > 소설",
+                    "bookImageURL": "https://image.aladin.co.kr/product/34002/54/cover200/k462930652_1.jpg",
+                    "bookDtlUrl": "https://data4library.kr/bookV?seq=6879532",
+                    "loan_count": "28"
+                }
+            },
+            {
+                "doc": {
+                    "no": 73,
+                    "ranking": "73",
+                    "bookname": "가재가 노래하는 곳 :델리아 오언스 장편소설 ",
+                    "authors": "지은이: 델리아 오언스 ;옮긴이: 김선형",
+                    "publisher": "살림출판사",
+                    "publication_year": "2019",
+                    "isbn13": "9788952240569",
+                    "addition_symbol": "03840",
+                    "vol": "",
+                    "class_no": "843.6",
+                    "class_nm": "문학 > 영미문학 > 소설",
+                    "bookImageURL": "https://image.aladin.co.kr/product/19469/77/cover/8952240561_2.jpg",
+                    "bookDtlUrl": "https://data4library.kr/bookV?seq=5429697",
+                    "loan_count": "27"
+                }
+            },
+            {
+                "doc": {
+                    "no": 74,
+                    "ranking": "73",
+                    "bookname": "구의 증명 :최진영 소설 ",
+                    "authors": "지은이: 최진영",
+                    "publisher": "은행나무",
+                    "publication_year": "2015",
+                    "isbn13": "9788956608556",
+                    "addition_symbol": "03810",
+                    "vol": "",
+                    "class_no": "813.7",
+                    "class_nm": "문학 > 한국문학 > 소설",
+                    "bookImageURL": "http://image.aladin.co.kr/product/5527/50/cover/8956608555_1.jpg",
+                    "bookDtlUrl": "https://data4library.kr/bookV?seq=2619618",
+                    "loan_count": "27"
+                }
+            },
+            {
+                "doc": {
+                    "no": 75,
+                    "ranking": "75",
+                    "bookname": "참을 수 없는 존재의 가벼움 ",
+                    "authors": "지은이: 밀란 쿤데라 ;옮긴이: 이재룡",
+                    "publisher": "민음사",
+                    "publication_year": "2018",
+                    "isbn13": "9788937437564",
+                    "addition_symbol": "03860",
+                    "vol": "",
+                    "class_no": "892.96",
+                    "class_nm": "문학 > 기타 제문학 > 인도-유럽계문학",
+                    "bookImageURL": "http://image.aladin.co.kr/product/15251/16/cover/8937437562_1.jpg",
+                    "bookDtlUrl": "https://data4library.kr/bookV?seq=3788932",
+                    "loan_count": "26"
+                }
+            },
+            {
+                "doc": {
+                    "no": 76,
+                    "ranking": "75",
+                    "bookname": "두 사람의 인터내셔널 :김기태 소설 ",
+                    "authors": "지은이: 김기태",
+                    "publisher": "문학동네",
+                    "publication_year": "2024",
+                    "isbn13": "9788954697941",
+                    "addition_symbol": "03810",
+                    "vol": "",
+                    "class_no": "813.7",
+                    "class_nm": "문학 > 한국문학 > 소설",
+                    "bookImageURL": "https://image.aladin.co.kr/product/33899/7/cover200/8954697941_1.jpg",
+                    "bookDtlUrl": "https://data4library.kr/bookV?seq=6873522",
+                    "loan_count": "26"
+                }
+            },
+            {
+                "doc": {
+                    "no": 77,
+                    "ranking": "75",
+                    "bookname": "가면산장 살인사건 ",
+                    "authors": "지은이: 히가시노 게이고 ;옮긴이: 김난주",
+                    "publisher": "재인",
+                    "publication_year": "2014",
+                    "isbn13": "9788990982575",
+                    "addition_symbol": "03830",
+                    "vol": "",
+                    "class_no": "833.6",
+                    "class_nm": "문학 > 일본문학 > 소설",
+                    "bookImageURL": "http://image.aladin.co.kr/product/4745/51/cover/899098257x_2.jpg",
+                    "bookDtlUrl": "https://data4library.kr/bookV?seq=2427470",
+                    "loan_count": "26"
+                }
+            },
+            {
+                "doc": {
+                    "no": 78,
+                    "ranking": "75",
+                    "bookname": "나의 완벽한 장례식 :조현선 장편소설 ",
+                    "authors": "지은이: 조현선",
+                    "publisher": "책읽어주는남자",
+                    "publication_year": "2026",
+                    "isbn13": "9791124038192",
+                    "addition_symbol": "03810",
+                    "vol": "",
+                    "class_no": "813.7",
+                    "class_nm": "문학 > 한국문학 > 소설",
+                    "bookImageURL": "https://image.aladin.co.kr/product/38357/53/cover200/k952135368_1.jpg",
+                    "bookDtlUrl": "https://data4library.kr/bookV?seq=7204893",
+                    "loan_count": "26"
+                }
+            },
+            {
+                "doc": {
+                    "no": 79,
+                    "ranking": "75",
+                    "bookname": "달러구트 꿈 백화점 :이미예 장편소설 ",
+                    "authors": "지은이: 이미예",
+                    "publisher": "팩토리나인",
+                    "publication_year": "2021",
+                    "isbn13": "9791124575178",
+                    "addition_symbol": "03810",
+                    "vol": "0",
+                    "class_no": "813.7",
+                    "class_nm": "문학 > 한국문학 > 소설",
+                    "bookImageURL": "https://shopping-phinf.pstatic.net/main_6055035/60550358615.20260622123929.jpg",
+                    "bookDtlUrl": "https://data4library.kr/bookV?seq=7288242",
+                    "loan_count": "26"
+                }
+            },
+            {
+                "doc": {
+                    "no": 80,
+                    "ranking": "75",
+                    "bookname": "모우어 :천선란 소설 ",
+                    "authors": "지은이: 천선란",
+                    "publisher": "문학동네",
+                    "publication_year": "2024",
+                    "isbn13": "9791141601447",
+                    "addition_symbol": "03810",
+                    "vol": "",
+                    "class_no": "813.7",
+                    "class_nm": "문학 > 한국문학 > 소설",
+                    "bookImageURL": "https://image.aladin.co.kr/product/35099/68/cover200/k442934507_1.jpg",
+                    "bookDtlUrl": "https://data4library.kr/bookV?seq=6969030",
+                    "loan_count": "26"
+                }
+            },
+            {
+                "doc": {
+                    "no": 81,
+                    "ranking": "75",
+                    "bookname": "방금 떠나온 세계 :김초엽 소설집 ",
+                    "authors": "지은이: 김초엽",
+                    "publisher": "한겨레엔",
+                    "publication_year": "2021",
+                    "isbn13": "9791160406504",
+                    "addition_symbol": "03810",
+                    "vol": "",
+                    "class_no": "813.7",
+                    "class_nm": "문학 > 한국문학 > 소설",
+                    "bookImageURL": "https://image.aladin.co.kr/product/28170/22/cover/k032835560_1.jpg",
+                    "bookDtlUrl": "https://data4library.kr/bookV?seq=6322276",
+                    "loan_count": "26"
+                }
+            },
+            {
+                "doc": {
+                    "no": 82,
+                    "ranking": "75",
+                    "bookname": "저주토끼 (리커버)",
+                    "authors": "정보라 (지은이)",
+                    "publisher": "아작",
+                    "publication_year": "2022",
+                    "isbn13": "9791166686665",
+                    "addition_symbol": "",
+                    "vol": "",
+                    "class_no": "",
+                    "class_nm": "",
+                    "bookImageURL": "https://image.aladin.co.kr/product/29084/68/cover/k122836656_1.jpg",
+                    "bookDtlUrl": "https://data4library.kr/bookV?seq=6424905",
+                    "loan_count": "26"
+                }
+            },
+            {
+                "doc": {
+                    "no": 83,
+                    "ranking": "75",
+                    "bookname": "돌이킬 수 있는 :문목하 장편소설 ",
+                    "authors": "지은이: 문목하",
+                    "publisher": "아작",
+                    "publication_year": "2025",
+                    "isbn13": "9791166688768",
+                    "addition_symbol": "03810",
+                    "vol": "",
+                    "class_no": "813.7",
+                    "class_nm": "문학 > 한국문학 > 소설",
+                    "bookImageURL": "https://image.aladin.co.kr/product/36818/69/cover200/k162030104_1.jpg",
+                    "bookDtlUrl": "https://data4library.kr/bookV?seq=7097716",
+                    "loan_count": "26"
+                }
+            },
+            {
+                "doc": {
+                    "no": 84,
+                    "ranking": "75",
+                    "bookname": "인비인 :성해나 기담집 ",
+                    "authors": "지은이: 성해나",
+                    "publisher": "한겨레출판",
+                    "publication_year": "2026",
+                    "isbn13": "9791172134297",
+                    "addition_symbol": "03810",
+                    "vol": "",
+                    "class_no": "813.7",
+                    "class_nm": "문학 > 한국문학 > 소설",
+                    "bookImageURL": "https://image.aladin.co.kr/product/39581/25/cover200/k692139247_2.jpg",
+                    "bookDtlUrl": "https://data4library.kr/bookV?seq=7282052",
+                    "loan_count": "26"
+                }
+            },
+            {
+                "doc": {
+                    "no": 85,
+                    "ranking": "85",
+                    "bookname": "비행운 :김애란 소설집 ",
+                    "authors": "지은이: 김애란",
+                    "publisher": "문학과지성사",
+                    "publication_year": "2012",
+                    "isbn13": "9788932023151",
+                    "addition_symbol": "03810",
+                    "vol": "",
+                    "class_no": "813.7",
+                    "class_nm": "문학 > 한국문학 > 소설",
+                    "bookImageURL": "http://image.aladin.co.kr/product/1801/21/cover/8932023158_1.jpg",
+                    "bookDtlUrl": "https://data4library.kr/bookV?seq=1855307",
+                    "loan_count": "25"
+                }
+            },
+            {
+                "doc": {
+                    "no": 86,
+                    "ranking": "85",
+                    "bookname": "내게 무해한 사람 :최은영 소설 ",
+                    "authors": "지은이: 최은영",
+                    "publisher": "문학동네",
+                    "publication_year": "2018",
+                    "isbn13": "9788954651820",
+                    "addition_symbol": "03810",
+                    "vol": "",
+                    "class_no": "813.7",
+                    "class_nm": "문학 > 한국문학 > 소설",
+                    "bookImageURL": "https://image.aladin.co.kr/product/15133/51/cover/8954651828_1.jpg",
+                    "bookDtlUrl": "https://data4library.kr/bookV?seq=3774162",
+                    "loan_count": "25"
+                }
+            },
+            {
+                "doc": {
+                    "no": 87,
+                    "ranking": "85",
+                    "bookname": "왜 나는 너를 사랑하는가",
+                    "authors": "알랭 드 보통 [지음];정영목 옮김",
+                    "publisher": "청미래",
+                    "publication_year": "2007",
+                    "isbn13": "9788986836240",
+                    "addition_symbol": "03840",
+                    "vol": "",
+                    "class_no": "843",
+                    "class_nm": "문학 > 영미문학 > 소설",
+                    "bookImageURL": "https://bookthumb-phinf.pstatic.net/cover/030/257/03025716.jpg?type=m1&udate=20180227",
+                    "bookDtlUrl": "https://data4library.kr/bookV?seq=2130072",
+                    "loan_count": "25"
+                }
+            },
+            {
+                "doc": {
+                    "no": 88,
+                    "ranking": "85",
+                    "bookname": "어른의 행복은 조용하다 ",
+                    "authors": "글: 태수",
+                    "publisher": "페이지2북스",
+                    "publication_year": "2024",
+                    "isbn13": "9791169851053",
+                    "addition_symbol": "03810",
+                    "vol": "",
+                    "class_no": "818",
+                    "class_nm": "문학 > 한국문학 > 르포르타주 및 기타",
+                    "bookImageURL": "https://image.aladin.co.kr/product/35063/62/cover200/k532934196_1.jpg",
+                    "bookDtlUrl": "https://data4library.kr/bookV?seq=6966282",
+                    "loan_count": "25"
+                }
+            },
+            {
+                "doc": {
+                    "no": 89,
+                    "ranking": "85",
+                    "bookname": "유령해마 :문목하 장편소설 ",
+                    "authors": "지은이: 문목하",
+                    "publisher": "아작",
+                    "publication_year": "2019",
+                    "isbn13": "9791190394079",
+                    "addition_symbol": "03810",
+                    "vol": "",
+                    "class_no": "813.7",
+                    "class_nm": "문학 > 한국문학 > 소설",
+                    "bookImageURL": "https://image.aladin.co.kr/product/21416/26/cover/k642636893_1.jpg",
+                    "bookDtlUrl": "https://data4library.kr/bookV?seq=5515487",
+                    "loan_count": "25"
+                }
+            },
+            {
+                "doc": {
+                    "no": 90,
+                    "ranking": "85",
+                    "bookname": "제자리에 있다는 것 ",
+                    "authors": "클레르 마랭 지음 ;황은주 옮김",
+                    "publisher": "에디투스",
+                    "publication_year": "2025",
+                    "isbn13": "9791191535174",
+                    "addition_symbol": "03100",
+                    "vol": "",
+                    "class_no": "863",
+                    "class_nm": "문학 > 프랑스문학 > 소설",
+                    "bookImageURL": "https://image.aladin.co.kr/product/36383/21/cover200/k372039679_1.jpg",
+                    "bookDtlUrl": "https://data4library.kr/bookV?seq=7059518",
+                    "loan_count": "25"
+                }
+            },
+            {
+                "doc": {
+                    "no": 91,
+                    "ranking": "91",
+                    "bookname": "채식주의자:한강 연작소설",
+                    "authors": "한강",
+                    "publisher": "창비",
+                    "publication_year": "2007",
+                    "isbn13": "9788936433598",
+                    "addition_symbol": "03810",
+                    "vol": "",
+                    "class_no": "813.6",
+                    "class_nm": "문학 > 한국문학 > 소설",
+                    "bookImageURL": "https://bookthumb-phinf.pstatic.net/cover/033/094/03309417.jpg?type=m1&udate=20180609",
+                    "bookDtlUrl": "https://data4library.kr/bookV?seq=2155671",
+                    "loan_count": "24"
+                }
+            },
+            {
+                "doc": {
+                    "no": 92,
+                    "ranking": "91",
+                    "bookname": "일의 기쁨과 슬픔 :장류진 소설집 ",
+                    "authors": "지은이: 장류진",
+                    "publisher": "창비",
+                    "publication_year": "2019",
+                    "isbn13": "9788936438036",
+                    "addition_symbol": "03810",
+                    "vol": "",
+                    "class_no": "813.7",
+                    "class_nm": "문학 > 한국문학 > 소설",
+                    "bookImageURL": "https://image.aladin.co.kr/product/21292/13/cover/8936438034_1.jpg",
+                    "bookDtlUrl": "https://data4library.kr/bookV?seq=5508125",
+                    "loan_count": "24"
+                }
+            },
+            {
+                "doc": {
+                    "no": 93,
+                    "ranking": "91",
+                    "bookname": "흰 :한강 소설 ",
+                    "authors": "지은이: 한강",
+                    "publisher": "문학동네",
+                    "publication_year": "2018",
+                    "isbn13": "9788954651134",
+                    "addition_symbol": "03810",
+                    "vol": "",
+                    "class_no": "813.62",
+                    "class_nm": "문학 > 한국문학 > 소설",
+                    "bookImageURL": "http://image.aladin.co.kr/product/14322/3/cover/8954651135_1.jpg",
+                    "bookDtlUrl": "https://data4library.kr/bookV?seq=3746119",
+                    "loan_count": "24"
+                }
+            },
+            {
+                "doc": {
+                    "no": 94,
+                    "ranking": "91",
+                    "bookname": "낭만적 연애와 그 후의 일상 :알랭 드 보통 장편소설 ",
+                    "authors": "지은이: 알랭 드 보통 ;옮긴이: 김한영",
+                    "publisher": "은행나무",
+                    "publication_year": "2016",
+                    "isbn13": "9788956608846",
+                    "addition_symbol": "03840",
+                    "vol": "",
+                    "class_no": "843.5",
+                    "class_nm": "문학 > 영미문학 > 소설",
+                    "bookImageURL": "http://image.aladin.co.kr/product/9789/89/cover/k002535757_1.jpg",
+                    "bookDtlUrl": "https://data4library.kr/bookV?seq=3279229",
+                    "loan_count": "24"
+                }
+            },
+            {
+                "doc": {
+                    "no": 95,
+                    "ranking": "91",
+                    "bookname": "렛뎀 이론 :인생이 '나'로 충만해지는 내버려두기의 기술 ",
+                    "authors": "멜 로빈스,윤효원 옮김",
+                    "publisher": "비즈니스북스",
+                    "publication_year": "2025",
+                    "isbn13": "9791162544327",
+                    "addition_symbol": "03190",
+                    "vol": "",
+                    "class_no": "189.1",
+                    "class_nm": "철학 > 심리학 > 응용심리학 일반",
+                    "bookImageURL": "https://image.aladin.co.kr/product/36949/35/cover200/k532030618_1.jpg",
+                    "bookDtlUrl": "https://data4library.kr/bookV?seq=7109186",
+                    "loan_count": "24"
+                }
+            },
+            {
+                "doc": {
+                    "no": 96,
+                    "ranking": "91",
+                    "bookname": "매듭의 끝 :정해연 장편소설 ",
+                    "authors": "지은이: 정해연",
+                    "publisher": "현대문학",
+                    "publication_year": "2025",
+                    "isbn13": "9791167903068",
+                    "addition_symbol": "03810",
+                    "vol": "",
+                    "class_no": "813.7",
+                    "class_nm": "문학 > 한국문학 > 소설",
+                    "bookImageURL": "https://image.aladin.co.kr/product/36491/24/cover200/k822039114_1.jpg",
+                    "bookDtlUrl": "https://data4library.kr/bookV?seq=7069893",
+                    "loan_count": "24"
+                }
+            },
+            {
+                "doc": {
+                    "no": 97,
+                    "ranking": "91",
+                    "bookname": "돈의 속성 :최상위 부자가 말하는 돈에 대한 모든 것 ",
+                    "authors": "지은이: 김승호",
+                    "publisher": "Snowfox(스노우폭스북스)",
+                    "publication_year": "2020",
+                    "isbn13": "9791188331796",
+                    "addition_symbol": "03320",
+                    "vol": "",
+                    "class_no": "327.04",
+                    "class_nm": "사회과학 > 경제학 > 금융",
+                    "bookImageURL": "https://image.aladin.co.kr/product/24191/64/cover/k562639753_1.jpg",
+                    "bookDtlUrl": "https://data4library.kr/bookV?seq=5678862",
+                    "loan_count": "24"
+                }
+            },
+            {
+                "doc": {
+                    "no": 98,
+                    "ranking": "91",
+                    "bookname": "다정한 사람이 이긴다 ",
+                    "authors": "이해인 지음",
+                    "publisher": "필름",
+                    "publication_year": "2025",
+                    "isbn13": "9791193262658",
+                    "addition_symbol": "03810",
+                    "vol": "",
+                    "class_no": "818",
+                    "class_nm": "문학 > 한국문학 > 르포르타주 및 기타",
+                    "bookImageURL": "https://image.aladin.co.kr/product/36943/15/cover200/k382030510_1.jpg",
+                    "bookDtlUrl": "https://data4library.kr/bookV?seq=7109192",
+                    "loan_count": "24"
+                }
+            },
+            {
+                "doc": {
+                    "no": 99,
+                    "ranking": "91",
+                    "bookname": "혐오도 복제가 되나요 :윤혜성 경장편 ",
+                    "authors": "지은이: 윤혜성",
+                    "publisher": "안전가옥",
+                    "publication_year": "2026",
+                    "isbn13": "9791194891116",
+                    "addition_symbol": "03810",
+                    "vol": "",
+                    "class_no": "813.7",
+                    "class_nm": "문학 > 한국문학 > 소설",
+                    "bookImageURL": "https://image.aladin.co.kr/product/38830/55/cover200/k412137281_1.jpg",
+                    "bookDtlUrl": "https://data4library.kr/bookV?seq=7235327",
+                    "loan_count": "24"
+                }
+            },
+            {
+                "doc": {
+                    "no": 100,
+                    "ranking": "100",
+                    "bookname": "목소리가 들린다",
+                    "authors": "최정원 (지은이)",
+                    "publisher": "창비",
+                    "publication_year": "2026",
+                    "isbn13": "9788936431761",
+                    "addition_symbol": "",
+                    "vol": "",
+                    "class_no": "",
+                    "class_nm": "",
+                    "bookImageURL": "https://image.aladin.co.kr/product/40000/48/cover200/8936431765_1.jpg",
+                    "bookDtlUrl": "https://data4library.kr/bookV?seq=7311392",
+                    "loan_count": "23"
+                }
+            },
+            {
+                "doc": {
+                    "no": 101,
+                    "ranking": "100",
+                    "bookname": "버드 스트라이크 :구병모 장편소설 ",
+                    "authors": "지은이: 구병모",
+                    "publisher": "창비",
+                    "publication_year": "2019",
+                    "isbn13": "9788936434359",
+                    "addition_symbol": "03810",
+                    "vol": "",
+                    "class_no": "813.7",
+                    "class_nm": "문학 > 한국문학 > 소설",
+                    "bookImageURL": "https://image.aladin.co.kr/product/18564/54/cover/8936434357_1.jpg",
+                    "bookDtlUrl": "https://data4library.kr/bookV?seq=5374564",
+                    "loan_count": "23"
+                }
+            },
+            {
+                "doc": {
+                    "no": 102,
+                    "ranking": "100",
+                    "bookname": "사랑과 결함 :예소연 소설 ",
+                    "authors": "지은이: 예소연",
+                    "publisher": "문학동네",
+                    "publication_year": "2024",
+                    "isbn13": "9791141601102",
+                    "addition_symbol": "03810",
+                    "vol": "",
+                    "class_no": "813.7",
+                    "class_nm": "문학 > 한국문학 > 소설",
+                    "bookImageURL": "https://image.aladin.co.kr/product/34366/96/cover200/k972932005_1.jpg",
+                    "bookDtlUrl": "https://data4library.kr/bookV?seq=6922272",
+                    "loan_count": "23"
+                }
+            },
+            {
+                "doc": {
+                    "no": 103,
+                    "ranking": "100",
+                    "bookname": "경험의 멸종 :기술이 경험을 대체하는 시대, 인간은 계속 인간일 수 있을까 ",
+                    "authors": "크리스틴 로젠 지음 ;이영래 옮김",
+                    "publisher": "어크로스(어크로스출판그룹)",
+                    "publication_year": "2025",
+                    "isbn13": "9791167742063",
+                    "addition_symbol": "03300",
+                    "vol": "",
+                    "class_no": "331.544",
+                    "class_nm": "사회과학 > 사회학, 사회문제 > 사회학",
+                    "bookImageURL": "https://image.aladin.co.kr/product/36423/59/cover200/k912039194_1.jpg",
+                    "bookDtlUrl": "https://data4library.kr/bookV?seq=7063844",
+                    "loan_count": "23"
+                }
+            },
+            {
+                "doc": {
+                    "no": 104,
+                    "ranking": "100",
+                    "bookname": "오로라 ",
+                    "authors": "지은이: 최진영",
+                    "publisher": "위즈덤하우스",
+                    "publication_year": "2024",
+                    "isbn13": "9791168127500",
+                    "addition_symbol": "04810",
+                    "vol": "",
+                    "class_no": "813.7",
+                    "class_nm": "문학 > 한국문학 > 소설",
+                    "bookImageURL": "https://image.aladin.co.kr/product/33464/10/cover/k652938849_1.jpg",
+                    "bookDtlUrl": "https://data4library.kr/bookV?seq=6834576",
+                    "loan_count": "23"
+                }
+            },
+            {
+                "doc": {
+                    "no": 105,
+                    "ranking": "100",
+                    "bookname": "파견자들 :김초엽 장편소설 ",
+                    "authors": "지은이: 김초엽",
+                    "publisher": "퍼블리온",
+                    "publication_year": "2023",
+                    "isbn13": "9791191587524",
+                    "addition_symbol": "03810",
+                    "vol": "",
+                    "class_no": "813.7",
+                    "class_nm": "문학 > 한국문학 > 소설",
+                    "bookImageURL": "https://image.aladin.co.kr/product/32591/29/cover/k352935549_1.jpg",
+                    "bookDtlUrl": "https://data4library.kr/bookV?seq=6772199",
+                    "loan_count": "23"
+                }
+            },
+            {
+                "doc": {
+                    "no": 106,
+                    "ranking": "100",
+                    "bookname": "괴물, 용혜 :김진영 경장편 ",
+                    "authors": "지은이: 김진영",
+                    "publisher": "안전가옥",
+                    "publication_year": "2025",
+                    "isbn13": "9791193024959",
+                    "addition_symbol": "03810",
+                    "vol": "",
+                    "class_no": "813.7",
+                    "class_nm": "문학 > 한국문학 > 소설",
+                    "bookImageURL": "https://image.aladin.co.kr/product/36177/41/cover200/k312038398_1.jpg",
+                    "bookDtlUrl": "https://data4library.kr/bookV?seq=7042096",
+                    "loan_count": "23"
+                }
+            },
+            {
+                "doc": {
+                    "no": 107,
+                    "ranking": "107",
+                    "bookname": "스노볼 드라이브 :조예은 장편소설 ",
+                    "authors": "지은이: 조예은",
+                    "publisher": "민음사",
+                    "publication_year": "2021",
+                    "isbn13": "9788937473319",
+                    "addition_symbol": "04810",
+                    "vol": "",
+                    "class_no": "813.7",
+                    "class_nm": "문학 > 한국문학 > 소설",
+                    "bookImageURL": "https://bookthumb-phinf.pstatic.net/cover/180/045/18004516.jpg?type=m1&udate=20210218",
+                    "bookDtlUrl": "https://data4library.kr/bookV?seq=5882740",
+                    "loan_count": "22"
+                }
+            },
+            {
+                "doc": {
+                    "no": 108,
+                    "ranking": "107",
+                    "bookname": "꽤 낙천적인 아이 :원소윤 장편소설 ",
+                    "authors": "지은이: 원소윤",
+                    "publisher": "민음사",
+                    "publication_year": "2025",
+                    "isbn13": "9788937477317",
+                    "addition_symbol": "04810",
+                    "vol": "",
+                    "class_no": "813.7",
+                    "class_nm": "문학 > 한국문학 > 소설",
+                    "bookImageURL": "https://image.aladin.co.kr/product/36752/1/cover200/8937477319_1.jpg",
+                    "bookDtlUrl": "https://data4library.kr/bookV?seq=7092877",
+                    "loan_count": "22"
+                }
+            },
+            {
+                "doc": {
+                    "no": 109,
+                    "ranking": "107",
+                    "bookname": "7년의 밤 :정유정 장편소설 ",
+                    "authors": "지은이: 정유정",
+                    "publisher": "은행나무",
+                    "publication_year": "2011",
+                    "isbn13": "9788956604992",
+                    "addition_symbol": "03810",
+                    "vol": "",
+                    "class_no": "813.7",
+                    "class_nm": "문학 > 한국문학 > 소설",
+                    "bookImageURL": "http://image.aladin.co.kr/product/14712/55/cover/k202532053_1.jpg",
+                    "bookDtlUrl": "https://data4library.kr/bookV?seq=1153285",
+                    "loan_count": "22"
+                }
+            },
+            {
+                "doc": {
+                    "no": 110,
+                    "ranking": "107",
+                    "bookname": "가공범 ",
+                    "authors": "지은이: 히가시노 게이고 ;옮긴이: 김선영",
+                    "publisher": "교보문고",
+                    "publication_year": "2025",
+                    "isbn13": "9791170612759",
+                    "addition_symbol": "03830",
+                    "vol": "",
+                    "class_no": "833.6",
+                    "class_nm": "문학 > 일본문학 > 소설",
+                    "bookImageURL": "https://image.aladin.co.kr/product/36786/80/cover200/k472030698_2.jpg",
+                    "bookDtlUrl": "https://data4library.kr/bookV?seq=7094855",
+                    "loan_count": "22"
+                }
+            },
+            {
+                "doc": {
+                    "no": 111,
+                    "ranking": "107",
+                    "bookname": "말뚝들 :김홍 장편소설 ",
+                    "authors": "지은이: 김홍",
+                    "publisher": "한겨레엔",
+                    "publication_year": "2025",
+                    "isbn13": "9791172133061",
+                    "addition_symbol": "03810",
+                    "vol": "",
+                    "class_no": "813.7",
+                    "class_nm": "문학 > 한국문학 > 소설",
+                    "bookImageURL": "https://image.aladin.co.kr/product/37015/28/cover200/k262030327_1.jpg",
+                    "bookDtlUrl": "https://data4library.kr/bookV?seq=7140331",
+                    "loan_count": "22"
+                }
+            },
+            {
+                "doc": {
+                    "no": 112,
+                    "ranking": "107",
+                    "bookname": "세상의 마지막 기차역 ",
+                    "authors": "무라세 다케시 지음 ;김지연 옮김",
+                    "publisher": "바이포엠 스튜디오",
+                    "publication_year": "2022",
+                    "isbn13": "9791191043754",
+                    "addition_symbol": "03830",
+                    "vol": "",
+                    "class_no": "833.6",
+                    "class_nm": "문학 > 일본문학 > 소설",
+                    "bookImageURL": "https://image.aladin.co.kr/product/29442/51/cover/k762837520_1.jpg",
+                    "bookDtlUrl": "https://data4library.kr/bookV?seq=6460241",
+                    "loan_count": "22"
+                }
+            },
+            {
+                "doc": {
+                    "no": 113,
+                    "ranking": "107",
+                    "bookname": "창조적 행위 :존재의 방식 ",
+                    "authors": "릭 루빈 지음 ;정지현 옮김",
+                    "publisher": "코쿤북스",
+                    "publication_year": "2023",
+                    "isbn13": "9791197831744",
+                    "addition_symbol": "03600",
+                    "vol": "",
+                    "class_no": "181.53",
+                    "class_nm": "철학 > 심리학 > 각론",
+                    "bookImageURL": "https://image.aladin.co.kr/product/31862/39/cover/k562833421_2.jpg",
+                    "bookDtlUrl": "https://data4library.kr/bookV?seq=6724088",
+                    "loan_count": "22"
+                }
+            },
+            {
+                "doc": {
+                    "no": 114,
+                    "ranking": "114",
+                    "bookname": "피프티 피플 :정세랑 장편소설 ",
+                    "authors": "지은이: 정세랑",
+                    "publisher": "창비",
+                    "publication_year": "2016",
+                    "isbn13": "9788936434243",
+                    "addition_symbol": "03810",
+                    "vol": "",
+                    "class_no": "813.7",
+                    "class_nm": "문학 > 한국문학 > 소설",
+                    "bookImageURL": "https://bookthumb-phinf.pstatic.net/cover/113/062/11306271.jpg?type=m1&udate=20180117",
+                    "bookDtlUrl": "https://data4library.kr/bookV?seq=3391014",
+                    "loan_count": "21"
+                }
+            },
+            {
+                "doc": {
+                    "no": 115,
+                    "ranking": "114",
+                    "bookname": "두고 온 여름 :성해나 소설 ",
+                    "authors": "지은이: 성해나",
+                    "publisher": "창비",
+                    "publication_year": "2023",
+                    "isbn13": "9788936439002",
+                    "addition_symbol": "03810",
+                    "vol": "",
+                    "class_no": "813.7",
+                    "class_nm": "문학 > 한국문학 > 소설",
+                    "bookImageURL": "https://image.aladin.co.kr/product/31294/95/cover/8936439006_1.jpg",
+                    "bookDtlUrl": "https://data4library.kr/bookV?seq=6654295",
+                    "loan_count": "21"
+                }
+            },
+            {
+                "doc": {
+                    "no": 116,
+                    "ranking": "114",
+                    "bookname": "오만과 편견 ",
+                    "authors": "지은이: 제인 오스틴 ;전승희",
+                    "publisher": "민음사",
+                    "publication_year": "2021",
+                    "isbn13": "9788937460883",
+                    "addition_symbol": "04800",
+                    "vol": "88",
+                    "class_no": "843.4",
+                    "class_nm": "문학 > 영미문학 > 소설",
+                    "bookImageURL": "https://bookthumb-phinf.pstatic.net/cover/001/324/00132469.jpg?type=m1&udate=20170328",
+                    "bookDtlUrl": "https://data4library.kr/bookV?seq=2376172",
+                    "loan_count": "21"
+                }
+            },
+            {
+                "doc": {
+                    "no": 117,
+                    "ranking": "114",
+                    "bookname": "인간 실격",
+                    "authors": "다자이 오사무 지음;김춘미 옮김",
+                    "publisher": "민음사",
+                    "publication_year": "2004",
+                    "isbn13": "9788937461033",
+                    "addition_symbol": "04830",
+                    "vol": "103",
+                    "class_no": "833.6",
+                    "class_nm": "문학 > 일본문학 > 소설",
+                    "bookImageURL": "https://bookthumb-phinf.pstatic.net/cover/001/510/00151055.jpg?type=m1&udate=20130129",
+                    "bookDtlUrl": "https://data4library.kr/bookV?seq=2376187",
+                    "loan_count": "21"
+                }
+            },
+            {
+                "doc": {
+                    "no": 118,
+                    "ranking": "114",
+                    "bookname": "악마의 계약서는 만기 되지 않는다 :리러하 장편소설 ",
+                    "authors": "지은이: 리러하",
+                    "publisher": "팩토리나인",
+                    "publication_year": "2022",
+                    "isbn13": "9791165345839",
+                    "addition_symbol": "03810",
+                    "vol": "",
+                    "class_no": "813.7",
+                    "class_nm": "문학 > 한국문학 > 소설",
+                    "bookImageURL": "https://image.aladin.co.kr/product/29885/33/cover/k712838837_1.jpg",
+                    "bookDtlUrl": "https://data4library.kr/bookV?seq=6535280",
+                    "loan_count": "21"
+                }
+            },
+            {
+                "doc": {
+                    "no": 119,
+                    "ranking": "114",
+                    "bookname": "적산가옥의 유령 :조예은 소설 ",
+                    "authors": "지은이: 조예은",
+                    "publisher": "H(현대문학)",
+                    "publication_year": "2024",
+                    "isbn13": "9791167902580",
+                    "addition_symbol": "04810",
+                    "vol": "",
+                    "class_no": "813.7",
+                    "class_nm": "문학 > 한국문학 > 소설",
+                    "bookImageURL": "https://image.aladin.co.kr/product/34286/38/cover200/k592932077_1.jpg",
+                    "bookDtlUrl": "https://data4library.kr/bookV?seq=6905353",
+                    "loan_count": "21"
+                }
+            },
+            {
+                "doc": {
+                    "no": 120,
+                    "ranking": "114",
+                    "bookname": "멜론은 어쩌다 :아밀 소설집 ",
+                    "authors": "지은이: 아밀",
+                    "publisher": "김영사",
+                    "publication_year": "2025",
+                    "isbn13": "9791173323188",
+                    "addition_symbol": "03810",
+                    "vol": "",
+                    "class_no": "813.7",
+                    "class_nm": "문학 > 한국문학 > 소설",
+                    "bookImageURL": "https://image.aladin.co.kr/product/37093/31/cover200/k282030157_1.jpg",
+                    "bookDtlUrl": "https://data4library.kr/bookV?seq=7145612",
+                    "loan_count": "21"
+                }
+            },
+            {
+                "doc": {
+                    "no": 121,
+                    "ranking": "114",
+                    "bookname": "GV 빌런 고태경 :2020 한경신춘문예 당선작 ",
+                    "authors": "지은이: 정대건",
+                    "publisher": "은행나무",
+                    "publication_year": "2020",
+                    "isbn13": "9791190492430",
+                    "addition_symbol": "03810",
+                    "vol": "",
+                    "class_no": "813.7",
+                    "class_nm": "문학 > 한국문학 > 소설",
+                    "bookImageURL": "https://image.aladin.co.kr/product/23800/67/cover/k842639085_1.jpg",
+                    "bookDtlUrl": "https://data4library.kr/bookV?seq=5654855",
+                    "loan_count": "21"
+                }
+            },
+            {
+                "doc": {
+                    "no": 122,
+                    "ranking": "114",
+                    "bookname": "프리즘 :손원평 장편소설 ",
+                    "authors": "지은이: 손원평",
+                    "publisher": "은행나무",
+                    "publication_year": "2020",
+                    "isbn13": "9791191071030",
+                    "addition_symbol": "03810",
+                    "vol": "",
+                    "class_no": "813.7",
+                    "class_nm": "문학 > 한국문학 > 소설",
+                    "bookImageURL": "https://image.aladin.co.kr/product/25044/86/cover/k782632029_1.jpg",
+                    "bookDtlUrl": "https://data4library.kr/bookV?seq=5747854",
+                    "loan_count": "21"
+                }
+            },
+            {
+                "doc": {
+                    "no": 123,
+                    "ranking": "123",
+                    "bookname": "나는 메트로폴리탄 미술관의 경비원입니다 :가장 경이로운 세계 속으로 숨어버린 한 남자의 이야기 ",
+                    "authors": "패트릭 브링리 지음 ;조현주 옮김",
+                    "publisher": "웅진씽크빅",
+                    "publication_year": "2023",
+                    "isbn13": "9788901276533",
+                    "addition_symbol": "03840",
+                    "vol": "",
+                    "class_no": "848",
+                    "class_nm": "문학 > 영미문학 > 르포르타주 및 기타",
+                    "bookImageURL": "https://image.aladin.co.kr/product/32892/38/cover/8901276534_2.jpg",
+                    "bookDtlUrl": "https://data4library.kr/bookV?seq=6793850",
+                    "loan_count": "20"
+                }
+            },
+            {
+                "doc": {
+                    "no": 124,
+                    "ranking": "123",
+                    "bookname": "스토너 :존 윌리엄스 장편소설 ",
+                    "authors": "지은이: 존 윌리엄스 ;옮긴이: 김승욱",
+                    "publisher": "RHK(알에이치코리아)",
+                    "publication_year": "2015",
+                    "isbn13": "9788925554990",
+                    "addition_symbol": "03840",
+                    "vol": "",
+                    "class_no": "843.5",
+                    "class_nm": "문학 > 영미문학 > 소설",
+                    "bookImageURL": "http://image.aladin.co.kr/product/5100/19/cover/8925554992_1.jpg",
+                    "bookDtlUrl": "https://data4library.kr/bookV?seq=2617230",
+                    "loan_count": "20"
+                }
+            },
+            {
+                "doc": {
+                    "no": 125,
+                    "ranking": "123",
+                    "bookname": "지구별 인간 :무라타 사야카 장편소설 ",
+                    "authors": "지은이: 무라타 사야카 ;옮긴이: 최고은",
+                    "publisher": "김영사",
+                    "publication_year": "2022",
+                    "isbn13": "9788934975137",
+                    "addition_symbol": "03830",
+                    "vol": "",
+                    "class_no": "833.6",
+                    "class_nm": "문학 > 일본문학 > 소설",
+                    "bookImageURL": "https://image.aladin.co.kr/product/30145/61/cover/893497513x_1.jpg",
+                    "bookDtlUrl": "https://data4library.kr/bookV?seq=6561647",
+                    "loan_count": "20"
+                }
+            },
+            {
+                "doc": {
+                    "no": 126,
+                    "ranking": "123",
+                    "bookname": "허밍 :최정원 장편소설 ",
+                    "authors": "지은이: 최정원",
+                    "publisher": "창비",
+                    "publication_year": "2025",
+                    "isbn13": "9788936431525",
+                    "addition_symbol": "03810",
+                    "vol": "",
+                    "class_no": "813.7",
+                    "class_nm": "문학 > 한국문학 > 소설",
+                    "bookImageURL": "https://image.aladin.co.kr/product/35536/63/cover200/8936431528_1.jpg",
+                    "bookDtlUrl": "https://data4library.kr/bookV?seq=7000327",
+                    "loan_count": "20"
+                }
+            },
+            {
+                "doc": {
+                    "no": 127,
+                    "ranking": "123",
+                    "bookname": "대도시의 사랑법 :박상영 연작소설 ",
+                    "authors": "지은이: 박상영",
+                    "publisher": "창비",
+                    "publication_year": "2019",
+                    "isbn13": "9788936437978",
+                    "addition_symbol": "03810",
+                    "vol": "",
+                    "class_no": "813.7",
+                    "class_nm": "문학 > 한국문학 > 소설",
+                    "bookImageURL": "https://image.aladin.co.kr/product/19543/91/cover/8936437976_1.jpg",
+                    "bookDtlUrl": "https://data4library.kr/bookV?seq=5435897",
+                    "loan_count": "20"
+                }
+            },
+            {
+                "doc": {
+                    "no": 128,
+                    "ranking": "123",
+                    "bookname": "1984",
+                    "authors": "조지 오웰 지음;정회성 옮김",
+                    "publisher": "민음사",
+                    "publication_year": "2003",
+                    "isbn13": "9788937460777",
+                    "addition_symbol": "04840",
+                    "vol": "77",
+                    "class_no": "843",
+                    "class_nm": "문학 > 영미문학 > 소설",
+                    "bookImageURL": "http://image.aladin.co.kr/product/41/89/cover/s122531356_1.jpg",
+                    "bookDtlUrl": "https://data4library.kr/bookV?seq=282141",
+                    "loan_count": "20"
+                }
+            },
+            {
+                "doc": {
+                    "no": 129,
+                    "ranking": "123",
+                    "bookname": "면도날 ",
+                    "authors": "지은이: 서머싯 몸 ;옮긴이: 안진환",
+                    "publisher": "민음사",
+                    "publication_year": "2009",
+                    "isbn13": "9788937462146",
+                    "addition_symbol": "04800",
+                    "vol": "214",
+                    "class_no": "843",
+                    "class_nm": "문학 > 영미문학 > 소설",
+                    "bookImageURL": "http://image.aladin.co.kr/product/421/38/cover/8937462141_2.jpg",
+                    "bookDtlUrl": "https://data4library.kr/bookV?seq=2442424",
+                    "loan_count": "20"
+                }
+            },
+            {
+                "doc": {
+                    "no": 130,
+                    "ranking": "123",
+                    "bookname": "버진 수어사이드 ",
+                    "authors": "지은이: 제프리 유제니디스 ;옮긴이: 이화연",
+                    "publisher": "민음사",
+                    "publication_year": "2024",
+                    "isbn13": "9788937464584",
+                    "addition_symbol": "04800",
+                    "vol": "458",
+                    "class_no": "843.5",
+                    "class_nm": "문학 > 영미문학 > 소설",
+                    "bookImageURL": "https://image.aladin.co.kr/product/35708/3/cover200/8937464586_1.jpg",
+                    "bookDtlUrl": "https://data4library.kr/bookV?seq=7008668",
+                    "loan_count": "20"
+                }
+            },
+            {
+                "doc": {
+                    "no": 131,
+                    "ranking": "123",
+                    "bookname": "삼체 =The three body ",
+                    "authors": "류츠신 지음 ;허유영 옮김",
+                    "publisher": "자음과모음",
+                    "publication_year": "2020",
+                    "isbn13": "9788954442695",
+                    "addition_symbol": "04820",
+                    "vol": "1",
+                    "class_no": "823.7",
+                    "class_nm": "문학 > 중국문학 > 소설",
+                    "bookImageURL": "https://image.aladin.co.kr/product/28912/65/cover/8954442692_1.jpg",
+                    "bookDtlUrl": "https://data4library.kr/bookV?seq=5708402",
+                    "loan_count": "20"
+                }
+            },
+            {
+                "doc": {
+                    "no": 132,
+                    "ranking": "123",
+                    "bookname": "1차원이 되고 싶어 :박상영 장편소설 ",
+                    "authors": "지은이: 박상영",
+                    "publisher": "문학동네",
+                    "publication_year": "2021",
+                    "isbn13": "9788954682749",
+                    "addition_symbol": "03810",
+                    "vol": "",
+                    "class_no": "813.7",
+                    "class_nm": "문학 > 한국문학 > 소설",
+                    "bookImageURL": "https://image.aladin.co.kr/product/28031/82/cover/895468274x_1.jpg",
+                    "bookDtlUrl": "https://data4library.kr/bookV?seq=6309156",
+                    "loan_count": "20"
+                }
+            },
+            {
+                "doc": {
+                    "no": 133,
+                    "ranking": "123",
+                    "bookname": "천년의 사랑 :양귀자 장편소설 ",
+                    "authors": "지은이: 양귀자",
+                    "publisher": "쓰다",
+                    "publication_year": "2013",
+                    "isbn13": "9788998441029",
+                    "addition_symbol": "03810",
+                    "vol": "",
+                    "class_no": "813.62",
+                    "class_nm": "문학 > 한국문학 > 소설",
+                    "bookImageURL": "https://bookthumb-phinf.pstatic.net/cover/071/902/07190220.jpg?type=m1&udate=20150715",
+                    "bookDtlUrl": "https://data4library.kr/bookV?seq=1938054",
+                    "loan_count": "20"
+                }
+            },
+            {
+                "doc": {
+                    "no": 134,
+                    "ranking": "123",
+                    "bookname": "한국사 이상현상 연구원 :최인서 소설 ",
+                    "authors": "지은이: 최인서",
+                    "publisher": "빅피시",
+                    "publication_year": "2026",
+                    "isbn13": "9791124137635",
+                    "addition_symbol": "03810",
+                    "vol": "",
+                    "class_no": "813.7",
+                    "class_nm": "문학 > 한국문학 > 소설",
+                    "bookImageURL": "https://image.aladin.co.kr/product/40090/97/cover200/k962130440_2.jpg",
+                    "bookDtlUrl": "https://data4library.kr/bookV?seq=7316990",
+                    "loan_count": "20"
+                }
+            },
+            {
+                "doc": {
+                    "no": 135,
+                    "ranking": "123",
+                    "bookname": "이처럼 사소한 것들 :클레어 키건 소설 ",
+                    "authors": "지은이: 클레어 키건 ;옮긴이: 홍한별",
+                    "publisher": "다산북스",
+                    "publication_year": "2023",
+                    "isbn13": "9791130646381",
+                    "addition_symbol": "03840",
+                    "vol": "",
+                    "class_no": "843.6",
+                    "class_nm": "문학 > 영미문학 > 소설",
+                    "bookImageURL": "https://shopping-phinf.pstatic.net/main_4390280/43902803626.20231108182642.jpg",
+                    "bookDtlUrl": "https://data4library.kr/bookV?seq=6791651",
+                    "loan_count": "20"
+                }
+            },
+            {
+                "doc": {
+                    "no": 136,
+                    "ranking": "123",
+                    "bookname": "내가 틀릴 수도 있습니다 =숲속의 현자가 전하는 마지막 인생수업 /I may be wrong ",
+                    "authors": "비욘 나티코 린데블라드 지음 ;박미경 옮김",
+                    "publisher": "다산북스",
+                    "publication_year": "2022",
+                    "isbn13": "9791130689890",
+                    "addition_symbol": "03100",
+                    "vol": "",
+                    "class_no": "220.4",
+                    "class_nm": "종교 > 불교 > 불교",
+                    "bookImageURL": "https://image.aladin.co.kr/product/29269/12/cover/k822837807_1.jpg",
+                    "bookDtlUrl": "https://data4library.kr/bookV?seq=6445483",
+                    "loan_count": "20"
+                }
+            },
+            {
+                "doc": {
+                    "no": 137,
+                    "ranking": "123",
+                    "bookname": "공정하다는 착각 :능력주의는 모두에게 같은 기회를 제공하는가 ",
+                    "authors": "마이클 샌델 지음 ;함규진 옮김",
+                    "publisher": "미래엔",
+                    "publication_year": "2020",
+                    "isbn13": "9791164136452",
+                    "addition_symbol": "03300",
+                    "vol": "",
+                    "class_no": "332.6",
+                    "class_nm": "사회과학 > 사회학, 사회문제 > 사회조직 및 제도",
+                    "bookImageURL": "https://image.aladin.co.kr/product/25470/6/cover/k092633826_1.jpg",
+                    "bookDtlUrl": "https://data4library.kr/bookV?seq=5791228",
+                    "loan_count": "20"
+                }
+            },
+            {
+                "doc": {
+                    "no": 138,
+                    "ranking": "123",
+                    "bookname": "돈의 심리학 :당신은 왜 부자가 되지 못했는가 ",
+                    "authors": "모건 하우절 지음 ;이지연 옮김",
+                    "publisher": "인플루엔셜",
+                    "publication_year": "2021",
+                    "isbn13": "9791191056372",
+                    "addition_symbol": "03320",
+                    "vol": "",
+                    "class_no": "327.04",
+                    "class_nm": "사회과학 > 경제학 > 금융",
+                    "bookImageURL": "https://image.aladin.co.kr/product/25967/85/cover/k412737326_1.jpg",
+                    "bookDtlUrl": "https://data4library.kr/bookV?seq=5846583",
+                    "loan_count": "20"
+                }
+            },
+            {
+                "doc": {
+                    "no": 139,
+                    "ranking": "123",
+                    "bookname": "히든 픽처스 ",
+                    "authors": "제이슨 르쿨락 지음 ;유소영 옮김",
+                    "publisher": "문학수첩",
+                    "publication_year": "2024",
+                    "isbn13": "9791193790083",
+                    "addition_symbol": "03840",
+                    "vol": "",
+                    "class_no": "843.6",
+                    "class_nm": "문학 > 영미문학 > 소설",
+                    "bookImageURL": "https://image.aladin.co.kr/product/33837/69/cover200/k582930998_1.jpg",
+                    "bookDtlUrl": "https://data4library.kr/bookV?seq=6864761",
+                    "loan_count": "20"
+                }
+            },
+            {
+                "doc": {
+                    "no": 140,
+                    "ranking": "123",
+                    "bookname": "커뮤니티에 입장하셨습니다 :각자의 현실 너머, 서로를 잇는 정치를 향하여 ",
+                    "authors": "권성민 지음",
+                    "publisher": "돌고래",
+                    "publication_year": "2025",
+                    "isbn13": "9791198850263",
+                    "addition_symbol": "03300",
+                    "vol": "",
+                    "class_no": "331",
+                    "class_nm": "사회과학 > 사회학, 사회문제 > 사회학",
+                    "bookImageURL": "https://image.aladin.co.kr/product/36568/16/cover200/k922039245_2.jpg",
+                    "bookDtlUrl": "https://data4library.kr/bookV?seq=7074324",
+                    "loan_count": "20"
+                }
+            },
+            {
+                "doc": {
+                    "no": 141,
+                    "ranking": "123",
+                    "bookname": "부처님 말씀대로 살아보니 :인생이 가벼워지는 15가지 불교 수업 ",
+                    "authors": "토니 페르난도 지음 ;강정선 옮김",
+                    "publisher": "Wilma(윌마)",
+                    "publication_year": "2026",
+                    "isbn13": "9791199496651",
+                    "addition_symbol": "03100",
+                    "vol": "",
+                    "class_no": "189.1",
+                    "class_nm": "철학 > 심리학 > 응용심리학 일반",
+                    "bookImageURL": "https://image.aladin.co.kr/product/38537/5/cover200/k732135332_1.jpg",
+                    "bookDtlUrl": "https://data4library.kr/bookV?seq=7215689",
+                    "loan_count": "20"
+                }
+            },
+            {
+                "doc": {
+                    "no": 142,
+                    "ranking": "142",
+                    "bookname": "우리는 여전히 삶을 사랑하는가 ",
+                    "authors": "지은이: 에리히 프롬 ;옮긴이: 장혜경",
+                    "publisher": "김영사",
+                    "publication_year": "2022",
+                    "isbn13": "9788934949671",
+                    "addition_symbol": "03180",
+                    "vol": "",
+                    "class_no": "181.71",
+                    "class_nm": "철학 > 심리학 > 각론",
+                    "bookImageURL": "https://image.aladin.co.kr/product/28784/70/cover/8934949678_1.jpg",
+                    "bookDtlUrl": "https://data4library.kr/bookV?seq=6398890",
+                    "loan_count": "19"
+                }
+            },
+            {
+                "doc": {
+                    "no": 143,
+                    "ranking": "142",
+                    "bookname": "치치새가 사는 숲 :장진영 장편소설 ",
+                    "authors": "지은이: 장진영",
+                    "publisher": "민음사",
+                    "publication_year": "2023",
+                    "isbn13": "9788937473852",
+                    "addition_symbol": "04810",
+                    "vol": "",
+                    "class_no": "813.7",
+                    "class_nm": "문학 > 한국문학 > 소설",
+                    "bookImageURL": "https://image.aladin.co.kr/product/32728/26/cover/8937473852_1.jpg",
+                    "bookDtlUrl": "https://data4library.kr/bookV?seq=6778800",
+                    "loan_count": "19"
+                }
+            },
+            {
+                "doc": {
+                    "no": 144,
+                    "ranking": "142",
+                    "bookname": "눈부신 안부 :백수린 장편소설 ",
+                    "authors": "지은이: 백수린",
+                    "publisher": "문학동네",
+                    "publication_year": "2023",
+                    "isbn13": "9788954699372",
+                    "addition_symbol": "03810",
+                    "vol": "",
+                    "class_no": "813.7",
+                    "class_nm": "문학 > 한국문학 > 소설",
+                    "bookImageURL": "https://image.aladin.co.kr/product/31688/62/cover/8954699375_1.jpg",
+                    "bookDtlUrl": "https://data4library.kr/bookV?seq=6694629",
+                    "loan_count": "19"
+                }
+            },
+            {
+                "doc": {
+                    "no": 145,
+                    "ranking": "142",
+                    "bookname": "내 심장을 쏴라 :정유정 장편소설 ",
+                    "authors": "지은이: 정유정",
+                    "publisher": "은행나무",
+                    "publication_year": "2009",
+                    "isbn13": "9788956602998",
+                    "addition_symbol": "03810",
+                    "vol": "",
+                    "class_no": "813.6",
+                    "class_nm": "문학 > 한국문학 > 소설",
+                    "bookImageURL": "http://image.aladin.co.kr/product/364/94/cover/8956602999_3.jpg",
+                    "bookDtlUrl": "https://data4library.kr/bookV?seq=2298480",
+                    "loan_count": "19"
+                }
+            },
+            {
+                "doc": {
+                    "no": 146,
+                    "ranking": "142",
+                    "bookname": "아가미 :구병모 장편소설 ",
+                    "authors": "지은이: 구병모",
+                    "publisher": "위즈덤하우스",
+                    "publication_year": "2018",
+                    "isbn13": "9791162203392",
+                    "addition_symbol": "03810",
+                    "vol": "",
+                    "class_no": "813.7",
+                    "class_nm": "문학 > 한국문학 > 소설",
+                    "bookImageURL": "http://image.aladin.co.kr/product/13925/89/cover/k732532525_1.jpg",
+                    "bookDtlUrl": "https://data4library.kr/bookV?seq=3732414",
+                    "loan_count": "19"
+                }
+            },
+            {
+                "doc": {
+                    "no": 147,
+                    "ranking": "142",
+                    "bookname": "외계인 자서전 :마리-헐린 버티노 장편소설 ",
+                    "authors": "지은이: 마리-헐린 버티노 ;옮긴이: 김지원",
+                    "publisher": "은행나무",
+                    "publication_year": "2025",
+                    "isbn13": "9791167375735",
+                    "addition_symbol": "03840",
+                    "vol": "",
+                    "class_no": "843.6",
+                    "class_nm": "문학 > 영미문학 > 소설",
+                    "bookImageURL": "https://image.aladin.co.kr/product/36801/27/cover200/k312030805_1.jpg",
+                    "bookDtlUrl": "https://data4library.kr/bookV?seq=7096394",
+                    "loan_count": "19"
+                }
+            },
+            {
+                "doc": {
+                    "no": 148,
+                    "ranking": "142",
+                    "bookname": "얼지 마, 죽지 마, 사랑하게 될 거야 :권혜영 소설 ",
+                    "authors": "지은이: 권혜영",
+                    "publisher": "은행나무",
+                    "publication_year": "2026",
+                    "isbn13": "9791167376688",
+                    "addition_symbol": "03810",
+                    "vol": "",
+                    "class_no": "813.7",
+                    "class_nm": "문학 > 한국문학 > 소설",
+                    "bookImageURL": "https://shopping-phinf.pstatic.net/main_6055172/60551724677.20260623071228.jpg",
+                    "bookDtlUrl": "https://data4library.kr/bookV?seq=7288930",
+                    "loan_count": "19"
+                }
+            },
+            {
+                "doc": {
+                    "no": 149,
+                    "ranking": "142",
+                    "bookname": "시간관리국 :캘리앤 브래들리 장편소설 ",
+                    "authors": "지은이: 캘리앤 브래들리 ;옮긴이: 장성주",
+                    "publisher": "비채",
+                    "publication_year": "2026",
+                    "isbn13": "9791173325441",
+                    "addition_symbol": "03840",
+                    "vol": "",
+                    "class_no": "843.6",
+                    "class_nm": "문학 > 영미문학 > 소설",
+                    "bookImageURL": "https://image.aladin.co.kr/product/38727/17/cover200/k612136843_1.jpg",
+                    "bookDtlUrl": "https://data4library.kr/bookV?seq=7227674",
+                    "loan_count": "19"
+                }
+            },
+            {
+                "doc": {
+                    "no": 150,
+                    "ranking": "142",
+                    "bookname": "하우스 메이드 ",
+                    "authors": "프리다 맥파든 지음 ;김은영 옮김",
+                    "publisher": "Book Plaza(북플라자)",
+                    "publication_year": "2023",
+                    "isbn13": "9791190157551",
+                    "addition_symbol": "03840",
+                    "vol": "",
+                    "class_no": "843.6",
+                    "class_nm": "문학 > 영미문학 > 소설",
+                    "bookImageURL": "https://image.aladin.co.kr/product/31427/37/cover/k532832215_1.jpg",
+                    "bookDtlUrl": "https://data4library.kr/bookV?seq=6668806",
+                    "loan_count": "19"
+                }
+            },
+            {
+                "doc": {
+                    "no": 151,
+                    "ranking": "142",
+                    "bookname": "라스트 젤리 샷 :청예 장편소설 ",
+                    "authors": "지은이: 청예",
+                    "publisher": "허블",
+                    "publication_year": "2023",
+                    "isbn13": "9791193078068",
+                    "addition_symbol": "03810",
+                    "vol": "",
+                    "class_no": "813.7",
+                    "class_nm": "문학 > 한국문학 > 소설",
+                    "bookImageURL": "https://image.aladin.co.kr/product/32354/98/cover/k622935367_1.jpg",
+                    "bookDtlUrl": "https://data4library.kr/bookV?seq=6753693",
+                    "loan_count": "19"
+                }
+            },
+            {
+                "doc": {
+                    "no": 152,
+                    "ranking": "142",
+                    "bookname": "(2500년 동안 사랑받은) 초역 부처의 말 :행복으로 가는 길은 없다 행복이 곧 길이다 ",
+                    "authors": "코이케 류노스케 지음 ;박재현 옮김",
+                    "publisher": "콘텐츠그룹 포레스트",
+                    "publication_year": "2024",
+                    "isbn13": "9791193506516",
+                    "addition_symbol": "03100",
+                    "vol": "",
+                    "class_no": "224.2",
+                    "class_nm": "종교 > 불교 > 법어, 신앙록, 신앙생활",
+                    "bookImageURL": "https://image.aladin.co.kr/product/33973/70/cover200/k682930444_1.jpg",
+                    "bookDtlUrl": "https://data4library.kr/bookV?seq=6878420",
+                    "loan_count": "19"
+                }
+            },
+            {
+                "doc": {
+                    "no": 153,
+                    "ranking": "142",
+                    "bookname": "끝내주는 인생 :이슬아 산문집 ",
+                    "authors": "지은이: 이슬아 ;사진: 이훤",
+                    "publisher": "디플롯",
+                    "publication_year": "2023",
+                    "isbn13": "9791198278227",
+                    "addition_symbol": "03810",
+                    "vol": "",
+                    "class_no": "818",
+                    "class_nm": "문학 > 한국문학 > 르포르타주 및 기타",
+                    "bookImageURL": "https://image.aladin.co.kr/product/31981/36/cover/k562834464_2.jpg",
+                    "bookDtlUrl": "https://data4library.kr/bookV?seq=6722529",
+                    "loan_count": "19"
+                }
+            },
+            {
+                "doc": {
+                    "no": 154,
+                    "ranking": "154",
+                    "bookname": "싯다르타",
+                    "authors": "헤르만 헤세 지음;박병덕 옮김",
+                    "publisher": "민음사",
+                    "publication_year": "2002",
+                    "isbn13": "9788937460586",
+                    "addition_symbol": "04850",
+                    "vol": "",
+                    "class_no": "853",
+                    "class_nm": "문학 > 독일문학 > 소설",
+                    "bookImageURL": "http://image.aladin.co.kr/product/32/95/cover/8937460580_3.jpg",
+                    "bookDtlUrl": "https://data4library.kr/bookV?seq=2404471",
+                    "loan_count": "18"
+                }
+            },
+            {
+                "doc": {
+                    "no": 155,
+                    "ranking": "154",
+                    "bookname": "악마는 열심히 산다 :김화진 장편소설 ",
+                    "authors": "지은이: 김화진",
+                    "publisher": "민음사",
+                    "publication_year": "2026",
+                    "isbn13": "9788937477478",
+                    "addition_symbol": "04810",
+                    "vol": "",
+                    "class_no": "813.7",
+                    "class_nm": "문학 > 한국문학 > 소설",
+                    "bookImageURL": "https://shopping-phinf.pstatic.net/main_6052021/60520210427.20260619202552.jpg",
+                    "bookDtlUrl": "https://data4library.kr/bookV?seq=7286749",
+                    "loan_count": "18"
+                }
+            },
+            {
+                "doc": {
+                    "no": 156,
+                    "ranking": "154",
+                    "bookname": "자기 앞의 生 :에밀 아자르 장편소설 ",
+                    "authors": "지은이: 에밀 아자르 ;옮긴이: 용경식",
+                    "publisher": "문학동네",
+                    "publication_year": "2015",
+                    "isbn13": "9788982816635",
+                    "addition_symbol": "03860",
+                    "vol": "",
+                    "class_no": "863",
+                    "class_nm": "문학 > 프랑스문학 > 소설",
+                    "bookImageURL": "http://image.aladin.co.kr/product/9751/78/cover/k472535448_1.jpg",
+                    "bookDtlUrl": "https://data4library.kr/bookV?seq=279356",
+                    "loan_count": "18"
+                }
+            },
+            {
+                "doc": {
+                    "no": 157,
+                    "ranking": "154",
+                    "bookname": "구름 사람들 :이유리 장편소설 ",
+                    "authors": "지은이: 이유리",
+                    "publisher": "문학동네",
+                    "publication_year": "2026",
+                    "isbn13": "9791141603021",
+                    "addition_symbol": "03810",
+                    "vol": "",
+                    "class_no": "813.7",
+                    "class_nm": "문학 > 한국문학 > 소설",
+                    "bookImageURL": "https://image.aladin.co.kr/product/38646/14/cover200/k182136416_1.jpg",
+                    "bookDtlUrl": "https://data4library.kr/bookV?seq=7223800",
+                    "loan_count": "18"
+                }
+            },
+            {
+                "doc": {
+                    "no": 158,
+                    "ranking": "154",
+                    "bookname": "약속의 세대 :백온유 소설 ",
+                    "authors": "지은이: 백온유",
+                    "publisher": "문학동네",
+                    "publication_year": "2026",
+                    "isbn13": "9791141615819",
+                    "addition_symbol": "03810",
+                    "vol": "",
+                    "class_no": "813.7",
+                    "class_nm": "문학 > 한국문학 > 소설",
+                    "bookImageURL": "https://image.aladin.co.kr/product/38829/70/cover200/k732137187_1.jpg",
+                    "bookDtlUrl": "https://data4library.kr/bookV?seq=7235227",
+                    "loan_count": "18"
+                }
+            },
+            {
+                "doc": {
+                    "no": 159,
+                    "ranking": "154",
+                    "bookname": "어떤 물질의 사랑 :천선란 소설집 ",
+                    "authors": "지은이: 천선란",
+                    "publisher": "아작",
+                    "publication_year": "2020",
+                    "isbn13": "9791165508340",
+                    "addition_symbol": "03810",
+                    "vol": "",
+                    "class_no": "813.7",
+                    "class_nm": "문학 > 한국문학 > 소설",
+                    "bookImageURL": "https://image.aladin.co.kr/product/24605/89/cover/k532631174_1.jpg",
+                    "bookDtlUrl": "https://data4library.kr/bookV?seq=5708343",
+                    "loan_count": "18"
+                }
+            },
+            {
+                "doc": {
+                    "no": 160,
+                    "ranking": "154",
+                    "bookname": "영원한 천국 :정유정 장편소설 ",
+                    "authors": "지은이: 정유정",
+                    "publisher": "은행나무",
+                    "publication_year": "2024",
+                    "isbn13": "9791167374561",
+                    "addition_symbol": "03810",
+                    "vol": "",
+                    "class_no": "813.7",
+                    "class_nm": "문학 > 한국문학 > 소설",
+                    "bookImageURL": "https://image.aladin.co.kr/product/34499/81/cover200/k712932751_1.jpg",
+                    "bookDtlUrl": "https://data4library.kr/bookV?seq=6934298",
+                    "loan_count": "18"
+                }
+            },
+            {
+                "doc": {
+                    "no": 161,
+                    "ranking": "154",
+                    "bookname": "너의 유토피아 :정보라 소설집 ",
+                    "authors": "지은이: 정보라",
+                    "publisher": "인플루엔셜",
+                    "publication_year": "2025",
+                    "isbn13": "9791168342569",
+                    "addition_symbol": "03810",
+                    "vol": "",
+                    "class_no": "813.7",
+                    "class_nm": "문학 > 한국문학 > 소설",
+                    "bookImageURL": "https://image.aladin.co.kr/product/35549/91/cover200/k752036371_1.jpg",
+                    "bookDtlUrl": "https://data4library.kr/bookV?seq=7000596",
+                    "loan_count": "18"
+                }
+            },
+            {
+                "doc": {
+                    "no": 162,
+                    "ranking": "154",
+                    "bookname": "세이노의 가르침 :피보다 진하게 살아라 ",
+                    "authors": "세이노 지음",
+                    "publisher": "데이원",
+                    "publication_year": "2023",
+                    "isbn13": "9791168473690",
+                    "addition_symbol": "03190",
+                    "vol": "",
+                    "class_no": "325.211",
+                    "class_nm": "사회과학 > 경제학 > 경영관리",
+                    "bookImageURL": "https://image.aladin.co.kr/product/30929/51/cover/k732831392_1.jpg",
+                    "bookDtlUrl": "https://data4library.kr/bookV?seq=6628064",
+                    "loan_count": "18"
+                }
+            },
+            {
+                "doc": {
+                    "no": 163,
+                    "ranking": "154",
+                    "bookname": "당신이 누군가를 죽였다 ",
+                    "authors": "지은이: 히가시노 게이고 ;옮긴이: 최고은",
+                    "publisher": "교보문고",
+                    "publication_year": "2024",
+                    "isbn13": "9791170611561",
+                    "addition_symbol": "03830",
+                    "vol": "",
+                    "class_no": "833.6",
+                    "class_nm": "문학 > 일본문학 > 소설",
+                    "bookImageURL": "https://image.aladin.co.kr/product/34292/25/cover200/k692932177_1.jpg",
+                    "bookDtlUrl": "https://data4library.kr/bookV?seq=6905647",
+                    "loan_count": "18"
+                }
+            },
+            {
+                "doc": {
+                    "no": 164,
+                    "ranking": "154",
+                    "bookname": "자살 ",
+                    "authors": "에두아르 르베 [지음] ;한국화 옮김",
+                    "publisher": "워크룸 프레스",
+                    "publication_year": "2023",
+                    "isbn13": "9791189356934",
+                    "addition_symbol": "04800",
+                    "vol": "",
+                    "class_no": "863",
+                    "class_nm": "문학 > 프랑스문학 > 소설",
+                    "bookImageURL": "https://image.aladin.co.kr/product/31289/34/cover/k042832679_1.jpg",
+                    "bookDtlUrl": "https://data4library.kr/bookV?seq=6654318",
+                    "loan_count": "18"
+                }
+            },
+            {
+                "doc": {
+                    "no": 165,
+                    "ranking": "154",
+                    "bookname": "단 한 번의 삶 ",
+                    "authors": "지은이: 김영하",
+                    "publisher": "복복서가",
+                    "publication_year": "2025",
+                    "isbn13": "9791191114768",
+                    "addition_symbol": "03810",
+                    "vol": "",
+                    "class_no": "814.62",
+                    "class_nm": "문학 > 한국문학 > 수필",
+                    "bookImageURL": "https://image.aladin.co.kr/product/36114/12/cover200/s602038067_1.jpg",
+                    "bookDtlUrl": "https://data4library.kr/bookV?seq=7035659",
+                    "loan_count": "18"
+                }
+            },
+            {
+                "doc": {
+                    "no": 166,
+                    "ranking": "154",
+                    "bookname": "테세우스 패러독스 =이경희 장편소설 /Theseus's paradox ",
+                    "authors": "지은이: 이경희",
+                    "publisher": "안전가옥",
+                    "publication_year": "2025",
+                    "isbn13": "9791194891055",
+                    "addition_symbol": "03810",
+                    "vol": "",
+                    "class_no": "813.7",
+                    "class_nm": "문학 > 한국문학 > 소설",
+                    "bookImageURL": "https://image.aladin.co.kr/product/37428/7/cover200/k172032995_2.jpg",
+                    "bookDtlUrl": "https://data4library.kr/bookV?seq=7163177",
+                    "loan_count": "18"
+                }
+            },
+            {
+                "doc": {
+                    "no": 167,
+                    "ranking": "154",
+                    "bookname": "결혼·여름 ",
+                    "authors": "지은이: 알베르 카뮈 ;옮긴이: 장소미",
+                    "publisher": "녹색광선",
+                    "publication_year": "2023",
+                    "isbn13": "9791198375308",
+                    "addition_symbol": "03860",
+                    "vol": "",
+                    "class_no": "864",
+                    "class_nm": "문학 > 프랑스문학 > 수필",
+                    "bookImageURL": "https://image.aladin.co.kr/product/32086/69/cover/k372834096_1.jpg",
+                    "bookDtlUrl": "https://data4library.kr/bookV?seq=6733617",
+                    "loan_count": "18"
+                }
+            },
+            {
+                "doc": {
+                    "no": 168,
+                    "ranking": "168",
+                    "bookname": "브로콜리 펀치 :이유리 소설집 ",
+                    "authors": "지은이: 이유리",
+                    "publisher": "문학과지성사",
+                    "publication_year": "2021",
+                    "isbn13": "9788932039114",
+                    "addition_symbol": "03810",
+                    "vol": "",
+                    "class_no": "813.7",
+                    "class_nm": "문학 > 한국문학 > 소설",
+                    "bookImageURL": "https://image.aladin.co.kr/product/28210/51/cover/8932039119_1.jpg",
+                    "bookDtlUrl": "https://data4library.kr/bookV?seq=6326236",
+                    "loan_count": "17"
+                }
+            },
+            {
+                "doc": {
+                    "no": 169,
+                    "ranking": "168",
+                    "bookname": "나인 :천선란 장편소설 ",
+                    "authors": "지은이: 천선란",
+                    "publisher": "창비",
+                    "publication_year": "2021",
+                    "isbn13": "9788936438609",
+                    "addition_symbol": "03810",
+                    "vol": "",
+                    "class_no": "813.7",
+                    "class_nm": "문학 > 한국문학 > 소설",
+                    "bookImageURL": "https://image.aladin.co.kr/product/28218/87/cover/8936438603_1.jpg",
+                    "bookDtlUrl": "https://data4library.kr/bookV?seq=6326210",
+                    "loan_count": "17"
+                }
+            },
+            {
+                "doc": {
+                    "no": 170,
+                    "ranking": "168",
+                    "bookname": "클라라와 태양 :가즈오 이시구로 장편소설 ",
+                    "authors": "지은이: 가즈오 이시구로 ;옮긴이: 홍한별",
+                    "publisher": "민음사",
+                    "publication_year": "2021",
+                    "isbn13": "9788937417566",
+                    "addition_symbol": "03840",
+                    "vol": "",
+                    "class_no": "843.5",
+                    "class_nm": "문학 > 영미문학 > 소설",
+                    "bookImageURL": "https://image.aladin.co.kr/product/26722/1/cover/8937417561_1.jpg",
+                    "bookDtlUrl": "https://data4library.kr/bookV?seq=5945053",
+                    "loan_count": "17"
+                }
+            },
+            {
+                "doc": {
+                    "no": 171,
+                    "ranking": "168",
+                    "bookname": "달과 6펜스",
+                    "authors": "서머싯 몸 지음;송무 옮김",
+                    "publisher": "민음사",
+                    "publication_year": "2000",
+                    "isbn13": "9788937460388",
+                    "addition_symbol": "04860",
+                    "vol": "",
+                    "class_no": "843",
+                    "class_nm": "문학 > 영미문학 > 소설",
+                    "bookImageURL": "https://bookthumb-phinf.pstatic.net/cover/000/051/00005180.jpg?type=m1&udate=20150225",
+                    "bookDtlUrl": "https://data4library.kr/bookV?seq=2376338",
+                    "loan_count": "17"
+                }
+            },
+            {
+                "doc": {
+                    "no": 172,
+                    "ranking": "168",
+                    "bookname": "데미안 ",
+                    "authors": "지은이: 헤르만 헤세 ;옮긴이: 전영애",
+                    "publisher": "민음사",
+                    "publication_year": "2000",
+                    "isbn13": "9788937460449",
+                    "addition_symbol": "04850",
+                    "vol": "44",
+                    "class_no": "853",
+                    "class_nm": "문학 > 독일문학 > 소설",
+                    "bookImageURL": "https://bookthumb-phinf.pstatic.net/cover/000/051/00005186.jpg?type=m1&udate=20160509",
+                    "bookDtlUrl": "https://data4library.kr/bookV?seq=2374415",
+                    "loan_count": "17"
+                }
+            },
+            {
+                "doc": {
+                    "no": 173,
+                    "ranking": "168",
+                    "bookname": "케이크와 맥주 ",
+                    "authors": "지은이: 서머싯 몸 ;옮긴이: 황소연",
+                    "publisher": "민음사",
+                    "publication_year": "2021",
+                    "isbn13": "9788937463945",
+                    "addition_symbol": "04800",
+                    "vol": "394",
+                    "class_no": "843.5",
+                    "class_nm": "문학 > 영미문학 > 소설",
+                    "bookImageURL": "https://image.aladin.co.kr/product/27942/24/cover/8937463946_1.jpg",
+                    "bookDtlUrl": "https://data4library.kr/bookV?seq=6292298",
+                    "loan_count": "17"
+                }
+            },
+            {
+                "doc": {
+                    "no": 174,
+                    "ranking": "168",
+                    "bookname": "백야행 :하얀 어둠 속을 걷다 ",
+                    "authors": "지은이: 히가시노 게이고 ;옮긴이: 김난주",
+                    "publisher": "재인",
+                    "publication_year": "2016",
+                    "isbn13": "9788990982612",
+                    "addition_symbol": "03830",
+                    "vol": "1",
+                    "class_no": "833.6",
+                    "class_nm": "문학 > 일본문학 > 소설",
+                    "bookImageURL": "http://image.aladin.co.kr/product/8080/18/cover/8990982618_1.jpg",
+                    "bookDtlUrl": "https://data4library.kr/bookV?seq=3137819",
+                    "loan_count": "17"
+                }
+            },
+            {
+                "doc": {
+                    "no": 175,
+                    "ranking": "168",
+                    "bookname": "인 메모리엄 :앨리스 윈 장편소설 ",
+                    "authors": "지은이: 앨리스 윈 ;옮긴이: 이나경",
+                    "publisher": "다산북스",
+                    "publication_year": "2026",
+                    "isbn13": "9791130676760",
+                    "addition_symbol": "03840",
+                    "vol": "",
+                    "class_no": "843.6",
+                    "class_nm": "문학 > 영미문학 > 소설",
+                    "bookImageURL": "https://image.aladin.co.kr/product/39291/86/cover200/k092138602_1.jpg",
+                    "bookDtlUrl": "https://data4library.kr/bookV?seq=7265831",
+                    "loan_count": "17"
+                }
+            },
+            {
+                "doc": {
+                    "no": 176,
+                    "ranking": "168",
+                    "bookname": "눈알이 제일 맛있단다 :모니카 김 장편소설 ",
+                    "authors": "지은이: 모니카 김 ;옮긴이: 박소현",
+                    "publisher": "다산북스",
+                    "publication_year": "2026",
+                    "isbn13": "9791130687001",
+                    "addition_symbol": "03840",
+                    "vol": "",
+                    "class_no": "843.6",
+                    "class_nm": "문학 > 영미문학 > 소설",
+                    "bookImageURL": "https://image.aladin.co.kr/product/39002/10/cover200/k982137223_1.jpg",
+                    "bookDtlUrl": "https://data4library.kr/bookV?seq=7249106",
+                    "loan_count": "17"
+                }
+            },
+            {
+                "doc": {
+                    "no": 177,
+                    "ranking": "168",
+                    "bookname": "사랑의 힘 :박서련 연작소설 ",
+                    "authors": "지은이: 박서련",
+                    "publisher": "문학동네",
+                    "publication_year": "2026",
+                    "isbn13": "9791141602468",
+                    "addition_symbol": "03810",
+                    "vol": "",
+                    "class_no": "813.7",
+                    "class_nm": "문학 > 한국문학 > 소설",
+                    "bookImageURL": "https://image.aladin.co.kr/product/38856/13/cover200/k532137901_1.jpg",
+                    "bookDtlUrl": "https://data4library.kr/bookV?seq=7238089",
+                    "loan_count": "17"
+                }
+            },
+            {
+                "doc": {
+                    "no": 178,
+                    "ranking": "168",
+                    "bookname": "노 피플 존 :정이현 소설 ",
+                    "authors": "지은이: 정이현",
+                    "publisher": "문학동네",
+                    "publication_year": "2025",
+                    "isbn13": "9791141613433",
+                    "addition_symbol": "03810",
+                    "vol": "",
+                    "class_no": "813.7",
+                    "class_nm": "문학 > 한국문학 > 소설",
+                    "bookImageURL": "https://image.aladin.co.kr/product/37448/73/cover200/k512032607_1.jpg",
+                    "bookDtlUrl": "https://data4library.kr/bookV?seq=7164347",
+                    "loan_count": "17"
+                }
+            },
+            {
+                "doc": {
+                    "no": 179,
+                    "ranking": "168",
+                    "bookname": "부자 아빠 가난한 아빠 :20주년 특별 기념판 ",
+                    "authors": "지은이: 로버트 기요사키 ;옮긴이: 안진환",
+                    "publisher": "민음인",
+                    "publication_year": "2018",
+                    "isbn13": "9791158883591",
+                    "addition_symbol": "03320",
+                    "vol": "",
+                    "class_no": "327.04",
+                    "class_nm": "사회과학 > 경제학 > 금융",
+                    "bookImageURL": "http://image.aladin.co.kr/product/13492/56/cover/k162532501_1.jpg",
+                    "bookDtlUrl": "https://data4library.kr/bookV?seq=3701374",
+                    "loan_count": "17"
+                }
+            },
+            {
+                "doc": {
+                    "no": 180,
+                    "ranking": "168",
+                    "bookname": "사탄탱고 ",
+                    "authors": "지은이: 크러스너호르커이 라슬로 ;옮긴이: 조원규",
+                    "publisher": "Alma(알마 출판사)",
+                    "publication_year": "2018",
+                    "isbn13": "9791159921445",
+                    "addition_symbol": "03890",
+                    "vol": "",
+                    "class_no": "839.61",
+                    "class_nm": "문학 > 일본문학 > 기타 아시아 제문학",
+                    "bookImageURL": "http://image.aladin.co.kr/product/13133/29/cover/k492532946_1.jpg",
+                    "bookDtlUrl": "https://data4library.kr/bookV?seq=3746301",
+                    "loan_count": "17"
+                }
+            },
+            {
+                "doc": {
+                    "no": 181,
+                    "ranking": "168",
+                    "bookname": "사고외주 :생각하지 않는 인간의 출현 ",
+                    "authors": "홍진기 지음",
+                    "publisher": "어크로스(어크로스출판그룹)",
+                    "publication_year": "2026",
+                    "isbn13": "9791167743091",
+                    "addition_symbol": "03300",
+                    "vol": "",
+                    "class_no": "181.3",
+                    "class_nm": "철학 > 심리학 > 각론",
+                    "bookImageURL": "https://shopping-phinf.pstatic.net/main_6050627/60506275667.20260618203602.jpg",
+                    "bookDtlUrl": "https://data4library.kr/bookV?seq=7287332",
+                    "loan_count": "17"
+                }
+            },
+            {
+                "doc": {
+                    "no": 182,
+                    "ranking": "168",
+                    "bookname": "모국어는 차라리 침묵 :목정원 산문 ",
+                    "authors": "지은이: 목정원",
+                    "publisher": "아침달",
+                    "publication_year": "2021",
+                    "isbn13": "9791189467302",
+                    "addition_symbol": "03600",
+                    "vol": "",
+                    "class_no": "600.04",
+                    "class_nm": "예술 > 예술 > 예술",
+                    "bookImageURL": "https://image.aladin.co.kr/product/28091/4/cover/k062734948_1.jpg",
+                    "bookDtlUrl": "https://data4library.kr/bookV?seq=6315295",
+                    "loan_count": "17"
+                }
+            },
+            {
+                "doc": {
+                    "no": 183,
+                    "ranking": "168",
+                    "bookname": "키르케 :매들린 밀러 장편소설 ",
+                    "authors": "지은이: 매들린 밀러 ;옮긴이: 이은선",
+                    "publisher": "이봄",
+                    "publication_year": "2020",
+                    "isbn13": "9791190582308",
+                    "addition_symbol": "03840",
+                    "vol": "",
+                    "class_no": "843.6",
+                    "class_nm": "문학 > 영미문학 > 소설",
+                    "bookImageURL": "https://image.aladin.co.kr/product/24108/65/cover/k482639535_1.jpg",
+                    "bookDtlUrl": "https://data4library.kr/bookV?seq=5674923",
+                    "loan_count": "17"
+                }
+            },
+            {
+                "doc": {
+                    "no": 184,
+                    "ranking": "168",
+                    "bookname": "공룡의 이동 경로 :김화진 소설 ",
+                    "authors": "지은이: 김화진",
+                    "publisher": "스위밍꿀",
+                    "publication_year": "2023",
+                    "isbn13": "9791196074470",
+                    "addition_symbol": "03810",
+                    "vol": "",
+                    "class_no": "813.7",
+                    "class_nm": "문학 > 한국문학 > 소설",
+                    "bookImageURL": "https://image.aladin.co.kr/product/32191/5/cover/k422834326_1.jpg",
+                    "bookDtlUrl": "https://data4library.kr/bookV?seq=6742359",
+                    "loan_count": "17"
+                }
+            },
+            {
+                "doc": {
+                    "no": 185,
+                    "ranking": "168",
+                    "bookname": "회색 인간 ",
+                    "authors": "지은이: 김동식",
+                    "publisher": "요다",
+                    "publication_year": "2017",
+                    "isbn13": "9791196222628",
+                    "addition_symbol": "04810",
+                    "vol": "",
+                    "class_no": "813.7",
+                    "class_nm": "문학 > 한국문학 > 소설",
+                    "bookImageURL": "https://bookthumb-phinf.pstatic.net/cover/130/093/13009319.jpg?type=m1&udate=20180307",
+                    "bookDtlUrl": "https://data4library.kr/bookV?seq=3680366",
+                    "loan_count": "17"
+                }
+            },
+            {
+                "doc": {
+                    "no": 186,
+                    "ranking": "168",
+                    "bookname": "이상한 집 ",
+                    "authors": "우케쓰 지음 ;김은모 옮김",
+                    "publisher": "디앤씨미디어",
+                    "publication_year": "2022",
+                    "isbn13": "9791197708572",
+                    "addition_symbol": "03830",
+                    "vol": "",
+                    "class_no": "833.6",
+                    "class_nm": "문학 > 일본문학 > 소설",
+                    "bookImageURL": "https://image.aladin.co.kr/product/30346/94/cover/k252839542_1.jpg",
+                    "bookDtlUrl": "https://data4library.kr/bookV?seq=6577035",
+                    "loan_count": "17"
+                }
+            },
+            {
+                "doc": {
+                    "no": 187,
+                    "ranking": "187",
+                    "bookname": "위저드 베이커리 =구병모 장편소설 /Wizard bakery ",
+                    "authors": "지은이: 구병모",
+                    "publisher": "창비",
+                    "publication_year": "2009",
+                    "isbn13": "9788936433697",
+                    "addition_symbol": "03810",
+                    "vol": "",
+                    "class_no": "813.6",
+                    "class_nm": "문학 > 한국문학 > 소설",
+                    "bookImageURL": "http://image.aladin.co.kr/product/346/0/cover/8936433695_1.jpg",
+                    "bookDtlUrl": "https://data4library.kr/bookV?seq=2314042",
+                    "loan_count": "16"
+                }
+            },
+            {
+                "doc": {
+                    "no": 188,
+                    "ranking": "187",
+                    "bookname": "사랑의 이해 :이혁진 장편소설 ",
+                    "authors": "지은이: 이혁진",
+                    "publisher": "민음사",
+                    "publication_year": "2019",
+                    "isbn13": "9788937439933",
+                    "addition_symbol": "03810",
+                    "vol": "",
+                    "class_no": "813.7",
+                    "class_nm": "문학 > 한국문학 > 소설",
+                    "bookImageURL": "https://image.aladin.co.kr/product/18963/14/cover/893743993x_1.jpg",
+                    "bookDtlUrl": "https://data4library.kr/bookV?seq=5397914",
+                    "loan_count": "16"
+                }
+            },
+            {
+                "doc": {
+                    "no": 189,
+                    "ranking": "187",
+                    "bookname": "호밀밭의 파수꾼 ",
+                    "authors": "지은이: J. D. 샐린저 ;옮긴이: 정영목",
+                    "publisher": "민음사",
+                    "publication_year": "2023",
+                    "isbn13": "9788937460470",
+                    "addition_symbol": "04800",
+                    "vol": "47",
+                    "class_no": "843.5",
+                    "class_nm": "문학 > 영미문학 > 소설",
+                    "bookImageURL": "https://bookthumb-phinf.pstatic.net/cover/000/051/00005188.jpg?type=m1&udate=20140728",
+                    "bookDtlUrl": "https://data4library.kr/bookV?seq=2374430",
+                    "loan_count": "16"
+                }
+            },
+            {
+                "doc": {
+                    "no": 190,
+                    "ranking": "187",
+                    "bookname": "브람스를 좋아하세요 ",
+                    "authors": "프랑수아즈 사강 [지음] ;김남주 옮김",
+                    "publisher": "민음사",
+                    "publication_year": "2008",
+                    "isbn13": "9788937461798",
+                    "addition_symbol": "04800",
+                    "vol": "",
+                    "class_no": "863",
+                    "class_nm": "문학 > 프랑스문학 > 소설",
+                    "bookImageURL": "https://bookthumb-phinf.pstatic.net/cover/045/694/04569434.jpg?type=m1&udate=20130412",
+                    "bookDtlUrl": "https://data4library.kr/bookV?seq=2374505",
+                    "loan_count": "16"
+                }
+            },
+            {
+                "doc": {
+                    "no": 191,
+                    "ranking": "187",
+                    "bookname": "참을 수 없는 존재의 가벼움 ",
+                    "authors": "밀란 쿤데라 지음 ;이재룡 옮김",
+                    "publisher": "민음사",
+                    "publication_year": "2009",
+                    "isbn13": "9788937462344",
+                    "addition_symbol": "04800",
+                    "vol": "234",
+                    "class_no": "892.96",
+                    "class_nm": "문학 > 기타 제문학 > 인도-유럽계문학",
+                    "bookImageURL": "https://bookthumb-phinf.pstatic.net/cover/062/061/06206142.jpg?type=m1&udate=20160418",
+                    "bookDtlUrl": "https://data4library.kr/bookV?seq=2374528",
+                    "loan_count": "16"
+                }
+            },
+            {
+                "doc": {
+                    "no": 192,
+                    "ranking": "187",
+                    "bookname": "여름 ",
+                    "authors": "지은이: 이디스 워튼 ;김욱동 옮김",
+                    "publisher": "민음사",
+                    "publication_year": "2020",
+                    "isbn13": "9788937463686",
+                    "addition_symbol": "04800",
+                    "vol": "368",
+                    "class_no": "843.5",
+                    "class_nm": "문학 > 영미문학 > 소설",
+                    "bookImageURL": "https://image.aladin.co.kr/product/24932/64/cover/8937463687_1.jpg",
+                    "bookDtlUrl": "https://data4library.kr/bookV?seq=5741438",
+                    "loan_count": "16"
+                }
+            },
+            {
+                "doc": {
+                    "no": 193,
+                    "ranking": "187",
+                    "bookname": "네 이웃의 식탁 :구병모 장편소설 ",
+                    "authors": "지은이: 구병모",
+                    "publisher": "민음사",
+                    "publication_year": "2018",
+                    "isbn13": "9788937473197",
+                    "addition_symbol": "04810",
+                    "vol": "",
+                    "class_no": "813.7",
+                    "class_nm": "문학 > 한국문학 > 소설",
+                    "bookImageURL": "https://image.aladin.co.kr/product/14953/80/cover/8937473194_1.jpg",
+                    "bookDtlUrl": "https://data4library.kr/bookV?seq=3766378",
+                    "loan_count": "16"
+                }
+            },
+            {
+                "doc": {
+                    "no": 194,
+                    "ranking": "187",
+                    "bookname": "(EBS 다큐프라임) 자본주의 ",
+                    "authors": "EBS MEDIA 기획 ;EBS <자본주의> 제작팀 지음",
+                    "publisher": "가나문화콘텐츠",
+                    "publication_year": "2013",
+                    "isbn13": "9788957365793",
+                    "addition_symbol": "03320",
+                    "vol": "",
+                    "class_no": "322.01",
+                    "class_nm": "사회과학 > 경제학 > 경제정책",
+                    "bookImageURL": "https://bookthumb-phinf.pstatic.net/cover/073/148/07314866.jpg?type=m1&udate=20170801",
+                    "bookDtlUrl": "https://data4library.kr/bookV?seq=1975179",
+                    "loan_count": "16"
+                }
+            },
+            {
+                "doc": {
+                    "no": 195,
+                    "ranking": "187",
+                    "bookname": "사랑의 생애 :이승우 장편소설 ",
+                    "authors": "지은이: 이승우",
+                    "publisher": "위즈덤하우스",
+                    "publication_year": "2017",
+                    "isbn13": "9788959134823",
+                    "addition_symbol": "03810",
+                    "vol": "",
+                    "class_no": "813.62",
+                    "class_nm": "문학 > 한국문학 > 소설",
+                    "bookImageURL": "http://image.aladin.co.kr/product/10363/54/cover/8959134821_1.jpg",
+                    "bookDtlUrl": "https://data4library.kr/bookV?seq=3416621",
+                    "loan_count": "16"
+                }
+            },
+            {
+                "doc": {
+                    "no": 196,
+                    "ranking": "187",
+                    "bookname": "애쓰지 않아도 :최은영 짧은 소설 ",
+                    "authors": "지은이: 최은영 ;그린이: 김세희",
+                    "publisher": "마음산책",
+                    "publication_year": "2022",
+                    "isbn13": "9788960907348",
+                    "addition_symbol": "03810",
+                    "vol": "",
+                    "class_no": "813.7",
+                    "class_nm": "문학 > 한국문학 > 소설",
+                    "bookImageURL": "https://image.aladin.co.kr/product/29377/31/cover/8960907340_1.jpg",
+                    "bookDtlUrl": "https://data4library.kr/bookV?seq=6453102",
+                    "loan_count": "16"
+                }
+            },
+            {
+                "doc": {
+                    "no": 197,
+                    "ranking": "187",
+                    "bookname": "나미야 잡화점의 기적 :히가시노 게이고 장편소설 ",
+                    "authors": "지은이: 히가시노 게이고 ;옮긴이: 양윤옥",
+                    "publisher": "현대문학",
+                    "publication_year": "2012",
+                    "isbn13": "9788972756194",
+                    "addition_symbol": "03830",
+                    "vol": "",
+                    "class_no": "833.6",
+                    "class_nm": "문학 > 일본문학 > 소설",
+                    "bookImageURL": "http://image.aladin.co.kr/product/15848/6/cover/k622533431_1.jpg",
+                    "bookDtlUrl": "https://data4library.kr/bookV?seq=1902173",
+                    "loan_count": "16"
+                }
+            },
+            {
+                "doc": {
+                    "no": 198,
+                    "ranking": "187",
+                    "bookname": "왜 나는 너를 사랑하는가 ",
+                    "authors": "저자: 알랭 드 보통 ;역자: 정영목",
+                    "publisher": "청미래",
+                    "publication_year": "2022",
+                    "isbn13": "9788986836837",
+                    "addition_symbol": "03840",
+                    "vol": "",
+                    "class_no": "843.5",
+                    "class_nm": "문학 > 영미문학 > 소설",
+                    "bookImageURL": "https://image.aladin.co.kr/product/30466/25/cover/8986836831_1.jpg",
+                    "bookDtlUrl": "https://data4library.kr/bookV?seq=6591229",
+                    "loan_count": "16"
+                }
+            },
+            {
+                "doc": {
+                    "no": 199,
+                    "ranking": "187",
+                    "bookname": "고백 :미나토 가나에 장편소설 ",
+                    "authors": "지은이: 미나토 가나에 ;옮긴이: 김선영",
+                    "publisher": "비채",
+                    "publication_year": "2009",
+                    "isbn13": "9788992036962",
+                    "addition_symbol": "03830",
+                    "vol": "",
+                    "class_no": "833.6",
+                    "class_nm": "문학 > 일본문학 > 소설",
+                    "bookImageURL": "https://bookthumb-phinf.pstatic.net/cover/060/964/06096464.jpg?type=m1&udate=20180420",
+                    "bookDtlUrl": "https://data4library.kr/bookV?seq=1007904",
+                    "loan_count": "16"
+                }
+            },
+            {
+                "doc": {
+                    "no": 200,
+                    "ranking": "187",
+                    "bookname": "꾸준함을 기르는 일 :완벽하지 않아도 매일 성장하는 태도에 대하여 ",
+                    "authors": "수풀림 지음",
+                    "publisher": "다산북스",
+                    "publication_year": "2026",
+                    "isbn13": "9791130676630",
+                    "addition_symbol": "03810",
+                    "vol": "",
+                    "class_no": "199.1",
+                    "class_nm": "철학 > 윤리학, 도덕철학 > 도덕훈, 교훈",
+                    "bookImageURL": "https://image.aladin.co.kr/product/39145/45/cover200/k692138763_1.jpg",
+                    "bookDtlUrl": "https://data4library.kr/bookV?seq=7256458",
+                    "loan_count": "16"
+                }
+            }
+        ]
+    }
+}
