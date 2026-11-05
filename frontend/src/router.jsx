@@ -32,8 +32,7 @@ import ReadingLogPage from './pages/ReadingLogPage'
 import NotificationSettingPage from './pages/NotificationSettingPage'
 import NoticeListPage from './pages/NoticeListPage'
 
-// 관리자 (A1~A6은 다음 PR에서)
-// 관리자
+// 관리자 (PC 화면, App 밖)
 import AdminDashboardPage from './pages/AdminDashboardPage'
 import AdminLibraryPage from './pages/AdminLibraryPage'
 import AdminEventPage from './pages/AdminEventPage'
@@ -42,6 +41,7 @@ import AdminContentPage from './pages/AdminContentPage'
 import AdminActionLogPage from './pages/AdminActionLogPage'
 
 const router = createBrowserRouter([
+  // 사용자 화면 (휴대폰 폭, App 안)
   {
     path: '/',
     element: <App />,
@@ -70,11 +70,11 @@ const router = createBrowserRouter([
       { path: 'me/reading-logs', element: <ReadingLogPage /> },      // S13
       { path: 'me/notifications', element: <NotificationSettingPage /> }, // S15
       { path: 'notices', element: <NoticeListPage /> },              // S16
-                  // A
     ],
-    
   },
-    {
+
+  // 관리자 화면 (PC, App 밖 — 나중에 AdminLayout 넣을 자리)
+  {
     path: '/admin',
     children: [
       { index: true, element: <AdminDashboardPage /> },         // A1
