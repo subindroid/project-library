@@ -1,0 +1,20 @@
+{
+  "id": 1234567890,
+  "connected_at": "2026-01-01T00:00:00Z",
+  "properties": {
+    "nickname": "테스트",
+    "profile_image": "http://k.kakaocdn.net/dn/.../img_640x640.jpg",
+    "thumbnail_image": "http://k.kakaocdn.net/dn/.../img_110x110.jpg"
+  },
+  "kakao_account": {
+    "profile_nickname_needs_agreement": false,
+    "profile_image_needs_agreement": false,
+    "profile": {
+      "nickname": "테스트",
+      "thumbnail_image_url": "http://k.kakaocdn.net/dn/.../img_110x110.jpg",
+      "profile_image_url": "http://k.kakaocdn.net/dn/.../img_640x640.jpg",
+      "is_default_image": false,
+      "is_default_nickname": false
+    }
+  }
+}

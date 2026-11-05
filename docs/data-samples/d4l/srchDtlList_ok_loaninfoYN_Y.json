@@ -1,0 +1,246 @@
+{
+    "response": {
+        "request": {
+            "isbn13": "9788998441012",
+            "loaninfoYN": "Y",
+            "format": "json"
+        },
+        "detail": [
+            {
+                "book": {
+                    "no": 1,
+                    "bookname": "모순 :양귀자 장편소설 ",
+                    "authors": "지은이: 양귀자",
+                    "publisher": "쓰다",
+                    "publication_date": "2013",
+                    "publication_year": "2013",
+                    "isbn": "8998441012",
+                    "isbn13": "9788998441012",
+                    "addition_symbol": "03810",
+                    "vol": "",
+                    "class_no": "813.62",
+                    "class_nm": "문학 > 한국문학 > 소설",
+                    "description": "작가 양귀자가 1998년 펴낸 세 번째 장편소설로, 책이 나온 지 한 달 만에 무서운 속도로 베스트셀러 1위에 진입, 출판계를 놀라게 하고 그해 최고의 베스트셀러로 자리 잡으면서 ‘양귀자 소설의 힘’을 다시 한 번 유감없이 보여준 소설이다.",
+                    "bookImageURL": "https://bookthumb-phinf.pstatic.net/cover/071/902/07190270.jpg?type=m1&udate=20170801"
+                }
+            }
+        ],
+        "loanInfo": [
+            {
+                "Total": {
+                    "ranking": 4,
+                    "name": "전체",
+                    "loanCnt": 8037
+                }
+            },
+            {
+                "regionResult": [
+                    {
+                        "region": {
+                            "ranking": 4,
+                            "name": "서울",
+                            "loanCnt": 1837
+                        }
+                    },
+                    {
+                        "region": {
+                            "ranking": 4,
+                            "name": "대구",
+                            "loanCnt": 494
+                        }
+                    },
+                    {
+                        "region": {
+                            "ranking": 4,
+                            "name": "인천",
+                            "loanCnt": 323
+                        }
+                    },
+                    {
+                        "region": {
+                            "ranking": 2,
+                            "name": "광주",
+                            "loanCnt": 272
+                        }
+                    },
+                    {
+                        "region": {
+                            "ranking": 26,
+                            "name": "대전",
+                            "loanCnt": 184
+                        }
+                    },
+                    {
+                        "region": {
+                            "ranking": 20,
+                            "name": "울산",
+                            "loanCnt": 219
+                        }
+                    },
+                    {
+                        "region": {
+                            "ranking": 45,
+                            "name": "세종",
+                            "loanCnt": 66
+                        }
+                    },
+                    {
+                        "region": {
+                            "ranking": 6,
+                            "name": "경기",
+                            "loanCnt": 2112
+                        }
+                    },
+                    {
+                        "region": {
+                            "ranking": 2,
+                            "name": "강원",
+                            "loanCnt": 186
+                        }
+                    },
+                    {
+                        "region": {
+                            "ranking": 13,
+                            "name": "충북",
+                            "loanCnt": 218
+                        }
+                    },
+                    {
+                        "region": {
+                            "ranking": 3,
+                            "name": "충남",
+                            "loanCnt": 338
+                        }
+                    },
+                    {
+                        "region": {
+                            "ranking": 4,
+                            "name": "전북",
+                            "loanCnt": 287
+                        }
+                    },
+                    {
+                        "region": {
+                            "ranking": 4,
+                            "name": "전남",
+                            "loanCnt": 304
+                        }
+                    },
+                    {
+                        "region": {
+                            "ranking": 4,
+                            "name": "경북",
+                            "loanCnt": 490
+                        }
+                    },
+                    {
+                        "region": {
+                            "ranking": 12,
+                            "name": "경남",
+                            "loanCnt": 574
+                        }
+                    },
+                    {
+                        "region": {
+                            "ranking": 5,
+                            "name": "제주",
+                            "loanCnt": 139
+                        }
+                    }
+                ]
+            },
+            {
+                "ageResult": [
+                    {
+                        "age": {
+                            "ranking": 75,
+                            "name": "청소년(14~19)",
+                            "loanCnt": 189
+                        }
+                    },
+                    {
+                        "age": {
+                            "ranking": 3,
+                            "name": "20대",
+                            "loanCnt": 1097
+                        }
+                    },
+                    {
+                        "age": {
+                            "ranking": 2,
+                            "name": "30대",
+                            "loanCnt": 1690
+                        }
+                    },
+                    {
+                        "age": {
+                            "ranking": 30,
+                            "name": "40대",
+                            "loanCnt": 2234
+                        }
+                    },
+                    {
+                        "age": {
+                            "ranking": 3,
+                            "name": "50대",
+                            "loanCnt": 1413
+                        }
+                    },
+                    {
+                        "age": {
+                            "ranking": 9,
+                            "name": "60대 이상",
+                            "loanCnt": 665
+                        }
+                    }
+                ]
+            },
+            {
+                "genderResult": [
+                    {
+                        "gender": {
+                            "ranking": 156,
+                            "name": "20대(남)",
+                            "loanCnt": 46
+                        }
+                    },
+                    {
+                        "gender": {
+                            "ranking": 68,
+                            "name": "20대(여)",
+                            "loanCnt": 137
+                        }
+                    },
+                    {
+                        "gender": {
+                            "ranking": 29,
+                            "name": "30/40대(남)",
+                            "loanCnt": 105
+                        }
+                    },
+                    {
+                        "gender": {
+                            "ranking": 2,
+                            "name": "30/40대(여)",
+                            "loanCnt": 964
+                        }
+                    },
+                    {
+                        "gender": {
+                            "ranking": 14,
+                            "name": "50대이상(남)",
+                            "loanCnt": 196
+                        }
+                    },
+                    {
+                        "gender": {
+                            "ranking": 2,
+                            "name": "50대이상(여)",
+                            "loanCnt": 1470
+                        }
+                    }
+                ]
+            }
+        ]
+    }
+}
