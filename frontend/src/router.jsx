@@ -3,7 +3,7 @@ import App from './App'
 import HomePage from './pages/HomePage'
 import LibraryListPage from './pages/LibraryListPage'
 import LibraryDetailPage from './pages/LibraryDetailPage'
-import ProgramCalendarPage from './pages/ProgramCalendarPage'
+import EventListPage from './pages/EventListPage'
 import LoginPage from './pages/LoginPage'
 import MyPage from './pages/MyPage'
 import AdminPage from './pages/AdminPage'
@@ -16,7 +16,7 @@ const router = createBrowserRouter([
       { index: true, element: <HomePage /> },
       { path: 'libraries', element: <LibraryListPage /> },
       { path: 'libraries/:id', element: <LibraryDetailPage /> },
-      { path: 'programs', element: <ProgramCalendarPage /> },
+      { path: 'events', element: <EventListPage /> },
       { path: 'login', element: <LoginPage /> },
       { path: 'me', element: <MyPage /> },
       { path: 'admin', element: <AdminPage /> },
