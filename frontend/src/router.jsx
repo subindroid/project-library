@@ -33,7 +33,13 @@ import NotificationSettingPage from './pages/NotificationSettingPage'
 import NoticeListPage from './pages/NoticeListPage'
 
 // 관리자 (A1~A6은 다음 PR에서)
-import AdminPage from './pages/AdminPage'
+// 관리자
+import AdminDashboardPage from './pages/AdminDashboardPage'
+import AdminLibraryPage from './pages/AdminLibraryPage'
+import AdminEventPage from './pages/AdminEventPage'
+import AdminMemberPage from './pages/AdminMemberPage'
+import AdminContentPage from './pages/AdminContentPage'
+import AdminActionLogPage from './pages/AdminActionLogPage'
 
 const router = createBrowserRouter([
   {
@@ -64,8 +70,19 @@ const router = createBrowserRouter([
       { path: 'me/reading-logs', element: <ReadingLogPage /> },      // S13
       { path: 'me/notifications', element: <NotificationSettingPage /> }, // S15
       { path: 'notices', element: <NoticeListPage /> },              // S16
-
-      { path: 'admin', element: <AdminPage /> },                     // A
+                  // A
+    ],
+    
+  },
+    {
+    path: '/admin',
+    children: [
+      { index: true, element: <AdminDashboardPage /> },         // A1
+      { path: 'libraries', element: <AdminLibraryPage /> },     // A2
+      { path: 'events', element: <AdminEventPage /> },          // A3
+      { path: 'members', element: <AdminMemberPage /> },        // A4
+      { path: 'contents', element: <AdminContentPage /> },      // A5
+      { path: 'action-logs', element: <AdminActionLogPage /> }, // A6
     ],
   },
 ])
