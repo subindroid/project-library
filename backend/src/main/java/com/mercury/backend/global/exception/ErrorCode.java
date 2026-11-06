@@ -8,6 +8,9 @@ import lombok.RequiredArgsConstructor;
 @Getter
 @RequiredArgsConstructor
 public enum ErrorCode {
+    // 400
+    INVALID_INPUT(HttpStatus.BAD_REQUEST, "입력값을 확인해 주세요."),
+
     // 404
     NOT_FOUND(HttpStatus.NOT_FOUND, "찾을 수 없어요."),
 

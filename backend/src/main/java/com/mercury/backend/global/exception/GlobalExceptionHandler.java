@@ -1,8 +1,15 @@
 package com.mercury.backend.global.exception;
 
+import java.util.Map;
+
 import org.springframework.http.ResponseEntity;
+import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.validation.FieldError;
+import org.springframework.web.bind.MethodArgumentNotValidException;
+import org.springframework.web.bind.MissingServletRequestParameterException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 import org.springframework.web.servlet.resource.NoResourceFoundException;
 
 import com.mercury.backend.global.common.ApiResponse;
@@ -13,9 +20,27 @@ import lombok.extern.slf4j.Slf4j;
 @RestControllerAdvice
 public class GlobalExceptionHandler {
     // 1) 우리가 일부러 던진 오류 -> throw new BusinessException(...) : 아직 쓰는 API가 없어 컴파일만 확인
-    // @ExceptionHandler(BusinessException.class)
+    @ExceptionHandler(BusinessException.class)
     public ResponseEntity<ApiResponse<Void>> handleBusiness(BusinessException e) {
         return toResponse(e.getErrorCode(), e.getDetail());
+    }
+
+    // 2) @Valid 검사 실패 -> INVALID_INPUT : 아직 쓰는 API가 없어 컴파일만 확인
+    @ExceptionHandler(MethodArgumentNotValidException.class)
+    public ResponseEntity<ApiResponse<Void>> handleValid(MethodArgumentNotValidException e) {
+        FieldError fieldError = e.getBindingResult().getFieldError();
+        Object detail = (fieldError == null) ? null : Map.of("field", fieldError.getField());
+        return toResponse(ErrorCode.INVALID_INPUT, detail);
+    }
+
+    // 3) 요청 모양이 틀림 -> INVALID_INPUT : 아직 쓰는 API가 없어 컴파일만 확인
+    @ExceptionHandler({
+            HttpMessageNotReadableException.class,
+            MissingServletRequestParameterException.class,
+            MethodArgumentTypeMismatchException.class
+    })
+    public ResponseEntity<ApiResponse<Void>> handleBadRequest(Exception e) {
+        return toResponse(ErrorCode.INVALID_INPUT, null);
     }
 
     // 4) 없는 주소 -> NOT_FOUND : api/nothing 으로 확인 완료
