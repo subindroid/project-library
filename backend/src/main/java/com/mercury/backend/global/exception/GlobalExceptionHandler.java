@@ -12,10 +12,17 @@ import lombok.extern.slf4j.Slf4j;
 @Slf4j
 @RestControllerAdvice
 public class GlobalExceptionHandler {
-    // 4) 없는 주소 -> NOT_FOUND
+    // 4) 없는 주소 -> NOT_FOUND : api/nothing 으로 확인 완료
     @ExceptionHandler(NoResourceFoundException.class)
     public ResponseEntity<ApiResponse<Void>> handleNoResource(NoResourceFoundException e) {
         return toResponse(ErrorCode.NOT_FOUND, null);
+    }
+
+    // 5) 나머지(예상치 못한 오류) -> INTERNAL_ERROR : 컴파일만 확인. 실제 확인 뒤에 주석 수정 예정.
+    @ExceptionHandler(Exception.class)
+    public ResponseEntity<ApiResponse<Void>> handleUnexpected(Exception e) {
+        log.error("처리하지 못한 오류", e);
+        return toResponse(ErrorCode.INTERNAL_ERROR, null);
     }
 
     private ResponseEntity<ApiResponse<Void>> toResponse(ErrorCode errorCode, Object detail) {
