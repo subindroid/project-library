@@ -16,8 +16,18 @@ import com.mercury.backend.global.common.ApiResponse;
 
 import lombok.extern.slf4j.Slf4j;
 
+/*
+ * 서버에서 난 예외를 { success:false, data:null, error:{code, message, detail} } 로 바꿈 (API 목록 0-2)
+ * 우리가 만든 BusinessException 외에 스프링이 던지는 흔한 오류도 같은 모양으로 바꿈.
+ *  1) BusinessException      : 우리가 던진 오류 → ErrorCode 그대로
+ *  2) @Valid 검사 실패        : 400 INVALID_INPUT
+ *  3) 잘못된 JSON, 파라미터 누락, 타입 : 400 INVALID_INPUT
+ *  4) 없는 주소               : 404 NOT_FOUND
+ *  5) 그 밖의 모든 예외        : 500 INTERNAL_ERROR
+ * TODO(5.4): 405(메서드 안 맞음), 415(Content-Type 안 맞음)는 지금 5)로 가서 500이 됨 
+ */
 @Slf4j
-@RestControllerAdvice
+@RestControllerAdvice // 전역 예외 처리용 어노테이션
 public class GlobalExceptionHandler {
     // 1) 우리가 일부러 던진 오류 -> throw new BusinessException(...) : 아직 쓰는 API가 없어 컴파일만 확인
     @ExceptionHandler(BusinessException.class)
