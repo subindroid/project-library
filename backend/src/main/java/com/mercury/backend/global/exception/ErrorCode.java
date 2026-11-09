@@ -41,7 +41,7 @@ public enum ErrorCode {
     NICKNAME_DUPLICATED(HttpStatus.CONFLICT, "이미 쓰고 있는 닉네임이에요."),
     READING_LOG_DUPLICATED(HttpStatus.CONFLICT, "이미 내 서재에 있는 책이에요."),
     SYNC_RUNNING(HttpStatus.CONFLICT, "같은 수집이 이미 실행 중이에요."),
-    NOTICE_PUSH_ALREADY_SENT(HttpStatus.CONFLICT, "이미 알림을 보낸 공지에요."),
+    NOTICE_PUSH_ALREADY_SENT(HttpStatus.CONFLICT, "이미 알림을 보낸 공지예요."),
     SELF_ROLE_CHANGE(HttpStatus.CONFLICT, "자기 자신의 관리자 권한은 바꿀 수 없어요."),
 
     // 423
@@ -52,7 +52,7 @@ public enum ErrorCode {
     RESEND_TOO_SOON(HttpStatus.TOO_MANY_REQUESTS, "잠시 뒤에 다시 요청해 주세요."), // 같은 이메일로 60초 안에 코드 다시 요청
 
     // 500
-    INTERNAL_ERROR(HttpStatus.INTERNAL_SERVER_ERROR, "예상치 못한 오류."),
+    INTERNAL_ERROR(HttpStatus.INTERNAL_SERVER_ERROR, "문제가 생겼어요, 잠시 뒤에 다시 시도해주세요."),
 
     // 502
     EXTERNAL_API_ERROR(HttpStatus.BAD_GATEWAY, "잠시 뒤에 다시 시도해 주세요."), // 외부 API 실패(대체 동작이 없는 곳만)
