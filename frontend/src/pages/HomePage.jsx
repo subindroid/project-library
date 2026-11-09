@@ -7,8 +7,7 @@ export default function HomePage() {
   useEffect(() => {
     getHealth()
       .then((data) => setStatus(`status: ${data.status}`))
-      .catch(() => setStatus('서버 연결 안 됨 (백엔드가 꺼져 있으면 정상)'))
-  }, [])
+      .catch((e) => setStatus(`서버 연결 안 됨: ${e.code} / ${e.message}`))  }, [])
 
   return (
     <div className="p-4">
