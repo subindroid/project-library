@@ -12,7 +12,6 @@ import org.springframework.stereotype.Component;
 
 /*
  * 휴관일 원문 → closed_weekdays / closed_on_holiday / closed_nth_rule (데이터 점검 규칙 v6 3장 R8, WBS 5.3)
- * 파이썬 시제품 parse.py 의 closed()를 그대로 옮김.
  */
 @Component
 public class ClosedDayParser {

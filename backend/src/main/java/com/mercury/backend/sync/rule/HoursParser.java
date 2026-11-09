@@ -14,7 +14,6 @@ import org.springframework.stereotype.Component;
 
 /*
  * 운영시간 원문 → 요일별 구간 (데이터 점검 규칙 v6 2장 R7, WBS 5.3)
- * 파이썬 시제품 week3/데이터점검/운영시간파싱/parse.py 의 parse()를 그대로 옮김.
  * 모르는 형식은 억지로 읽지 않고 실패로 돌려줌 → hours_parse_ok = FALSE, 관리자가 직접 입력.
  */
 @Component
@@ -76,57 +75,63 @@ public class HoursParser {
         Matcher lm = LUNCH.matcher(s);
         if (lm.find()) {
             lunch = new int[] {toMinute(lm.group(2), lm.group(3)), toMinute(lm.group(5), lm.group(6))};
+            // substring() 으로 점심 부분 잘라내기
             s = s.substring(0, lm.start()) + s.substring(lm.end());
         }
 
         // 요일(1~7) → 그 요일의 구간들(정렬 + 중복 제거)
         Map<Integer, TreeSet<Range>> rows = new TreeMap<>();
         Matcher m = RANGE.matcher(s);
-        int pos = 0;
-        int count = 0;
-        Set<Integer> prev = null;
+        int pos = 0; // 지난 구간이 끝난 위치
+        int count = 0; // 찾은 구간 개수
+        Set<Integer> prev = null; // 바로 전 구간의 요일
         while (m.find()) {
             String spec = s.substring(pos, m.start());     // 구간 바로 앞 글자 = 요일
-            Set<Integer> days = readDays(spec);
-            if (days == null) {
+            Set<Integer> days = readDays(spec); // "평일 : " 인 경우 -> {1, 2, 3, 4, 5}
+            if (days == null) { // 요일 설명이 비어있을 때
                 if (prev != null) {
-                    days = prev;                            // "10:00~13:00, 14:00~17:00"의 두 번째
+                    days = prev;                            // "10:00~13:00, 14:00~17:00"의 두 번째 =  앞 요일 그대로
                 } else if (count == 0 && strip(spec, " ,:/").isEmpty()) {
-                    days = allDays();                       // 요일 없음 = 매일
+                    days = allDays();                       // 맨 앞인데 요일 없음 = 매일
                 } else {
                     return HoursParseResult.fail("요일 해석 실패: " + spec);
                 }
             }
-            int oh = Integer.parseInt(m.group(1));
-            int om = Integer.parseInt(m.group(2));
-            int ch = Integer.parseInt(m.group(4));
-            int cm = Integer.parseInt(m.group(5));
+            
+            // 시각 꺼내기 + 검사
+            int oh = Integer.parseInt(m.group(1));  // 운영 시작 시간
+            int om = Integer.parseInt(m.group(2));  // 운영 시작 분
+            int ch = Integer.parseInt(m.group(4));  // 운영 끝나는 시간
+            int cm = Integer.parseInt(m.group(5));  // 운영 끝나는 분
             if (oh > 24 || ch > 24 || om > 59 || cm > 59) {
-                return HoursParseResult.fail("시각 범위 밖");
+                return HoursParseResult.fail("시각 범위 밖"); // "25:00" 같은 경우
             }
-            int open = oh * 60 + om;
+            int open = oh * 60 + om; // 분으로 바꾸기
             int close = ch * 60 + cm;
             if (open >= END_OF_DAY || close > END_OF_DAY) {
                 return HoursParseResult.fail("시각 범위 밖");
             }
 
+            // 구간 뒤에 요일이 붙은 경우("10:00~14:00(토)")
             int end = m.end();
             Matcher after = DAY_AFTER_RANGE.matcher(s.substring(m.end()));
-            if (after.lookingAt()) {                        // "10:00~14:00(토)"
-                days = readDays(after.group(1));
+            if (after.lookingAt()) {                        // 구간 바로 뒤가 "(토)"면
+                days = readDays(after.group(1)); // 요일을 뒤에서 읽고
                 if (days == null) {
                     return HoursParseResult.fail("요일 해석 실패: " + after.group(1));
                 }
-                end = m.end() + after.end();
+                end = m.end() + after.end();    // "(토)"까지 읽은 걸로 침
             }
 
+            // 자정을 넘긴 경우
             boolean overnight;
-            if (close == 0) {
-                // "09:00~00:00", "18:00~익일 00:00" = 자정까지. 파이썬 시제품엔 없던 보완(지금 데이터엔 없음):
+            if (close == 0) {   // "09:00~00:00" = 자정까지
+                // "09:00~00:00", "18:00~익일 00:00" = 자정까지. 
                 // 00:00 그대로 두면 close_time > open_time 검사(ERD 4-7)에 걸려 저장이 안 돼요
-                close = END_OF_DAY;
+                close = END_OF_DAY; // 1440으로 바꿔 "그날 24:00까지"
                 overnight = false;
             } else {
+                // "익일"이 있거나, 닫는 시각이 여는 시각보다 이르면
                 overnight = m.group(3) != null || close <= open;
             }
             for (int d : days) {
@@ -141,18 +146,21 @@ public class HoursParser {
             pos = end;
             count++;
         }
+
+        // 남은 글자 검사
         if (count == 0) {
-            return HoursParseResult.fail("시간 형식 없음");
+            return HoursParseResult.fail("시간 형식 없음"); // 구간을 하나도 못 찾음
         }
-        String tail = s.substring(pos);
+        String tail = s.substring(pos); // 마지막 구간 뒤에 남은 글자
         if (DIGIT.matcher(tail).find()) {
-            return HoursParseResult.fail("남은 문구: " + tail.strip());
+            return HoursParseResult.fail("남은 문구: " + tail.strip()); // 숫자가 남았으면 못 읽은 정보가 있다는 뜻
         }
 
+        // 점심 나누기 + 결과
         if (lunch != null) {
             for (TreeSet<Range> ranges : rows.values()) {
                 for (Range r : new ArrayList<>(ranges)) {
-                    if (r.open() < lunch[0] && lunch[1] < r.close()) {
+                    if (r.open() < lunch[0] && lunch[1] < r.close()) { // 점심이 구간 안에 들어 있으면
                         ranges.remove(r);
                         ranges.add(new Range(r.open(), lunch[0]));
                         ranges.add(new Range(lunch[1], r.close()));

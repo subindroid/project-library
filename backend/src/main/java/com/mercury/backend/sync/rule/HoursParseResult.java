@@ -11,10 +11,10 @@ import java.util.List;
 public record HoursParseResult(boolean ok, String memo, List<HoursSlot> slots) {
 
     public static HoursParseResult success(List<HoursSlot> slots) {
-        return new HoursParseResult(true, "OK", slots);
+        return new HoursParseResult(true, "OK", slots); // 성공 시 만듦
     }
 
     public static HoursParseResult fail(String memo) {
-        return new HoursParseResult(false, memo, List.of());
+        return new HoursParseResult(false, memo, List.of()); // 실패 시 만듦(칸은 빈 목록)
     }
 }
