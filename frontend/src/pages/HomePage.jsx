@@ -2,12 +2,15 @@ import HomeHeader from '../components/home/HomeHeader'
 import NoticeBanner from '../components/home/NoticeBanner'
 import { Link } from 'react-router-dom'
 import HeroCard from '../components/home/HeroCard'
+import EventSummaryCard from '../components/home/EventSummaryCard'
 
 // TODO(API): 공지 API 생기면 진짜 최신 공지 제목으로 바꾸기
 const notice = '서로 서비스 오픈 안내'
 // TODO(API): 도서관 API 생기면 지금 열려 있는 수 · 운영시간 기준일로 바꾸기
 const openLibraryCount = 12
 const hoursBaseDate = '2026.11.09'
+// TODO(API): 행사 API 생기면 이번 주 행사 수로 바꾸기
+const weeklyEventCount = 6
 
 // S1 홈 (첫 버전: 비회원 화면 기준, 가짜 데이터)
 export default function HomePage() {
@@ -24,6 +27,7 @@ export default function HomePage() {
         >
           📍 도서관 찾기 · 책으로 가는 길
         </Link>
+        <EventSummaryCard count={weeklyEventCount} />
       </div>
     </div>
   )
