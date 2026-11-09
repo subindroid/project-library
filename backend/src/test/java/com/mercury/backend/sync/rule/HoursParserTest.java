@@ -17,7 +17,7 @@ import org.junit.jupiter.params.provider.CsvFileSource;
  * 운영시간·휴관일 파서 테스트 (스프링 없이 도는 단위 테스트)
  * 1) 문서 2-5 표의 대표 예시 몇 개
  * 2) 도서관 1,338곳 전체를 정답지 CSV와 비교 (같아야 함)
- *    정답지 = 10/26 파이썬 결과 + 11/9 결정으로 바뀐 줄 (C1 자료실 6곳, 자정 넘김 1157·1323)
+ *    정답지 = 10/26 파이썬 결과 + 11/9에 바뀐 줄 (C1 자료실 6곳, 자정 넘김 1157·1323, 휴관일 낱말 15곳)
  */
 class HoursParserTest {
 
@@ -102,6 +102,18 @@ class HoursParserTest {
         assertThat(result).doesNotContain(new HoursSlot(1, 2, LocalTime.of(6, 0), LocalTime.of(23, 59, 59)));
         // 화 00:00~01:00 = 월요일 밤 영업(월요일은 휴관) → 뺌
         assertThat(result).doesNotContain(new HoursSlot(2, 1, LocalTime.of(0, 0), LocalTime.of(1, 0)));
+    }
+
+    @Test
+    void 요일이_아닌_월_일_글자는_휴관_요일로_안_읽음() {   // [11/9 버그 수정] 502·561·1146
+        assertThat(closedDayParser.parse("매주 월요일, 법정공휴일 및 근로자의날(5월1일), 창립기념일(12월1일)").closedWeekdays())
+                .isEqualTo("MON");   // '기념일'의 '일' ≠ 일요일
+        assertThat(closedDayParser.parse("매주 월요일 / 일요일을 제외한 법정공휴일, 도서관사정에 의한 임시휴관일").closedWeekdays())
+                .isEqualTo("MON");   // '휴관일'의 '일' ≠ 일요일
+        assertThat(closedDayParser.parse("월요일, 명절 당일").closedWeekdays())
+                .isEqualTo("MON");   // '당일'의 '일' ≠ 일요일
+        assertThat(closedDayParser.parse("매월 마지막주 일요일 및 법정 공휴일").memo())
+                .isEqualTo("해석 불가");   // 75: '매월'의 '월' ≠ 월요일, "마지막 주"는 closed_nth_rule로 못 적음 → 관리자 확인
     }
 
     @Test
