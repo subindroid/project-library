@@ -1,8 +1,13 @@
 import HomeHeader from '../components/home/HomeHeader'
 import NoticeBanner from '../components/home/NoticeBanner'
+import { Link } from 'react-router-dom'
+import HeroCard from '../components/home/HeroCard'
 
 // TODO(API): 공지 API 생기면 진짜 최신 공지 제목으로 바꾸기
 const notice = '서로 서비스 오픈 안내'
+// TODO(API): 도서관 API 생기면 지금 열려 있는 수 · 운영시간 기준일로 바꾸기
+const openLibraryCount = 12
+const hoursBaseDate = '2026.11.09'
 
 // S1 홈 (첫 버전: 비회원 화면 기준, 가짜 데이터)
 export default function HomePage() {
@@ -12,6 +17,13 @@ export default function HomePage() {
       <div className="flex flex-col gap-4 p-4">
         {/* 여기에 칸을 위에서부터 하나씩 추가 */}
         <NoticeBanner title={notice} />
+                <HeroCard openCount={openLibraryCount} baseDate={hoursBaseDate} />
+        <Link
+          to="/libraries"
+          className="rounded-xl bg-[#212121] py-4 text-center text-sm font-medium text-white"
+        >
+          📍 도서관 찾기 · 책으로 가는 길
+        </Link>
       </div>
     </div>
   )
