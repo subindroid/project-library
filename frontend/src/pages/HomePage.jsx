@@ -1,18 +1,18 @@
-import { useEffect, useState } from 'react'
-import { getHealth } from '../api/healthApi'
+import HomeHeader from '../components/home/HomeHeader'
+import NoticeBanner from '../components/home/NoticeBanner'
 
+// TODO(API): 공지 API 생기면 진짜 최신 공지 제목으로 바꾸기
+const notice = '서로 서비스 오픈 안내'
+
+// S1 홈 (첫 버전: 비회원 화면 기준, 가짜 데이터)
 export default function HomePage() {
-  const [status, setStatus] = useState('서버 확인 중...')
-
-  useEffect(() => {
-    getHealth()
-      .then((data) => setStatus(`status: ${data.status}`))
-      .catch((e) => setStatus(`서버 연결 안 됨: ${e.code} / ${e.message}`))  }, [])
-
   return (
-    <div className="p-4">
-      <h1 className="text-3xl font-bold text-blue-600">홈</h1>
-      <p className="mt-2 text-gray-700">{status}</p>
+    <div>
+      <HomeHeader />
+      <div className="flex flex-col gap-4 p-4">
+        {/* 여기에 칸을 위에서부터 하나씩 추가 */}
+        <NoticeBanner title={notice} />
+      </div>
     </div>
   )
 }
