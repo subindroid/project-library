@@ -22,6 +22,7 @@ public class HoursParser {
 
     static final String DAY_CHARS = "월화수목금토일";      // 1=월 ... 7=일
     private static final int END_OF_DAY = 24 * 60;        // 24:00을 분으로 = 1440
+    private static final LocalTime END_TIME = LocalTime.of(23, 59, 59);   // 24:00을 LocalTime으로 (ERD 4-7)
 
     // 시간 구간 "09:00~18:00", "06:00~익일 01:00"
     // 그룹: 1 여는 시, 2 여는 분, 3 "익일", 4 닫는 시, 5 닫는 분
@@ -165,6 +166,10 @@ public class HoursParser {
     /*
      * 매주 쉬는 요일(closedWeekdays, 예 "MON")의 줄은 뺌 (규칙 3-2).
      * n번째 주 휴관은 빼지 않음 (지금 운영 중 계산 때 날짜로 따짐).
+     * [1157, 11/9] 자정을 넘긴 새벽 줄(00:00~)은 "전날 영업"으로 봄 (규칙 3-2: 전날 밤 영업의 연장).
+     *   → 그 줄은 자기 요일이 아니라 **전날**이 쉬는 날인지로 남길지 정해요.
+     *   예) 1157 일요일 06:00~익일 01:00 + 월요일 휴관 → 월 00:00~01:00은 일요일 영업이라 남김
+     *       1323 매일 09:00~익일 06:00 + 토·일 휴관 → 토 00:00~06:00(금요일 밤)은 남기고, 월 00:00~06:00(일요일 밤)은 뺌
      */
     public List<HoursSlot> removeClosedDays(List<HoursSlot> slots, String closedWeekdays) {
         if (closedWeekdays == null || closedWeekdays.isBlank()) {
@@ -174,7 +179,18 @@ public class HoursParser {
         for (String code : closedWeekdays.split(",")) {
             closed.add(ClosedDayParser.WEEKDAY_CODES.indexOf(code.strip()) + 1);
         }
-        return slots.stream().filter(slot -> !closed.contains(slot.weekday())).toList();
+        return slots.stream()
+                .filter(slot -> !closed.contains(ownerDay(slot, slots)))   // 이 줄의 "주인 요일"이 쉬는 날이면 뺌
+                .toList();
+    }
+
+    /* [1157] 이 줄은 어느 요일의 영업인가: 전날 밤에서 이어진 새벽 줄이면 전날, 아니면 자기 요일 */
+    private static int ownerDay(HoursSlot slot, List<HoursSlot> slots) {
+        int prevDay = (slot.weekday() + 5) % 7 + 1;                   // 월(1)의 전날 = 일(7), 화(2)의 전날 = 월(1)
+        boolean startsAtMidnight = slot.openTime().equals(LocalTime.MIDNIGHT) && !slot.closeTime().equals(END_TIME);
+        boolean prevDayRunsToMidnight = slots.stream()
+                .anyMatch(s -> s.weekday() == prevDay && s.closeTime().equals(END_TIME));
+        return (startsAtMidnight && prevDayRunsToMidnight) ? prevDay : slot.weekday();
     }
 
     // ---- 아래는 안에서만 쓰는 도우미 ----
@@ -204,7 +220,7 @@ public class HoursParser {
 
     private static LocalTime toTime(int minute) {
         if (minute >= END_OF_DAY) {
-            return LocalTime.of(23, 59, 59);                // 24:00 → 23:59:59 (ERD 4-7)
+            return END_TIME;                                // 24:00 → 23:59:59 (ERD 4-7)
         }
         return LocalTime.of(minute / 60, minute % 60);
     }
