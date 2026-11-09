@@ -16,7 +16,8 @@ import org.junit.jupiter.params.provider.CsvFileSource;
 /*
  * 운영시간·휴관일 파서 테스트 (스프링 없이 도는 단위 테스트)
  * 1) 문서 2-5 표의 대표 예시 몇 개
- * 2) 도서관 1,338곳 전체를 파이썬 결과 CSV와 비교 (같아야 함)
+ * 2) 도서관 1,338곳 전체를 정답지 CSV와 비교 (같아야 함)
+ *    정답지 = 10/26 파이썬 결과 + 11/9 결정으로 바뀐 줄 (C1 자료실 6곳)
  */
 class HoursParserTest {
 
@@ -69,6 +70,27 @@ class HoursParserTest {
     }
 
     @Test
+    void 자료실_시간은_떼고_기본_시간만() {   // [C1, 11/9] 점검 규칙 2-4 (560 송파글마루)
+        HoursParseResult result = hoursParser.parse("평일 : 09:00~22:00, 주말 : 09:00~20:00 어린이자료실: 09:00~18:00");
+
+        assertThat(result.ok()).isTrue();
+        assertThat(result.slots()).hasSize(7);   // 어린이자료실 09:00~18:00은 안 들어감
+        assertThat(result.slots().get(0)).isEqualTo(new HoursSlot(1, 1, LocalTime.of(9, 0), LocalTime.of(22, 0)));
+        assertThat(result.slots().get(6)).isEqualTo(new HoursSlot(7, 1, LocalTime.of(9, 0), LocalTime.of(20, 0)));
+    }
+
+    @Test
+    void 맨_앞_자료실_이름은_이름만_지움() {   // [C1] 1320 강동중앙: "열린자료실 평일 …"이 기본 시간
+        HoursParseResult result = hoursParser.parse("열린자료실 평일 09:00~22:00, 어린이자료실 평일 09:00~20:00, 주말 09:00~17:00");
+
+        assertThat(result.ok()).isTrue();
+        assertThat(result.slots()).contains(
+                new HoursSlot(1, 1, LocalTime.of(9, 0), LocalTime.of(22, 0)),
+                new HoursSlot(6, 1, LocalTime.of(9, 0), LocalTime.of(17, 0)));
+        assertThat(result.slots()).hasSize(7);   // 평일에 09:00~20:00 줄이 더 생기지 않음
+    }
+
+    @Test
     void 휴관일_n번째_주() {   // 3-1 표 R8-5
         ClosedDayResult result = closedDayParser.parse("매월 둘째, 넷째 월요일, 법정공휴일");
 
@@ -94,7 +116,7 @@ class HoursParserTest {
      */
     @ParameterizedTest(name = "{0} {1}")
     @CsvFileSource(resources = "/hours/hours_parse_expected_v6.csv", numLinesToSkip = 1)
-    void 파이썬_결과와_같다(ArgumentsAccessor row) {
+    void 정답지와_같다(ArgumentsAccessor row) {
         String hoursRaw = nullToEmpty(row.getString(3));
         String expectedOk = row.getString(4);
         String closedRaw = nullToEmpty(row.getString(7));
