@@ -1,5 +1,9 @@
 -- =====================================================================
--- 서로(書路) ERD v6 (2026-11-04) / MySQL 8.0.16 이상
+-- 서로(書路) ERD v8 (2026-11-05) / MySQL 8.0.16 이상
+-- v8: v7 점검(week5/ERD_v7_필수기능_점검_1105.md) 반영 5곳
+--     book_popularity.seq 추가 + UQ를 seq 기준으로 / data_sync_log.retry_count CHECK >= 0
+--     library.phone VARCHAR(50) / library_code_link.ext_lat·ext_lng·ext_detail 추가 / event.is_free → free
+-- v7: v6에서 data_sync_issue.rule_code CHECK·주석만 바뀜(R1~R10 → R·D·E·P·B·H·T + 1~19)
 -- 27개 테이블. 모든 제약조건(PK·UQ·FK·CHECK·DEFAULT·인덱스)은 CREATE 문 안에 있음. ALTER 없음.
 -- FK가 가리키는 테이블이 먼저 나오도록 순서를 맞춤. 위에서부터 한 번에 실행하면 됨.
 -- =====================================================================
@@ -135,7 +139,7 @@ CREATE TABLE `library` (
   `library_type`      VARCHAR(10)   NOT NULL COMMENT '종류 PUBLIC/SMALL/NATIONAL',
   `district_code`     VARCHAR(4)    NOT NULL COMMENT '구 코드',
   `address`           VARCHAR(200)  NOT NULL COMMENT '주소',
-  `phone`             VARCHAR(20)   NULL     COMMENT '전화',
+  `phone`             VARCHAR(50)   NULL     COMMENT '전화',
   `homepage_url`      VARCHAR(300)  NULL     COMMENT '홈페이지',
   `lat`               DECIMAL(10,7) NULL     COMMENT '위도',
   `lng`               DECIMAL(10,7) NULL     COMMENT '경도',
@@ -180,6 +184,9 @@ CREATE TABLE `library_code_link` (
   `match_method`  VARCHAR(10)  NOT NULL COMMENT '연결 방법',
   `ext_name`      VARCHAR(100) NULL     COMMENT '외부 데이터 이름',
   `ext_address`   VARCHAR(200) NULL     COMMENT '외부 데이터 주소',
+  `ext_lat`       DECIMAL(10,7) NULL    COMMENT '외부 데이터 위도(마지막 수집)',
+  `ext_lng`       DECIMAL(10,7) NULL    COMMENT '외부 데이터 경도(마지막 수집)',
+  `ext_detail`    TEXT         NULL     COMMENT '외부 데이터 나머지 값(마지막 수집, JSON)',
   `last_seen_at`  DATETIME     NULL     COMMENT '마지막으로 수집에 나온 시각',
   `confirmed_at`  DATETIME     NULL     COMMENT '사람이 확인한 시각',
   `created_at`    DATETIME     NOT NULL COMMENT '등록 시각',
@@ -248,7 +255,7 @@ CREATE TABLE `event` (
   `time_raw`        VARCHAR(200)  NULL     COMMENT '시간 원문',
   `target`          VARCHAR(200)  NULL     COMMENT '대상 원문',
   `target_group`    VARCHAR(10)   NULL     COMMENT '관리자가 고친 대상 CHILD/ADULT/BOTH(NULL=규칙 계산)',
-  `is_free`         BOOLEAN       NULL     COMMENT '무료(TRUE)/유료(FALSE)/확인 필요(NULL)',
+  `free`            BOOLEAN       NULL     COMMENT '무료(TRUE)/유료(FALSE)/확인 필요(NULL)',
   `fee_raw`         VARCHAR(200)  NULL     COMMENT '요금 문구',
   `category`        VARCHAR(50)   NULL     COMMENT '분류(CODENAME)',
   `program_text`    TEXT          NULL     COMMENT '행사 안내(PROGRAM)',
@@ -346,17 +353,19 @@ CREATE TABLE `book_popularity` (
   `period_start` DATE        NULL     COMMENT '집계 시작일(POPULAR만)',
   `age_group`    VARCHAR(15) NOT NULL DEFAULT 'ALL' COMMENT '연령대',
   `gender`       VARCHAR(10) NOT NULL DEFAULT 'ALL' COMMENT '성별',
-  `ranking`      INT         NOT NULL COMMENT '순위',
+  `seq`          SMALLINT    NOT NULL COMMENT '응답 순서(정보나루 no, 1부터, 겹치지 않음)',
+  `ranking`      INT         NOT NULL COMMENT '순위(같은 순위 있음, 화면 표시용)',
   `isbn13`       CHAR(13)    NOT NULL COMMENT '책',
   `loan_count`   INT         NULL     COMMENT '대출 횟수',
   `collected_at` DATETIME    NOT NULL COMMENT '수집 시각',
   CONSTRAINT `pk_book_popularity` PRIMARY KEY (`id`),
-  CONSTRAINT `uq_book_popularity_snapshot_rank` UNIQUE (`list_type`, `base_date`, `age_group`, `gender`, `ranking`),
+  CONSTRAINT `uq_book_popularity_snapshot_seq` UNIQUE (`list_type`, `base_date`, `age_group`, `gender`, `seq`),
   CONSTRAINT `fk_book_popularity_isbn13` FOREIGN KEY (`isbn13`) REFERENCES `book` (`isbn13`),
   CONSTRAINT `chk_book_popularity_list_type` CHECK (`list_type` IN ('POPULAR', 'TRENDING')),
   CONSTRAINT `chk_book_popularity_age_group` CHECK (`age_group` IN ('TEENS', 'TWENTIES', 'THIRTIES', 'FORTIES', 'FIFTIES_PLUS', 'ALL')),
   CONSTRAINT `chk_book_popularity_gender` CHECK (`gender` IN ('FEMALE', 'MALE', 'ALL')),
   CONSTRAINT `chk_book_popularity_ranking` CHECK (`ranking` >= 1),
+  CONSTRAINT `chk_book_popularity_seq` CHECK (`seq` >= 1),
   KEY `idx_book_popularity_isbn13` (`isbn13`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='인기대출·급상승 순위';
 
@@ -471,7 +480,7 @@ CREATE TABLE `data_sync_log` (
   `started_at`        DATETIME     NOT NULL COMMENT '시작 시각',
   `ended_at`          DATETIME     NULL     COMMENT '끝난 시각',
   `status`            VARCHAR(10)  NOT NULL COMMENT '상태',
-  `retry_count`       INT          NOT NULL DEFAULT 0 COMMENT '재시도 횟수',
+  `retry_count`       INT          NOT NULL DEFAULT 0 COMMENT '이번 수집에서 다시 부른 횟수 합(요청마다 2번까지)',
   `received_count`    INT          NOT NULL DEFAULT 0 COMMENT '받은 건수',
   `saved_count`       INT          NOT NULL DEFAULT 0 COMMENT '저장 건수',
   `fixed_count`       INT          NOT NULL DEFAULT 0 COMMENT '보정 건수',
@@ -486,7 +495,7 @@ CREATE TABLE `data_sync_log` (
                                                                 'POPULAR', 'TRENDING', 'BOOK_D4L', 'HOLIDAY', 'TODAY_BOOK')),
   CONSTRAINT `chk_data_sync_log_trigger_type` CHECK (`trigger_type` IN ('SCHEDULED', 'MANUAL')),
   CONSTRAINT `chk_data_sync_log_status` CHECK (`status` IN ('RUNNING', 'SUCCESS', 'FAILED')),
-  CONSTRAINT `chk_data_sync_log_retry` CHECK (`retry_count` BETWEEN 0 AND 2),
+  CONSTRAINT `chk_data_sync_log_retry` CHECK (`retry_count` >= 0),
   KEY `idx_data_sync_log_type_started` (`sync_type`, `started_at`),
   KEY `idx_data_sync_log_started_at` (`started_at`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='데이터 수집 기록';
@@ -498,14 +507,14 @@ CREATE TABLE `data_sync_issue` (
   `id`          BIGINT       NOT NULL AUTO_INCREMENT COMMENT '번호',
   `sync_log_id` BIGINT       NOT NULL COMMENT '수집 기록',
   `issue_type`  VARCHAR(10)  NOT NULL COMMENT 'EXCLUDED/FIXED',
-  `rule_code`   VARCHAR(10)  NOT NULL COMMENT '점검 규칙 R1~R10',
+  `rule_code`   VARCHAR(10)  NOT NULL COMMENT '점검 규칙 번호(R·D·E·P·B·H·T + 1~19)',
   `target_key`  VARCHAR(50)  NULL     COMMENT '원본 식별값',
   `raw_value`   TEXT         NULL     COMMENT '문제가 된 원문',
   `reason`      VARCHAR(200) NOT NULL COMMENT '사유',
   CONSTRAINT `pk_data_sync_issue` PRIMARY KEY (`id`),
   CONSTRAINT `fk_data_sync_issue_sync_log_id` FOREIGN KEY (`sync_log_id`) REFERENCES `data_sync_log` (`id`) ON DELETE CASCADE,
   CONSTRAINT `chk_data_sync_issue_type` CHECK (`issue_type` IN ('EXCLUDED', 'FIXED')),
-  CONSTRAINT `chk_data_sync_issue_rule` CHECK (`rule_code` REGEXP '^R([1-9]|10)$')
+  CONSTRAINT `chk_data_sync_issue_rule` CHECK (`rule_code` REGEXP '^[RDEPBHT]([1-9]|1[0-9])$')
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='수집 제외·보정 상세';
 
 -- ---------------------------------------------------------------------
