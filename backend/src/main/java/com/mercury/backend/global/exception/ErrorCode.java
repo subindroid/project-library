@@ -20,7 +20,9 @@ public enum ErrorCode {
     IMAGE_REJECTED(HttpStatus.BAD_REQUEST, "사용할 수 없는 사진이에요."), // OpenAI Moderation
     CODE_MISMATCH(HttpStatus.BAD_REQUEST, "인증 코드가 맞지 않아요."),
     CODE_EXPIRED(HttpStatus.BAD_REQUEST, "인증 코드를 다시 받아 주세요."), // 코드 만료 or 틀려서 못 쓰는 경우
-
+    // 11/09 피드백 반영하여 추가
+    PASSWORD_MISMATCH(HttpStatus.BAD_REQUEST, "비밀번호가 맞지 않아요."),
+    
     // 401
     LOGIN_REQUIRED(HttpStatus.UNAUTHORIZED, "로그인이 필요해요."), // 회원 기능에 비로그인 사용자
     LOGIN_FAILED(HttpStatus.UNAUTHORIZED, "이메일 또는 비밀번호를 확인해 주세요."),
@@ -52,7 +54,7 @@ public enum ErrorCode {
     RESEND_TOO_SOON(HttpStatus.TOO_MANY_REQUESTS, "잠시 뒤에 다시 요청해 주세요."), // 같은 이메일로 60초 안에 코드 다시 요청
 
     // 500
-    INTERNAL_ERROR(HttpStatus.INTERNAL_SERVER_ERROR, "문제가 생겼어요, 잠시 뒤에 다시 시도해주세요."),
+    INTERNAL_ERROR(HttpStatus.INTERNAL_SERVER_ERROR, "문제가 생겼어요, 잠시 뒤에 다시 시도해 주세요."),
 
     // 502
     EXTERNAL_API_ERROR(HttpStatus.BAD_GATEWAY, "잠시 뒤에 다시 시도해 주세요."), // 외부 API 실패(대체 동작이 없는 곳만)
