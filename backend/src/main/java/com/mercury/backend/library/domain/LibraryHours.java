@@ -32,17 +32,17 @@ public class LibraryHours {
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "library_id")
-    private Library library;
+    private Library library; // 어느 도서관의 운영시간인지
 
     @JdbcTypeCode(SqlTypes.TINYINT)   // DB 칸이 TINYINT라서 (없으면 validate가 INTEGER를 기대해 실패)
-    private Integer weekday;
+    private Integer weekday; // 1=월 ~ 7=일 (파서 HoursSlot.weekday와 같은 번호)
 
     @JdbcTypeCode(SqlTypes.TINYINT)
     private Integer period;
 
     private LocalTime openTime;
 
-    private LocalTime closeTime;
+    private LocalTime closeTime; // 24:00은 23:59:59
 
     public LibraryHours(Library library, int weekday, int period, LocalTime openTime, LocalTime closeTime) {
         this.library = library;

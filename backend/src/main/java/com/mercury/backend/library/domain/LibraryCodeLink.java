@@ -27,7 +27,7 @@ import lombok.NoArgsConstructor;
 @Getter
 @Entity
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
-public class LibraryCodeLink extends BaseTimeEntity {
+public class LibraryCodeLink extends BaseTimeEntity { // 외부 코드 하나 = 한 줄 (서울 일련번호, 정보나루 libCode, "NLK")
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -62,7 +62,7 @@ public class LibraryCodeLink extends BaseTimeEntity {
     private BigDecimal extLng;
 
     @Column(columnDefinition = "TEXT")
-    private String extDetail;       // 나머지 값 JSON 글자
+    private String extDetail;       // 나머지 값 JSON 글자. TEXT 칸이라고 분명히 알려 줌 (validate 안전)
 
     private LocalDateTime lastSeenAt;
 

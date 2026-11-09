@@ -16,7 +16,7 @@ import lombok.NoArgsConstructor;
 public class Holiday {
 
     @Id
-    private LocalDate holidayDate;
+    private LocalDate holidayDate; // 날짜 자체가 기본 키 (같은 날 두 줄 없음)
 
     private String name;
 

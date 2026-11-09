@@ -32,20 +32,20 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 public class Library extends BaseTimeEntity {
 
-    @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Id // 기본 키
+    @GeneratedValue(strategy = GenerationType.IDENTITY) // AUTO_INCREMENT
     private Long id;
 
     @Enumerated(EnumType.STRING)
-    private LibrarySource source;
+    private LibrarySource source; // SEOUL / MANUAL
 
     private String name;
 
     @Enumerated(EnumType.STRING)
     private LibraryType libraryType;
 
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "district_code")
+    @ManyToOne(fetch = FetchType.LAZY) // 도서관 여러 개 -> 구 하나(N:1)
+    @JoinColumn(name = "district_code") // FK 칸 이름
     private District district;
 
     private String address;
@@ -54,7 +54,7 @@ public class Library extends BaseTimeEntity {
 
     private String homepageUrl;
 
-    @Column(precision = 10, scale = 7)
+    @Column(precision = 10, scale = 7) // DECIMAL(10,7) 전체 10자리 중 소수 7자리
     private BigDecimal lat;        // 위도. 서울 범위 밖이면 null (R3)
 
     @Column(precision = 10, scale = 7)
