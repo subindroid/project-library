@@ -1,0 +1,64 @@
+/* S00 스플래시 그림 (원래 그림판 1290×1030 기준 좌표) */
+.splash-canvas {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 1290px;
+  height: 1030px;
+  transform-origin: 0 0;
+}
+.splash-canvas img {
+  position: absolute;
+  max-width: none;
+}
+
+/* 구름·잎은 동그란 창 안에서만 보이게 */
+.splash-clip {
+  position: absolute;
+  inset: 0;
+  clip-path: circle(392px at 644px 508px);
+}
+
+/* 구름: 오른쪽 → 왼쪽으로 계속 흘러감 */
+.splash-cloud {
+  animation: splash-drift linear infinite;
+}
+@keyframes splash-drift {
+  from { transform: translateX(var(--s)); }
+  to { transform: translateX(var(--e)); }
+}
+
+/* 잎: 흔들리며 떨어지고(바깥 상자), 빙글 돎(안의 그림) */
+.splash-leaf {
+  position: absolute;
+  opacity: 0;
+  animation: splash-fall ease-in-out infinite;
+}
+.splash-leaf img {
+  position: static;
+  display: block;
+  animation: splash-spin ease-in-out infinite alternate;
+}
+@keyframes splash-fall {
+  0% { opacity: 0; transform: translate(0, 0); }
+  10% { opacity: 1; }
+  50% { transform: translate(-120px, 220px); }
+  85% { opacity: 1; }
+  100% { opacity: 0; transform: translate(-60px, 460px); }
+}
+@keyframes splash-spin {
+  from { transform: rotate(-25deg); }
+  to { transform: rotate(35deg); }
+}
+
+/* 폰에서 '움직임 줄이기'를 켠 사람은 멈춤 */
+@media (prefers-reduced-motion: reduce) {
+  .splash-cloud,
+  .splash-leaf,
+  .splash-leaf img {
+    animation: none;
+  }
+  .splash-leaf {
+    opacity: 1;
+  }
+}
