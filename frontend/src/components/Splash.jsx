@@ -107,8 +107,8 @@ export default function Splash({ slow, onClose }) {
         </div>
       </div>
 
-      {/* TODO(디자인): '서로' 글꼴을 Gowun Batang으로 (index.html에 글꼴 연결 필요) */}
-      <p className="mt-4 text-3xl font-bold" style={{ color: isNight ? '#EDE6D8' : '#2A2520' }}>
+      {/* TODO(디자인): '서로' 아마 캘리그라피 등으로 이미지로 바꿀거임,
+          '서로'·'책으로 가는 길'·'잠시만 기다려 주세요…' 크기·색·간격 다시 보기 */}      <p className="mt-4 text-3xl font-bold" style={{ color: isNight ? '#EDE6D8' : '#2A2520' }}>
         서로
       </p>
       <p className="text-sm" style={{ color: isNight ? '#B9B2C8' : '#5A5047' }}>

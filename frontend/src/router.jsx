@@ -24,6 +24,7 @@ import RecommendResultPage from './pages/RecommendResultPage'
 import PopularBookPage from './pages/PopularBookPage'
 import BookSearchPage from './pages/BookSearchPage'
 import BookDetailPage from './pages/BookDetailPage'
+import BookReviewsPage from './pages/BookReviewsPage'
 
 // 마이페이지
 import MyPage from './pages/MyPage'
@@ -62,7 +63,8 @@ const router = createBrowserRouter([
 
       { path: 'books/popular', element: <PopularBookPage /> },       // S11
       { path: 'books/search', element: <BookSearchPage /> },         // S14
-      { path: 'books/:isbn', element: <BookDetailPage /> },          // S12
+      { path: 'books/:isbn', element: <BookDetailPage /> },
+      { path: 'books/:isbn/reviews', element: <BookReviewsPage /> },  // S12-3          // S12
 
       { path: 'me', element: <MyPage /> },                           // S8
       { path: 'me/reading-logs', element: <ReadingLogPage /> },      // S13
