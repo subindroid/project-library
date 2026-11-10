@@ -4,6 +4,7 @@ import { Link } from 'react-router-dom'
 import HeroCard from '../components/home/HeroCard'
 import EventSummaryCard from '../components/home/EventSummaryCard'
 import RecommendCard from '../components/home/RecommendCard'
+import BookSection from '../components/home/BookSection'
 
 // TODO(API): 공지 API 생기면 진짜 최신 공지 제목으로 바꾸기
 const notice = '서로 서비스 오픈 안내'
@@ -14,6 +15,18 @@ const hoursBaseDate = '2026.11.09'
 const weeklyEventCount = 6
 // TODO(API): 로그인(5.5) 생기면 진짜 로그인 여부로 바꾸기
 const isLoggedIn = false
+// TODO(API): 책 API 생기면 진짜 인기 · 급상승 목록으로 바꾸기
+const popularBooks = [
+  { isbn: 'test-p1', title: '인기 책 제목 1', author: '저자 1' },
+  { isbn: 'test-p2', title: '인기 책 제목 2', author: '저자 2' },
+  { isbn: 'test-p3', title: '인기 책 제목 3', author: '저자 3' },
+]
+const risingBooks = [
+  { isbn: 'test-r1', title: '급상승 책 제목 1', author: '저자 A' },
+  { isbn: 'test-r2', title: '급상승 책 제목 2', author: '저자 B' },
+  { isbn: 'test-r3', title: '급상승 책 제목 3', author: '저자 C' },
+]
+const bookSourceText = '도서관 정보나루 · 서울 · 2026.10.04 기준 최근 30일'
 
 // S1 홈 (첫 버전: 비회원 화면 기준, 가짜 데이터)
 export default function HomePage() {
@@ -32,6 +45,7 @@ export default function HomePage() {
         </Link>
         <EventSummaryCard count={weeklyEventCount} />
         <RecommendCard isLoggedIn={isLoggedIn} />
+        <BookSection popularBooks={popularBooks} risingBooks={risingBooks} sourceText={bookSourceText} />
       </div>
     </div>
   )
