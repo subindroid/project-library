@@ -14,7 +14,7 @@ export default function RecentReviews({ reviews }) {
             {reviews.map((review) => (
         <Link
           key={review.id}
-          to={`/books/${review.isbn}`}
+          to={`/books/${review.isbn}/reviews`}
           className="flex flex-col gap-1 rounded-xl border border-[#d9d9d9] bg-white px-4 py-3"
         >
           {/* TODO(디자인): 날짜 넣을지 */}
