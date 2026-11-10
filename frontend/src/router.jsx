@@ -2,7 +2,6 @@ import { createBrowserRouter } from 'react-router-dom'
 import App from './App'
 
 // 공통
-import SplashPage from './pages/SplashPage'
 import HomePage from './pages/HomePage'
 
 // 도서관 · 행사
@@ -47,7 +46,6 @@ const router = createBrowserRouter([
     element: <App />,
     children: [
       { index: true, element: <HomePage /> },                        // S1
-      { path: 'splash', element: <SplashPage /> },                   // S00
 
       { path: 'libraries', element: <LibraryListPage /> },           // S2
       { path: 'libraries/:id', element: <LibraryDetailPage /> },     // S3

@@ -1,18 +1,64 @@
-import { useEffect, useState } from 'react'
-import { getHealth } from '../api/healthApi'
+import HomeHeader from '../components/home/HomeHeader'
+import NoticeBanner from '../components/home/NoticeBanner'
+import { Link } from 'react-router-dom'
+import HeroCard from '../components/home/HeroCard'
+import EventSummaryCard from '../components/home/EventSummaryCard'
+import RecommendCard from '../components/home/RecommendCard'
+import BookSection from '../components/home/BookSection'
+import RecentReviews from '../components/home/RecentReviews'
 
+// TODO(API): 공지 API 생기면 진짜 최신 공지 제목으로 바꾸기
+const notice = '서로 서비스 오픈 안내'
+// TODO(API): 도서관 API 생기면 지금 열려 있는 수 · 운영시간 기준일로 바꾸기
+const openLibraryCount = 12
+const hoursBaseDate = '2026.11.09'
+// TODO(API): 행사 API 생기면 이번 주 행사 수로 바꾸기
+const weeklyEventCount = 6
+// TODO(API): 로그인(5.5) 생기면 진짜 로그인 여부로 바꾸기
+const isLoggedIn = false
+// TODO(API): 책 API 생기면 진짜 인기 · 급상승 목록으로 바꾸기
+const popularBooks = [
+  { isbn: 'test-p1', title: '인기 책 제목 1', author: '저자 1' },
+  { isbn: 'test-p2', title: '인기 책 제목 2', author: '저자 2' },
+  { isbn: 'test-p3', title: '인기 책 제목 3', author: '저자 3' },
+]
+const risingBooks = [
+  { isbn: 'test-r1', title: '급상승 책 제목 1', author: '저자 A' },
+  { isbn: 'test-r2', title: '급상승 책 제목 2', author: '저자 B' },
+  { isbn: 'test-r3', title: '급상승 책 제목 3', author: '저자 C' },
+]
+const bookSourceText = '도서관 정보나루 · 서울 · 2026.10.04 기준 최근 30일'
+// TODO(API): 리뷰 API 생기면 진짜 최근 리뷰로 바꾸기
+const recentReviews = [
+  { id: 1, isbn: 'test-p1', nickname: '책읽는곰', rating: 4, bookTitle: '책 제목 A', content: '감정을 배우는 과정이 잔잔하게 남아요' },
+  { id: 2, isbn: 'test-r2', nickname: '밤도서관', rating: 5, bookTitle: '책 제목 B', content: '따뜻해서 하루 만에 읽었어요' },
+]
+// S1 홈 (첫 버전: 비회원 화면 기준, 가짜 데이터)
 export default function HomePage() {
-  const [status, setStatus] = useState('서버 확인 중...')
-
-  useEffect(() => {
-    getHealth()
-      .then((data) => setStatus(`status: ${data.status}`))
-      .catch((e) => setStatus(`서버 연결 안 됨: ${e.code} / ${e.message}`))  }, [])
-
   return (
-    <div className="p-4">
-      <h1 className="text-3xl font-bold text-blue-600">홈</h1>
-      <p className="mt-2 text-gray-700">{status}</p>
+    <div>
+      <HomeHeader />
+      <div className="flex flex-col gap-4 p-4">
+        {/* 여기에 칸을 위에서부터 하나씩 추가 */}
+        <NoticeBanner title={notice} />
+                <HeroCard openCount={openLibraryCount} baseDate={hoursBaseDate} />
+        <Link
+          to="/libraries"
+          className="rounded-xl bg-[#212121] py-4 text-center text-sm font-medium text-white"
+        >
+          📍 도서관 찾기 · 책으로 가는 길
+        </Link>
+        <EventSummaryCard count={weeklyEventCount} />
+        <RecommendCard isLoggedIn={isLoggedIn} />
+        <BookSection popularBooks={popularBooks} risingBooks={risingBooks} sourceText={bookSourceText} />
+        <Link
+          to="/books/search"
+          className="rounded-xl border border-[#d9d9d9] bg-white py-4 text-center text-sm font-medium text-[#212121]"
+        >
+          🔍 책 찾기 (제목·저자·기억나는 내용) ›
+        </Link>
+        {isLoggedIn && <RecentReviews reviews={recentReviews} />}
+      </div>
     </div>
   )
 }
