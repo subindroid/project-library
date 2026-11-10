@@ -5,6 +5,7 @@ import HeroCard from '../components/home/HeroCard'
 import EventSummaryCard from '../components/home/EventSummaryCard'
 import RecommendCard from '../components/home/RecommendCard'
 import BookSection from '../components/home/BookSection'
+import RecentReviews from '../components/home/RecentReviews'
 
 // TODO(API): 공지 API 생기면 진짜 최신 공지 제목으로 바꾸기
 const notice = '서로 서비스 오픈 안내'
@@ -27,7 +28,11 @@ const risingBooks = [
   { isbn: 'test-r3', title: '급상승 책 제목 3', author: '저자 C' },
 ]
 const bookSourceText = '도서관 정보나루 · 서울 · 2026.10.04 기준 최근 30일'
-
+// TODO(API): 리뷰 API 생기면 진짜 최근 리뷰로 바꾸기
+const recentReviews = [
+  { id: 1, isbn: 'test-p1', nickname: '책읽는곰', rating: 4, bookTitle: '책 제목 A', content: '감정을 배우는 과정이 잔잔하게 남아요' },
+  { id: 2, isbn: 'test-r2', nickname: '밤도서관', rating: 5, bookTitle: '책 제목 B', content: '따뜻해서 하루 만에 읽었어요' },
+]
 // S1 홈 (첫 버전: 비회원 화면 기준, 가짜 데이터)
 export default function HomePage() {
   return (
@@ -46,6 +51,13 @@ export default function HomePage() {
         <EventSummaryCard count={weeklyEventCount} />
         <RecommendCard isLoggedIn={isLoggedIn} />
         <BookSection popularBooks={popularBooks} risingBooks={risingBooks} sourceText={bookSourceText} />
+        <Link
+          to="/books/search"
+          className="rounded-xl border border-[#d9d9d9] bg-white py-4 text-center text-sm font-medium text-[#212121]"
+        >
+          🔍 책 찾기 (제목·저자·기억나는 내용) ›
+        </Link>
+        {isLoggedIn && <RecentReviews reviews={recentReviews} />}
       </div>
     </div>
   )
