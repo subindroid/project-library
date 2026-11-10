@@ -1,4 +1,5 @@
 import './Splash.css'
+import { useState } from 'react'
 
 // 시각 → 시간대 (동틀 녘 05시 · 아침 06~11시 · 낮 12~17시 · 노을 18시 · 밤 19~04시)
 function getTimeSlot(hour) {
@@ -34,15 +35,17 @@ const LEAVES = [
   { left: 724, top: 298, width: 31, duration: 9, delay: -6, spin: 3 },
 ]
 
-// S00 스플래시: 앱 켤 때 화면 전체를 덮는 덮개. 탭하면 바로 걷힘
-export default function Splash({ onClose }) {
-  const slot = getTimeSlot(new Date().getHours())
+// S00 스플래시: 앱 켤 때 화면 전체를 덮는 덮개. 로딩이 끝났으면 탭하면 바로 걷힘
+export default function Splash({ slow, onClose }) {
+    // 시간대·창 크기는 처음 뜰 때 한 번만 계산해서 기억 (다시 그려도 안 바뀜)
+  const [slot] = useState(() => getTimeSlot(new Date().getHours()))
+  const [size] = useState(() => {
+    // 창 지름 = min(앱 폭의 78%, 화면 높이의 52%, 400px)
+    const appWidth = Math.min(window.innerWidth, 448)
+    return Math.round(Math.min(appWidth * 0.78, window.innerHeight * 0.52, 400))
+  })
   const isNight = slot === 'night'
-
-  // 창 지름 = min(앱 폭의 78%, 화면 높이의 52%, 400px). 그림판 814px 창을 그 크기로 줄임
-  const appWidth = Math.min(window.innerWidth, 448)
-  const size = Math.round(Math.min(appWidth * 0.78, window.innerHeight * 0.52, 400))
-  const scale = size / 814
+  const scale = size / 814 // 그림판 814px 창을 그 크기로 줄임
 
   const img = (name) => `/splash/${slot}/${name}.webp`
 
@@ -110,6 +113,14 @@ export default function Splash({ onClose }) {
       </p>
       <p className="text-sm" style={{ color: isNight ? '#B9B2C8' : '#5A5047' }}>
         책으로 가는 길
+      </p>
+
+      {/* 자리는 항상 잡아 두고 보이기만 바꿈 → 문구가 나타나도 그림이 안 움직임 */}
+      <p
+        className={`mt-6 text-xs ${slow ? 'visible' : 'invisible'}`}
+        style={{ color: isNight ? '#B9B2C8' : '#5A5047' }}
+      >
+        잠시만 기다려 주세요…
       </p>
     </button>
   )
