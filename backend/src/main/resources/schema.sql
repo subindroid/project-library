@@ -1,12 +1,17 @@
 -- =====================================================================
--- 서로(書路) ERD v8 (2026-11-05) / MySQL 8.0.16 이상
--- v8: v7 점검(week5/ERD_v7_필수기능_점검_1105.md) 반영 5곳
---     book_popularity.seq 추가 + UQ를 seq 기준으로 / data_sync_log.retry_count CHECK >= 0
+-- 서로(書路) ERD v9 (2026-11-12) / MySQL 8.0.16 이상
+-- v9: 멘토링 #5(11/11) 반영
+--     usage_counter 삭제(AI 하루 횟수 + 소장 확인 1인 20회 제한 모두 없앰, 11/12 결정)
+--     SPRING_SESSION·SPRING_SESSION_ATTRIBUTES 추가(11/9 결정 B3: 배포 서버는 세션을 DB에 저장)
+--       → Spring Session JDBC 4.1.1 공식 schema-mysql.sql과 같은 구조. 이름이 대문자인 건 라이브러리 규칙이라 예외.
+--         인덱스만 이 문서 규칙대로 CREATE TABLE 안으로 옮김(ALTER·CREATE INDEX 없음)
+-- v8: book_popularity.seq 추가 + UQ를 seq 기준으로 / data_sync_log.retry_count CHECK >= 0
 --     library.phone VARCHAR(50) / library_code_link.ext_lat·ext_lng·ext_detail 추가 / event.is_free → free
--- v7: v6에서 data_sync_issue.rule_code CHECK·주석만 바뀜(R1~R10 → R·D·E·P·B·H·T + 1~19)
--- 27개 테이블. 모든 제약조건(PK·UQ·FK·CHECK·DEFAULT·인덱스)은 CREATE 문 안에 있음. ALTER 없음.
+-- v7: data_sync_issue.rule_code CHECK·주석만 바뀜(R1~R10 → R·D·E·P·B·H·T + 1~19)
+-- 28개 테이블(우리 표 26개 + 스프링 세션 2개). 모든 제약조건(PK·UQ·FK·CHECK·DEFAULT·인덱스)은 CREATE 문 안에 있음. ALTER 없음.
 -- FK가 가리키는 테이블이 먼저 나오도록 순서를 맞춤. 위에서부터 한 번에 실행하면 됨.
 -- =====================================================================
+
 
 -- CREATE DATABASE `library` DEFAULT CHARACTER SET utf8mb4;
 -- USE `library`;
@@ -537,25 +542,8 @@ CREATE TABLE `api_usage_daily` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='외부 API 하루 호출 수';
 
 -- ---------------------------------------------------------------------
--- 4-22. usage_counter (하루 사용 횟수: AI·말로 검색·소장 확인)
+-- 4-22. usage_counter → [v9] 삭제 (멘토링 #5 + 11/12 결정: 횟수 제한 없앰). 번호는 비워 둠
 -- ---------------------------------------------------------------------
-CREATE TABLE `usage_counter` (
-  `id`          BIGINT      NOT NULL AUTO_INCREMENT COMMENT '번호',
-  `subject_key` VARCHAR(70) NOT NULL COMMENT '누구 MEMBER:{회원번호} 또는 IP:{IP의 SHA-256}',
-  `member_id`   BIGINT      NULL     COMMENT '회원(비회원=NULL)',
-  `usage_type`  VARCHAR(20) NOT NULL COMMENT 'AI_RECOMMEND/AI_SEARCH/AI_LIBRARY/HOLDING',
-  `usage_date`  DATE        NOT NULL COMMENT '날짜',
-  `count`       INT         NOT NULL DEFAULT 0 COMMENT '그날 쓴 횟수',
-  CONSTRAINT `pk_usage_counter` PRIMARY KEY (`id`),
-  CONSTRAINT `uq_usage_counter_subject_type_date` UNIQUE (`subject_key`, `usage_type`, `usage_date`),
-  CONSTRAINT `fk_usage_counter_member_id` FOREIGN KEY (`member_id`) REFERENCES `member` (`id`) ON DELETE CASCADE,
-  CONSTRAINT `chk_usage_counter_type` CHECK (`usage_type` IN ('AI_RECOMMEND', 'AI_SEARCH', 'AI_LIBRARY', 'HOLDING')),
-  CONSTRAINT `chk_usage_counter_subject` CHECK (`subject_key` REGEXP '^(MEMBER:[0-9]+|IP:[0-9a-f]{64})$'),
-  CONSTRAINT `chk_usage_counter_member_only` CHECK (`usage_type` NOT IN ('AI_RECOMMEND', 'AI_SEARCH') OR `subject_key` LIKE 'MEMBER:%'),
-  CONSTRAINT `chk_usage_counter_count` CHECK (`count` >= 0),
-  KEY `idx_usage_counter_member_id` (`member_id`),
-  KEY `idx_usage_counter_usage_date` (`usage_date`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='하루 사용 횟수(회원·비회원)';
 
 -- ---------------------------------------------------------------------
 -- 4-23. holiday (공휴일)
@@ -578,3 +566,30 @@ CREATE TABLE `today_book` (
   CONSTRAINT `fk_today_book_isbn13` FOREIGN KEY (`isbn13`) REFERENCES `book` (`isbn13`),
   KEY `idx_today_book_isbn13` (`isbn13`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='오늘의 책';
+
+-- ---------------------------------------------------------------------
+-- 4-26. SPRING_SESSION / SPRING_SESSION_ATTRIBUTES (로그인 세션) [v9 새로]
+--   Spring Session JDBC가 읽고 쓰는 표. 우리 코드(엔티티)는 이 표를 직접 쓰지 않음.
+--   이름·칸은 라이브러리가 정한 그대로(대문자). 바꾸면 세션 저장이 안 됨.
+-- ---------------------------------------------------------------------
+CREATE TABLE `SPRING_SESSION` (
+  `PRIMARY_ID`            CHAR(36)     NOT NULL COMMENT '세션 행 번호(UUID)',
+  `SESSION_ID`            CHAR(36)     NOT NULL COMMENT '쿠키에 들어가는 세션 ID',
+  `CREATION_TIME`         BIGINT       NOT NULL COMMENT '만든 시각(밀리초)',
+  `LAST_ACCESS_TIME`      BIGINT       NOT NULL COMMENT '마지막 요청 시각(밀리초)',
+  `MAX_INACTIVE_INTERVAL` INT          NOT NULL COMMENT '요청이 없으면 끝나는 시간(초)',
+  `EXPIRY_TIME`           BIGINT       NOT NULL COMMENT '끝나는 시각(밀리초)',
+  `PRINCIPAL_NAME`        VARCHAR(100) NULL     COMMENT '로그인한 사람 이름(우리는 회원 번호)',
+  CONSTRAINT `SPRING_SESSION_PK` PRIMARY KEY (`PRIMARY_ID`),
+  UNIQUE KEY `SPRING_SESSION_IX1` (`SESSION_ID`),
+  KEY `SPRING_SESSION_IX2` (`EXPIRY_TIME`),
+  KEY `SPRING_SESSION_IX3` (`PRINCIPAL_NAME`)
+) ENGINE=InnoDB ROW_FORMAT=DYNAMIC DEFAULT CHARSET=utf8mb4 COMMENT='로그인 세션(Spring Session JDBC)';
+
+CREATE TABLE `SPRING_SESSION_ATTRIBUTES` (
+  `SESSION_PRIMARY_ID` CHAR(36)     NOT NULL COMMENT '어느 세션(SPRING_SESSION.PRIMARY_ID)',
+  `ATTRIBUTE_NAME`     VARCHAR(200) NOT NULL COMMENT '세션에 넣은 값 이름',
+  `ATTRIBUTE_BYTES`    BLOB         NOT NULL COMMENT '값(자바 직렬화)',
+  CONSTRAINT `SPRING_SESSION_ATTRIBUTES_PK` PRIMARY KEY (`SESSION_PRIMARY_ID`, `ATTRIBUTE_NAME`),
+  CONSTRAINT `SPRING_SESSION_ATTRIBUTES_FK` FOREIGN KEY (`SESSION_PRIMARY_ID`) REFERENCES `SPRING_SESSION` (`PRIMARY_ID`) ON DELETE CASCADE
+) ENGINE=InnoDB ROW_FORMAT=DYNAMIC DEFAULT CHARSET=utf8mb4 COMMENT='로그인 세션 속 값(Spring Session JDBC)';
