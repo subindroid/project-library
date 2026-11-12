@@ -72,6 +72,7 @@ public class ClosedDayParser {
         t = NOT_A_DAY.matcher(t).replaceAll("");                                       // 요일 아닌 말 먼저 지움
         t = t.replace("요일", "");
         t = t.replace("주말", "토일");                                                  // R8-2
+        t = t.replace("평일", "월화수목금");                                            // [11/12] 430 "평일, 토요일": '평일'의 '일'을 일요일로 읽던 버그
         Set<Integer> days = new TreeSet<>();
         Matcher d = DAY_CHAR.matcher(t);
         while (d.find()) {
