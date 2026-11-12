@@ -4,6 +4,7 @@
 -- 이 파일은 week6 생성 스크립트로 CSV에서 자동으로 만든 것. 손으로 고치지 말고, 고칠 일이 있으면 CSV를 고친 뒤 다시 생성.
 
 SET NAMES utf8mb4;
+SET time_zone = '+09:00';   -- NOW()를 서울 시각으로 (도커 MySQL 기본은 UTC라 9시간 어긋남)
 START TRANSACTION;
 
 -- 메모
