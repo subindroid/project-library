@@ -22,7 +22,7 @@ public enum ErrorCode {
     CODE_EXPIRED(HttpStatus.BAD_REQUEST, "인증 코드를 다시 받아 주세요."), // 코드 만료 or 틀려서 못 쓰는 경우
     // 11/09 피드백 반영하여 추가
     PASSWORD_MISMATCH(HttpStatus.BAD_REQUEST, "비밀번호가 맞지 않아요."),
-    
+
     // 401
     LOGIN_REQUIRED(HttpStatus.UNAUTHORIZED, "로그인이 필요해요."), // 회원 기능에 비로그인 사용자
     LOGIN_FAILED(HttpStatus.UNAUTHORIZED, "이메일 또는 비밀번호를 확인해 주세요."),
@@ -50,7 +50,9 @@ public enum ErrorCode {
     LOGIN_LOCKED(HttpStatus.LOCKED, "5분 뒤에 다시 시도해 주세요."), // 이메일 로그인 5번 연속 틀려서 잠김(NFR-08)
 
     // 429
-    DAILY_LIMIT_EXCEEDED(HttpStatus.TOO_MANY_REQUESTS, "오늘 사용할 수 있는 횟수를 다 썼어요."),
+    // DAILY_LIMIT_EXCEEDED 사용 안 함(11/11 멘토 피드백 반영)
+    // DAILY_LIMIT_EXCEEDED(HttpStatus.TOO_MANY_REQUESTS, "오늘 사용할 수 있는 횟수를 다 썼어요."),
+
     RESEND_TOO_SOON(HttpStatus.TOO_MANY_REQUESTS, "잠시 뒤에 다시 요청해 주세요."), // 같은 이메일로 60초 안에 코드 다시 요청
 
     // 500

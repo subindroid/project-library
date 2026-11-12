@@ -117,6 +117,12 @@ class HoursParserTest {
     }
 
     @Test
+    void 평일은_월화수목금으로_읽음() {   // [11/12 버그 수정] 430 무지개영어도서관
+        assertThat(closedDayParser.parse("평일, 토요일").closedWeekdays())
+                .isEqualTo("MON,TUE,WED,THU,FRI,SAT");   // '평일'의 '일' ≠ 일요일
+    }
+
+    @Test
     void 휴관일_n번째_주() {   // 3-1 표 R8-5
         ClosedDayResult result = closedDayParser.parse("매월 둘째, 넷째 월요일, 법정공휴일");
 

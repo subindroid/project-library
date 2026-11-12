@@ -156,7 +156,7 @@ CREATE TABLE `library` (
   `hours_parse_ok`    BOOLEAN       NOT NULL DEFAULT FALSE COMMENT '운영시간 파싱 성공',
   `hours_manual`      BOOLEAN       NOT NULL DEFAULT FALSE COMMENT '관리자가 운영시간 직접 입력',
   `closed_raw`        VARCHAR(300)  NULL     COMMENT '휴관일 원문',
-  `closed_weekdays`   VARCHAR(20)   NULL     COMMENT '휴관 요일 MON,SAT',
+  `closed_weekdays`   VARCHAR(30)   NULL     COMMENT '휴관 요일 MON,SAT (11/12 20→30)',
   `closed_on_holiday` BOOLEAN       NULL     COMMENT '공휴일 휴관',
   `closed_nth_rule`   VARCHAR(50)   NULL     COMMENT 'n번째 주 휴관 규칙',
   `created_at`        DATETIME      NOT NULL COMMENT '등록 시각',
