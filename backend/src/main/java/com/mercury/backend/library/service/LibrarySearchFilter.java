@@ -32,18 +32,18 @@ public class LibrarySearchFilter {
 
     private static final List<String> DAY_CODES = List.of("MON", "TUE", "WED", "THU", "FRI", "SAT", "SUN");
     private static final Set<Integer> ALL_DAYS = Set.of(1, 2, 3, 4, 5, 6, 7);
-    private static final LocalTime END_OF_DAY = LocalTime.of(23, 59, 59);   // "24:00"
-    private static final LocalTime NIGHT_LINE = LocalTime.of(21, 0);         // NIGHT 기준 21:00
+    private static final LocalTime END_OF_DAY = LocalTime.of(23, 59, 59); // "24:00"
+    private static final LocalTime NIGHT_LINE = LocalTime.of(21, 0); // NIGHT 기준 21:00
 
     // 서울 범위 (데이터 점검 규칙 R3)
     private static final double LAT_MIN = 37.4, LAT_MAX = 37.72, LNG_MIN = 126.7, LNG_MAX = 127.3;
 
     private static final int DEFAULT_SIZE = 20;
-    private static final int MAX_SIZE = 100;   // [제안] 한 번에 너무 많이 달라는 요청 막기
+    private static final int MAX_SIZE = 100; // [제안] 한 번에 너무 많이 달라는 요청 막기
 
-    private final String keyword;          // 띄어쓰기 뺀 이름 일부, 없으면 null
+    private final String keyword; // 띄어쓰기 뺀 이름·주소 일부, 없으면 null    
     private final String districtCode;
-    private final Set<Integer> weekdays;   // 1=월 ~ 7=일, 비어 있으면 요일 조건 없음
+    private final Set<Integer> weekdays; // 1=월 ~ 7=일, 비어 있으면 요일 조건 없음
     private final LocalTime from;
     private final LocalTime to;
     private final Set<Quick> quick;
@@ -55,7 +55,8 @@ public class LibrarySearchFilter {
     private final int page;
     private final int size;
 
-    private LibrarySearchFilter(String keyword, String districtCode, Set<Integer> weekdays, LocalTime from, LocalTime to,
+    private LibrarySearchFilter(String keyword, String districtCode, Set<Integer> weekdays, LocalTime from,
+            LocalTime to,
             Set<Quick> quick, Set<LibraryType> types, Double lat, Double lng, Double radiusKm, Sort sort, int page,
             int size) {
         this.keyword = keyword;
@@ -93,7 +94,7 @@ public class LibrarySearchFilter {
                 if (index < 0) {
                     throw invalid("days");
                 }
-                weekdays.add(index + 1);                                    // "MON" → 1
+                weekdays.add(index + 1); // "MON" → 1
             }
         }
 
@@ -104,7 +105,7 @@ public class LibrarySearchFilter {
         LocalTime from = parseTime(c.from(), "from");
         LocalTime to = parseTime(c.to(), "to");
         if (from != null && !from.isBefore(to)) {
-            throw invalid("to");                                            // from < to
+            throw invalid("to"); // from < to
         }
 
         // 위치: lat·lng 둘 다 있거나 둘 다 없거나 + 서울 범위
@@ -148,13 +149,15 @@ public class LibrarySearchFilter {
 
     /**
      * 도서관 하나가 조건에 다 맞나 (AND)
+     * 
      * @param openNow    OpenNowCalculator 결과 (true / false / null)
      * @param distanceKm 내 위치에서 거리, 위치가 없거나 도서관 좌표가 없으면 null
      * @param today      오늘 요일 1=월 ~ 7=일
      */
     public boolean matches(Library library, List<LibraryHours> hours, Boolean openNow, Double distanceKm,
             int today, boolean isHoliday) {
-        if (keyword != null && !removeSpaces(library.getName()).contains(keyword)) {
+        // 후: 이름 또는 주소 (주소에 구 이름 포함)
+        if (!matchesKeyword(library.getName(), library.getAddress())) {
             return false;
         }
         if (districtCode != null && !districtCode.equals(library.getDistrict().getCode())) {
@@ -164,11 +167,11 @@ public class LibrarySearchFilter {
             return false;
         }
         if (radiusKm != null && (distanceKm == null || distanceKm > radiusKm)) {
-            return false;                                                   // 좌표 없는 도서관도 빠짐
+            return false; // 좌표 없는 도서관도 빠짐
         }
         if (hasHoursCondition()) {
             if (library.getStatus() != LibraryStatus.OPEN || !library.isHoursParseOk()) {
-                return false;                                               // 휴관중·운영시간 모름은 빠짐
+                return false; // 휴관중·운영시간 모름은 빠짐
             }
             return matchesHours(hours, library.getClosedOnHoliday(), openNow, today, isHoliday);
         }
@@ -188,7 +191,7 @@ public class LibrarySearchFilter {
             return false;
         }
         if (weekdays.isEmpty() && from == null) {
-            return true;                                                    // 요일·시간 조건 없음
+            return true; // 요일·시간 조건 없음
         }
         Set<Integer> targetDays = weekdays.isEmpty() ? ALL_DAYS : weekdays; // 요일 없이 시간만 → 아무 요일이나 [제안]
         boolean holidayClosedToday = isHoliday && Boolean.TRUE.equals(closedOnHoliday);
@@ -197,7 +200,7 @@ public class LibrarySearchFilter {
                 continue;
             }
             if (h.getWeekday() == today && holidayClosedToday) {
-                continue;                                                   // 오늘은 공휴일이라 쉼
+                continue; // 오늘은 공휴일이라 쉼
             }
             if (from == null || coversWholeTime(h)) {
                 return true;
@@ -269,8 +272,17 @@ public class LibrarySearchFilter {
         try {
             return LocalTime.parse(t);
         } catch (DateTimeParseException e) {
-            throw invalid(field);                                           // "25:00" 같은 값
+            throw invalid(field); // "25:00" 같은 값
         }
+    }
+
+    /* 검색어가 이름이나 주소에 들어 있나 (띄어쓰기 무시). 주소엔 "서울특별시 강남구 …"처럼 구 이름도 있어서 구로도 찾힘 */
+    boolean matchesKeyword(String name, String address) {
+        if (keyword == null) {
+            return true;                                                    // 검색어 없으면 통과
+        }
+        return removeSpaces(name).contains(keyword)
+                || (address != null && removeSpaces(address).contains(keyword));
     }
 
     private static String removeSpaces(String text) {
