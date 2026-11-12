@@ -101,8 +101,8 @@ public record LibraryDetailResponse(
         return result;
     }
 
-    // 09:00:00 → "09:00", 23:59:59 → "24:00" (ERD 4-7: 화면엔 24:00)
-    private static String format(LocalTime time) {
+    /* 09:00:00 → "09:00", 23:59:59 → "24:00" (ERD 4-7: 화면엔 24:00). 목록 todayHours도 같이 씀(그래서 private 아님) */
+    static String format(LocalTime time) {
         if (time.equals(END_OF_DAY)) {
             return "24:00";
         }
