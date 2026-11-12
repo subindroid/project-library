@@ -36,8 +36,8 @@ const library1 = {
   updatedAt: '2026-11-12T13:38:50+09:00',
 }
 
-// 확인용: 국립중앙(1337) 진짜 응답. 긴 글자·운영시간 확인 필요·안내 한 줄 볼 때 아래 library를 이걸로 바꿔 보기
-const library1337 = {
+// 확인용: 국립중앙(1337) 진짜 응답. 볼 때는 아래 const library = _library1337 로 바꾸기
+const _library1337 = {
   id: 1337,
   name: '국립중앙도서관',
   districtName: '서초구',
