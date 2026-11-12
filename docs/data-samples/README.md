@@ -67,6 +67,13 @@
 | --- | --- | --- | --- |
 | getRestDeInfo_2026.json | `getRestDeInfo?solYear=2026&_type=json&numOfRows=200&ServiceKey=(키)` | 11/2 | holiday (월 1번) |
 
-## openai
+## openai (Moderation, `POST https://api.openai.com/v1/moderations`, 헤더 `Authorization: Bearer (키)`)
 
-아직 없어요. 7주차에 AI 추천·말로 검색·AI 책찾기 응답, 6주차에 Moderation 응답을 넣어요.
+| 파일 | 요청 본문 | 받은 날 | 쓰는 곳 |
+| --- | --- | --- | --- |
+| moderation_image_dataurl_ok.json | `{"model":"omni-moderation-latest","input":[{"type":"image_url","image_url":{"url":"data:image/jpeg;base64,(생략)"}}]}` | 11/12 | 프로필 사진 검사 (서버는 이 방식) |
+| moderation_image_url_ok.json | 위와 같고 `url`만 `https://…(사진 주소)` | 11/12 | 참고. 우리 서버 사진은 외부에서 못 받으니 안 씀 |
+| error_403_forbidden.json | 이미지 URL 요청 (본문 위와 같음) | 11/12 | HTTP 403, `message: Forbidden`. 키 권한·허용 모델 설정 직후에 옴. 몇 분 뒤 같은 요청이 200 (원인 추정: 설정 반영 지연) |
+| moderation_image_url_flagged.json | 이미지 URL 요청 (싸우는 장면 사진) | 11/12 | 막히는 경우. `flagged: true`, `violence: true` (점수 0.81) |
+
+## openai (7주차에 AI 추천·말로 검색·AI 책찾기 응답 추가 예정)
