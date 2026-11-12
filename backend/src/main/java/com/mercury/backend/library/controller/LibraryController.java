@@ -14,6 +14,9 @@ import com.mercury.backend.library.service.LibraryQueryService;
 
 import lombok.RequiredArgsConstructor;
 
+import java.util.List;
+import com.mercury.backend.library.dto.LibraryMarkerResponse;
+
 /* 도서관 API (누구나) */
 @RestController
 @RequiredArgsConstructor
@@ -26,6 +29,12 @@ public class LibraryController {
     public ApiResponse<PageResponse<LibrarySummaryResponse>> searchLibraries(
             @ModelAttribute LibrarySearchCondition condition) {
         return ApiResponse.ok(libraryQueryService.searchLibraries(condition));
+    }
+
+    /* API-LIB-02 GET /api/libraries/markers (요청 값은 LIB-01과 같고 page·size만 안 씀) */
+    @GetMapping("/api/libraries/markers")
+    public ApiResponse<List<LibraryMarkerResponse>> getMarkers(@ModelAttribute LibrarySearchCondition condition) {
+        return ApiResponse.ok(libraryQueryService.getMarkers(condition));
     }
 
     /* API-LIB-03 GET /api/libraries/{id} 도서관 상세 */

@@ -30,7 +30,11 @@ import com.mercury.backend.library.repository.LibraryRepository;
 
 import lombok.RequiredArgsConstructor;
 
-/* 도서관 조회 (읽기 전용): 상세(LIB-03), 목록(LIB-01). 지도 마커(LIB-02)는 3단계에서 추가 */
+import java.util.LinkedHashMap;
+import com.mercury.backend.library.dto.LibraryMarkerResponse;
+import com.mercury.backend.library.dto.LibraryMarkerResponse.MarkerLibrary;
+
+/* 도서관 조회 (읽기 전용): 상세(LIB-03), 목록(LIB-01), 지도 마커(LIB-02) */
 @Service
 @RequiredArgsConstructor
 @Transactional(readOnly = true)
@@ -78,6 +82,33 @@ public class LibraryQueryService {
                 .map(f -> LibrarySummaryResponse.of(f.library(), f.hours(), f.openNow(), f.distanceKm(), today))
                 .toList();
         return new PageResponse<>(items, filter.page(), filter.size(), found.size());
+    }
+
+    /* API-LIB-02 같은 조건의 지도 마커. 페이지 없이 전부, 좌표 없는 도서관은 빠짐, 같은 좌표는 한 묶음 */
+    public List<LibraryMarkerResponse> getMarkers(LibrarySearchCondition condition) {
+        LibrarySearchFilter filter = LibrarySearchFilter.from(condition);
+        List<Found> found = search(filter, LocalDateTime.now(clock));
+
+        // "37.5760726,126.9683689" → 그 좌표의 도서관들 (LinkedHashMap = 넣은 순서 유지)
+        Map<String, List<Found>> byPoint = new LinkedHashMap<>();
+        for (Found f : found) {
+            Library library = f.library();
+            if (library.getLat() == null || library.getLng() == null) {
+                continue;
+            }
+            String point = library.getLat().toPlainString() + "," + library.getLng().toPlainString();
+            byPoint.computeIfAbsent(point, k -> new ArrayList<>()).add(f);
+        }
+
+        List<LibraryMarkerResponse> markers = new ArrayList<>();
+        for (List<Found> group : byPoint.values()) {
+            Library first = group.getFirst().library();
+            List<MarkerLibrary> libraries = group.stream()
+                    .map(f -> new MarkerLibrary(f.library().getId(), f.library().getName(), f.openNow()))
+                    .toList();
+            markers.add(new LibraryMarkerResponse(first.getLat(), first.getLng(), libraries.size(), libraries));
+        }
+        return markers;
     }
 
     /*
