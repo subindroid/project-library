@@ -75,11 +75,13 @@ export default function LibraryListPage() {
   const [searched, setSearched] = useState(false)
   const [results, setResults] = useState([])
   const [sortedByDistance, setSortedByDistance] = useState(false)
+  const [view, setView] = useState('list') // ⑧ 목록이 먼저 (SB)
 
   const tooLong = keyword.length > MAX_KEYWORD
 
   const handleNearMeClick = () => {
     // TODO(위치): 켤 때 위치 권한 요청, 거부하면 토스트 "위치 권한을 허용하면 쓸 수 있어요" (문구표)
+    // TODO(위치): 내 주변 = 반경 2km (결정 로그 11/5). 위치 허용이면 들어오자마자 내 위치 + 오늘·지금으로 결과, 거부면 마지막에 고른 구(기기 저장) (11/4)
     setNearMe(!nearMe)
   }
 
@@ -95,6 +97,7 @@ export default function LibraryListPage() {
       }
       if (district !== '서울 전체' && lib.district !== district) return false
       if (nowOpen && !lib.isOpen) return false
+      // TODO(API): 공공도서관만 = 공공 + 국립 (type=PUBLIC,NATIONAL, 결정 로그 11/5). 가짜 데이터엔 국립이 없어서 지금은 공공만
       if (publicOnly && lib.type !== '공공도서관') return false
       return true
     })
@@ -171,8 +174,7 @@ export default function LibraryListPage() {
       </div>
 
       {searched ? (
-        <section className="px-4">
-          {/* TODO(3단계): ⑧ 목록|지도 */}
+                <section className="px-4">
           {results.length === 0 ? (
             <div className="mt-10 text-center">
               <p className="text-sm text-[#616161]">조건에 맞는 도서관이 없어요</p>
@@ -180,14 +182,35 @@ export default function LibraryListPage() {
             </div>
           ) : (
             <>
-              <p className="text-xs text-[#9E9E9E]">
-                결과 {results.length}곳 · {sortedByDistance ? '가까운 순' : '이름순'}
-              </p>
-              <ul className="mt-2">
-                {results.map((lib) => (
-                  <LibraryRow key={lib.id} library={lib} showDistance={sortedByDistance} />
-                ))}
-              </ul>
+              {/* ⑧ 목록 | 지도 (결과 있을 때만) */}
+              <div className="flex gap-2">
+                <Chip on={view === 'list'} onClick={() => setView('list')}>
+                  목록
+                </Chip>
+                <Chip on={view === 'map'} onClick={() => setView('map')}>
+                  지도
+                </Chip>
+              </div>
+
+              {view === 'list' ? (
+                <>
+                  <p className="mt-3 text-xs text-[#9E9E9E]">
+                    결과 {results.length}곳 · {sortedByDistance ? '가까운 순' : '이름순'}
+                  </p>
+                  <ul className="mt-2">
+                    {results.map((lib) => (
+                      <LibraryRow key={lib.id} library={lib} showDistance={sortedByDistance} />
+                    ))}
+                  </ul>
+                </>
+              ) : (
+                // ⑩ 지도 자리
+                // TODO(지도 5.10): 카카오맵 + 결과 도서관 마커, 처음 중심 = 내 위치(거부면 고른 구)
+                // TODO(지도): ⑪ 같은 좌표 도서관은 마커 하나 → 탭하면 작은 목록 → S3
+                <div className="mt-3 flex h-80 items-center justify-center rounded-lg bg-[#EEEEEE] text-sm text-[#9E9E9E]">
+                  지도 준비 중 · 결과 {results.length}곳
+                </div>
+              )}
             </>
           )}
         </section>
