@@ -63,8 +63,8 @@ const router = createBrowserRouter([
 
       { path: 'books/popular', element: <PopularBookPage /> },       // S11
       { path: 'books/search', element: <BookSearchPage /> },         // S14
-      { path: 'books/:isbn', element: <BookDetailPage /> },
-      { path: 'books/:isbn/reviews', element: <BookReviewsPage /> },  // S12-3          // S12
+            { path: 'books/:isbn', element: <BookDetailPage /> },     // S12
+      { path: 'books/:isbn/reviews', element: <BookReviewsPage /> },  // S12-3
 
       { path: 'me', element: <MyPage /> },                           // S8
       { path: 'me/reading-logs', element: <ReadingLogPage /> },      // S13
