@@ -12,6 +12,22 @@ const DISTRICT_OPTIONS = [
 ]
 const MAX_KEYWORD = 200
 
+// S3 갔다 와도 조건·결과 그대로 (탭 닫으면 지워짐)
+const SAVED_SEARCH_KEY = 'librarySearch'
+
+function loadSavedSearch() {
+  try {
+    const text = sessionStorage.getItem(SAVED_SEARCH_KEY)
+    return text ? JSON.parse(text) : null
+  } catch {
+    return null // 저장된 글자가 깨져 있으면 없는 걸로
+  }
+}
+
+function saveSearch(data) {
+  sessionStorage.setItem(SAVED_SEARCH_KEY, JSON.stringify(data))
+}
+
 // 켜짐/꺼짐 칩 (S2 ③)
 function Chip({ on, onClick, children }) {
   return (
@@ -65,17 +81,21 @@ function LibraryRow({ library, showDistance }) {
 export default function LibraryListPage() {
   const navigate = useNavigate()
 
-  const [keyword, setKeyword] = useState('')
-  const [nowOpen, setNowOpen] = useState(false)
-  const [nearMe, setNearMe] = useState(false)
-  const [publicOnly, setPublicOnly] = useState(false)
-  const [day, setDay] = useState(DAY_OPTIONS[0])
-  const [time, setTime] = useState(TIME_OPTIONS[0])
-  const [district, setDistrict] = useState(DISTRICT_OPTIONS[0])
-  const [searched, setSearched] = useState(false)
-  const [results, setResults] = useState([])
-  const [sortedByDistance, setSortedByDistance] = useState(false)
-  const [view, setView] = useState('list') // ⑧ 목록이 먼저 (SB)
+    // 켜질 때 한 번만 꺼내 둠 (없으면 null)
+  const [saved] = useState(loadSavedSearch)
+
+  const [keyword, setKeyword] = useState(saved?.keyword ?? '')
+  const [nowOpen, setNowOpen] = useState(saved?.nowOpen ?? false)
+  const [nearMe, setNearMe] = useState(saved?.nearMe ?? false)
+  const [publicOnly, setPublicOnly] = useState(saved?.publicOnly ?? false)
+  const [day, setDay] = useState(saved?.day ?? DAY_OPTIONS[0])
+  const [time, setTime] = useState(saved?.time ?? TIME_OPTIONS[0])
+  // TODO(위치): 위치 거부면 마지막에 고른 구를 localStorage에서 (결정 로그 11/4)
+  const [district, setDistrict] = useState(saved?.district ?? DISTRICT_OPTIONS[0])
+  const [searched, setSearched] = useState(saved?.searched ?? false)
+  const [results, setResults] = useState(saved?.results ?? [])
+  const [sortedByDistance, setSortedByDistance] = useState(saved?.sortedByDistance ?? false)
+  const [view, setView] = useState(saved?.view ?? 'list') // ⑧ 목록이 먼저 (SB)
 
   const tooLong = keyword.length > MAX_KEYWORD
 
@@ -110,6 +130,19 @@ export default function LibraryListPage() {
     setResults(sorted)
     setSortedByDistance(nearMe)
     setSearched(true)
+    
+    saveSearch({
+      keyword, nowOpen, nearMe, publicOnly, day, time, district,
+      searched: true, results: sorted, sortedByDistance: nearMe, view,
+    })
+  }
+
+  
+  // ⑧ 목록|지도 바꿀 때도 저장 (지도 보다가 S3 갔다 오면 지도로)
+  const changeView = (nextView) => {
+    setView(nextView)
+    const prev = loadSavedSearch()
+    if (prev) saveSearch({ ...prev, view: nextView })
   }
 
   return (
@@ -184,10 +217,10 @@ export default function LibraryListPage() {
             <>
               {/* ⑧ 목록 | 지도 (결과 있을 때만) */}
               <div className="flex gap-2">
-                <Chip on={view === 'list'} onClick={() => setView('list')}>
+                <Chip on={view === 'list'} onClick={() => changeView('list')}>
                   목록
                 </Chip>
-                <Chip on={view === 'map'} onClick={() => setView('map')}>
+                <Chip on={view === 'map'} onClick={() => changeView('map')}>
                   지도
                 </Chip>
               </div>
