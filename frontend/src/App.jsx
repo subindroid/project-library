@@ -5,11 +5,17 @@ import Splash from './components/Splash'
 import { getHealth } from './api/healthApi'
 import { useToast } from './context/ToastContext'
 
+// [11/12] 이 탭에서 스플래시를 봤는지 기억하는 이름 (sessionStorage: 탭 닫으면 지워짐)
+const SPLASH_SHOWN_KEY = 'splashShown'
+
 // 모든 화면의 공통 틀. 앱 켤 때 스플래시를 덮고, 3초 + 로딩이 끝나면 걷음
+// [11/12] 탭당 한 번만: 새로고침엔 안 뜨고, 탭을 새로 열면 다시 뜸 (결정 로그 11/12)
 export default function App() {
   const [timeUp, setTimeUp] = useState(false) // 3초 지났나
   const [loaded, setLoaded] = useState(false) // 로딩(앱 시작 GET) 끝났나
   const [tapped, setTapped] = useState(false) // 로딩 끝난 뒤 탭했나
+  // [11/12] 이 탭에서 이미 봤나 (앱 켤 때 한 번만 확인)
+  const [alreadyShown] = useState(() => sessionStorage.getItem(SPLASH_SHOWN_KEY) === 'true')
   const showToast = useToast()
 
   // 3초 세기
@@ -19,6 +25,7 @@ export default function App() {
   }, [])
 
   // 앱 시작 GET → 서버가 CSRF 출입증 쿠키(XSRF-TOKEN)를 줌. 5.5 끝나면 /api/me로 바꿀 예정
+  // 스플래시를 건너뛰어도 이건 매번 함 (로그인 상태 확인은 새로고침마다 필요)
   // TODO: 실패하면 토스트 대신 호롱이 오류 페이지로 (지금은 토스트가 스플래시 위에서 금방 사라짐)
   useEffect(() => {
     getHealth()
@@ -26,7 +33,14 @@ export default function App() {
       .finally(() => setLoaded(true))
   }, [showToast])
 
-  const showSplash = loaded ? !(timeUp || tapped) : true
+  const showSplash = !alreadyShown && (loaded ? !(timeUp || tapped) : true)
+
+  // [11/12] 스플래시가 걷히면 "봤음" 기록
+  useEffect(() => {
+    if (!alreadyShown && !showSplash) {
+      sessionStorage.setItem(SPLASH_SHOWN_KEY, 'true')
+    }
+  }, [alreadyShown, showSplash])
 
   return (
     <div className="min-h-screen max-w-md mx-auto bg-white pb-14">
