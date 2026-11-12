@@ -4,6 +4,9 @@ import Popup from '../components/Popup'
 import { useToast } from '../context/ToastContext'
 
 // TODO(API): 5.4 도서관 조회 API 나오면 id로 받아오기. 지금은 가짜 데이터
+// TODO(5.4, 수빈 리뷰): 전화 없으면 "정보 없음"(tel 링크 X) / 번호 두 개면 tel:엔 첫 번호만
+// TODO(5.4, 수빈 리뷰): 휴관 중 "현재 휴관중" · 운영시간 못 읽음 "운영시간 확인 필요" + 원문 · 국립 3곳 안내 한 줄
+// TODO(5.4, 수빈 리뷰): 정보 기준 문구를 source(출처)·updatedAt(갱신일)로 바꾸기
 const library = {
   name: '역삼푸른솔도서관',
   type: '공공도서관',

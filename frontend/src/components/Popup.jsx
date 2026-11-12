@@ -16,6 +16,17 @@ export default function Popup({
 }) {
   const [checked, setChecked] = useState(false)
 
+    // 닫힐 때 체크 초기화 (다음에 열면 빈 체크로 시작)
+  const handleCancel = () => {
+    setChecked(false)
+    onCancel()
+  }
+  const handleConfirm = () => {
+    const wasChecked = checked
+    setChecked(false)
+    onConfirm(wasChecked)
+  }
+
   if (!open) return null
 
   return (
@@ -38,7 +49,7 @@ export default function Popup({
           {cancelLabel && (
             <button
               type="button"
-              onClick={onCancel}
+              onClick={handleCancel}
               className="flex-1 rounded-lg border border-[#d9d9d9] bg-white py-3 text-sm font-medium text-[#212121]"
             >
               {cancelLabel}
@@ -46,7 +57,7 @@ export default function Popup({
           )}
           <button
             type="button"
-            onClick={() => onConfirm(checked)}
+            onClick={handleConfirm}
             className="flex-1 rounded-lg bg-[#212121] py-3 text-sm font-medium text-white"
           >
             {confirmLabel}
