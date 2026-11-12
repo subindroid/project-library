@@ -156,8 +156,6 @@ public class LibrarySearchFilter {
      */
     public boolean matches(Library library, List<LibraryHours> hours, Boolean openNow, Double distanceKm,
             int today, boolean isHoliday) {
-        // 전: 이름만
-        // if (keyword != null && !removeSpaces(library.getName()).contains(keyword)) {
         // 후: 이름 또는 주소 (주소에 구 이름 포함)
         if (!matchesKeyword(library.getName(), library.getAddress())) {
             return false;

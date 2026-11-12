@@ -131,7 +131,7 @@ class LibrarySearchFilterTest {
         assertThat(friday.matchesHours(hours, true, null, THURSDAY, true)).isTrue();      // 내일(금)은 상관없음
     }
 
-        // ---------- 검색어 (이름·주소) ----------
+    // ---------- 검색어 (이름·주소) ----------
 
     /* 검색어만 넣은 조건 */
     private static LibrarySearchFilter keyword(String word) {
