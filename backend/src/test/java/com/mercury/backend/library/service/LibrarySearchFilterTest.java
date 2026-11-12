@@ -130,4 +130,24 @@ class LibrarySearchFilterTest {
         LibrarySearchFilter friday = filter(List.of("FRI"), "10:00", "12:00", null);
         assertThat(friday.matchesHours(hours, true, null, THURSDAY, true)).isTrue();      // 내일(금)은 상관없음
     }
+
+        // ---------- 검색어 (이름·주소) ----------
+
+    /* 검색어만 넣은 조건 */
+    private static LibrarySearchFilter keyword(String word) {
+        return LibrarySearchFilter.from(new LibrarySearchCondition(
+                word, null, null, null, null, null, null, null, null, null, null, null, null));
+    }
+
+    @Test
+    void 검색어는_이름이나_주소로_찾음() {
+        String name = "역삼푸른솔도서관";
+        String address = "서울특별시 강남구 테헤란로7길 21";
+        assertThat(keyword("푸른솔").matchesKeyword(name, address)).isTrue();        // 이름
+        assertThat(keyword("테헤란로").matchesKeyword(name, address)).isTrue();      // 주소
+        assertThat(keyword("강남구").matchesKeyword(name, address)).isTrue();        // 주소 속 구 이름
+        assertThat(keyword("역삼 푸른솔").matchesKeyword(name, address)).isTrue();   // 띄어쓰기 무시
+        assertThat(keyword("마포구").matchesKeyword(name, address)).isFalse();       // 둘 다 없음
+        assertThat(keyword("테헤란로").matchesKeyword(name, null)).isFalse();        // 주소 없는 도서관
+    }
 }
