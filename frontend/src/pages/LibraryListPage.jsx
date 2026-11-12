@@ -4,15 +4,43 @@ import { libraries } from '../mocks/libraries'
 
 const DAY_OPTIONS = ['요일 전체', '평일', '주말', '월', '화', '수', '목', '금', '토', '일']
 const TIME_OPTIONS = ['시간 전체', '오전', '오후', '저녁', '밤 21시 이후']
+// TODO(5.4, 수빈 리뷰 4): 드롭다운 값 ↔ API 값 짝 정하기. API는 days=MON~SUN, quick=NIGHT/WEEKEND, from/to만 받음
+//   '밤 21시 이후' = quick=NIGHT, '주말' = quick=WEEKEND / '평일' = days=MON,...,FRI? / '오전·오후·저녁' = from/to 몇 시?
 const DISTRICT_OPTIONS = [
   '서울 전체',
   '강남구', '강동구', '강북구', '강서구', '관악구', '광진구', '구로구', '금천구', '노원구',
   '도봉구', '동대문구', '동작구', '마포구', '서대문구', '서초구', '성동구', '성북구', '송파구',
   '양천구', '영등포구', '용산구', '은평구', '종로구', '중구', '중랑구',
 ]
+// TODO(5.4, 수빈 리뷰 6): 구는 이름 말고 코드로 (district=0017). GET /api/districts(code, name)로 목록 받기
+
 const MAX_KEYWORD = 200
+// TODO(5.4, 수빈 리뷰 5): API keyword는 1~50자. 50자 넘거나 문장이면 말로 검색(API-AI-01)으로 보내기
+
+// API libraryType → 화면 글자 (key로 값 찾기)
+const LIBRARY_TYPE_LABEL = {
+  PUBLIC: '공공도서관',
+  SMALL: '작은도서관',
+  NATIONAL: '국립도서관',
+}
+
+// [공공도서관만] = 공공 + 국립 (결정 로그 11/5)
+const PUBLIC_TYPES = ['PUBLIC', 'NATIONAL']
+
+// 운영 상태 문구 (문구표 '도서관 상태' + 11/12 추가). 위에서부터 보고 맞으면 바로 return
+function getStatusText(lib) {
+  if (lib.status === 'CLOSED_TEMP') return '휴관 중'
+  if (lib.openNow === null) return '운영시간 확인 필요'
+  if (lib.openNow) {
+    const closeTime = lib.todayHours?.split('~')[1]
+    return closeTime ? `운영 중 · ${closeTime}까지` : '운영 중'
+  }
+  if (!lib.todayHours) return '오늘 휴관'
+  return `지금 운영 안 함 · 오늘 ${lib.todayHours}`
+}
 
 // S3 갔다 와도 조건·결과 그대로 (탭 닫으면 지워짐)
+// TODO(5.4, 수빈 제안 1): API 붙인 뒤엔 results는 저장하지 말고 조건만 → 돌아오면 다시 요청 (운영 중 여부가 시간 지나면 바뀜)
 const SAVED_SEARCH_KEY = 'librarySearch'
 
 function loadSavedSearch() {
@@ -25,7 +53,11 @@ function loadSavedSearch() {
 }
 
 function saveSearch(data) {
-  sessionStorage.setItem(SAVED_SEARCH_KEY, JSON.stringify(data))
+  try {
+    sessionStorage.setItem(SAVED_SEARCH_KEY, JSON.stringify(data))
+  } catch {
+    // 저장 못 하는 브라우저(사파리 개인정보 보호 모드 등)면 그냥 넘어감. 돌아왔을 때 처음 화면이 될 뿐
+  }
 }
 
 // 켜짐/꺼짐 칩 (S2 ③)
@@ -62,15 +94,14 @@ function Dropdown({ label, value, options, onChange }) {
   )
 }
 
-// 결과 한 줄 (S2 ⑨): 이름 / 운영 상태·마감 / 거리 → S3
+// 결과 한 줄 (S2 ⑨): 이름 / 종류 · 운영 상태 / 거리 → S3
 function LibraryRow({ library, showDistance }) {
-  const status = library.isOpen ? `운영 중 · ${library.closeTime}까지` : '오늘 휴관'
   return (
     <li className="border-b border-[#EEEEEE]">
       <Link to={`/libraries/${library.id}`} className="block py-3">
         <p className="text-sm font-medium text-[#212121]">{library.name}</p>
         <p className="mt-1 text-xs text-[#616161]">
-          {status}
+          {LIBRARY_TYPE_LABEL[library.libraryType]} · {getStatusText(library)}
           {showDistance && ` · ${library.distanceKm}km`}
         </p>
       </Link>
@@ -81,7 +112,7 @@ function LibraryRow({ library, showDistance }) {
 export default function LibraryListPage() {
   const navigate = useNavigate()
 
-    // 켜질 때 한 번만 꺼내 둠 (없으면 null)
+  // 켜질 때 한 번만 꺼내 둠 (없으면 null)
   const [saved] = useState(loadSavedSearch)
 
   const [keyword, setKeyword] = useState(saved?.keyword ?? '')
@@ -112,32 +143,36 @@ export default function LibraryListPage() {
     // TODO(API): 요일·시간 조건은 서버가 운영시간으로 거름 (day, time 같이 보내기)
     const word = keyword.trim()
     const filtered = libraries.filter((lib) => {
-      if (word && !(lib.name.includes(word) || lib.address.includes(word) || lib.district.includes(word))) {
+      if (word && !(lib.name.includes(word) || lib.address.includes(word) || lib.districtName.includes(word))) {
         return false
       }
-      if (district !== '서울 전체' && lib.district !== district) return false
-      if (nowOpen && !lib.isOpen) return false
-      // TODO(API): 공공도서관만 = 공공 + 국립 (type=PUBLIC,NATIONAL, 결정 로그 11/5). 가짜 데이터엔 국립이 없어서 지금은 공공만
-      if (publicOnly && lib.type !== '공공도서관') return false
+      if (district !== '서울 전체' && lib.districtName !== district) return false
+      if (nowOpen && lib.openNow !== true) return false
+      if (publicOnly && !PUBLIC_TYPES.includes(lib.libraryType)) return false
       return true
     })
 
     // 위치 있으면 가까운 순, 없으면 이름순 (노출 정책)
     const sorted = nearMe
       ? [...filtered].sort((a, b) => a.distanceKm - b.distanceKm)
-      : [...filtered].sort((a, b) => a.name.localeCompare(b.name))
+      : [...filtered].sort((a, b) => a.name.localeCompare(b.name, 'ko'))
 
     setResults(sorted)
     setSortedByDistance(nearMe)
     setSearched(true)
-    
+
     saveSearch({
       keyword, nowOpen, nearMe, publicOnly, day, time, district,
       searched: true, results: sorted, sortedByDistance: nearMe, view,
     })
   }
 
-  
+  // 키보드 [검색]·Enter로도 찾기 (form 기본 동작인 새로고침은 막음)
+  const handleSubmit = (e) => {
+    e.preventDefault()
+    handleSearch()
+  }
+
   // ⑧ 목록|지도 바꿀 때도 저장 (지도 보다가 S3 갔다 오면 지도로)
   const changeView = (nextView) => {
     setView(nextView)
@@ -147,7 +182,7 @@ export default function LibraryListPage() {
 
   return (
     <div className="flex flex-col">
-      {/* ① 상단 */}
+      {/* ① 상단 (TODO: #31 머지 후 PageHeader로) */}
       <header className="relative flex h-14 items-center justify-center border-b border-[#EEEEEE]">
         <button
           type="button"
@@ -160,11 +195,12 @@ export default function LibraryListPage() {
         <h1 className="text-base font-bold text-[#212121]">도서관 찾기</h1>
       </header>
 
-      <div className="flex flex-col gap-3 p-4">
+      <form onSubmit={handleSubmit} className="flex flex-col gap-3 p-4">
         {/* ② 검색칸 */}
         <div>
           <input
-            type="text"
+            type="search"
+            enterKeyHint="search"
             value={keyword}
             onChange={(e) => setKeyword(e.target.value)}
             placeholder="키워드·구 또는 말로 검색"
@@ -176,7 +212,7 @@ export default function LibraryListPage() {
           {tooLong && <p className="mt-1 text-xs text-[#D32F2F]">200자 이내로 입력해 주세요.</p>}
         </div>
 
-        {/* ③ 빠른 칩 */}
+        {/* ③ 빠른 칩 (type="button"이라 눌러도 찾기 안 됨) */}
         <div className="flex flex-wrap gap-2">
           <Chip on={nowOpen} onClick={() => setNowOpen(!nowOpen)}>
             지금 운영 중
@@ -196,18 +232,18 @@ export default function LibraryListPage() {
           <Dropdown label="구" value={district} options={DISTRICT_OPTIONS} onChange={setDistrict} />
         </div>
 
-        {/* ⑤ 찾기 */}
+        {/* ⑤ 찾기 (200자 넘으면 못 누름) */}
         <button
-          type="button"
-          onClick={handleSearch}
-          className="h-12 rounded-lg bg-[#212121] text-sm font-medium text-white"
+          type="submit"
+          disabled={tooLong}
+          className="h-12 rounded-lg bg-[#212121] text-sm font-medium text-white disabled:bg-[#BDBDBD]"
         >
           찾기
         </button>
-      </div>
+      </form>
 
       {searched ? (
-                <section className="px-4">
+        <section className="px-4">
           {results.length === 0 ? (
             <div className="mt-10 text-center">
               <p className="text-sm text-[#616161]">조건에 맞는 도서관이 없어요</p>
