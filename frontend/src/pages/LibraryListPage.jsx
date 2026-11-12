@@ -4,6 +4,7 @@ import EmptyState from '../components/EmptyState'
 import PageHeader from '../components/PageHeader'
 import { libraries } from '../mocks/libraries'
 import { getStatusText } from '../utils/libraryStatus'
+
 const DAY_OPTIONS = ['요일 전체', '평일', '주말', '월', '화', '수', '목', '금', '토', '일']
 const TIME_OPTIONS = ['시간 전체', '오전', '오후', '저녁', '밤 21시 이후']
 // TODO(5.4): 드롭다운 → API 값 (결정 로그 11/12)
@@ -131,14 +132,13 @@ export default function LibraryListPage() {
     // TODO(API): 5.4 API-LIB-01로 바꾸기. 말로 검색(문장)은 API-AI-01 → ⑦ 안내 띠
     // TODO(API): 요일·시간 조건은 서버가 운영시간으로 거름 (day, time 같이 보내기)
     const word = keyword.trim()
-    const filtered = libraries.filter((lib) => {
-      if (word && !(lib.name.includes(word) || lib.address.includes(word) || lib.districtName.includes(word))) {
+        const filtered = libraries.filter((library) => {
+      if (word && !(library.name.includes(word) || library.address.includes(word) || library.districtName.includes(word))) {
         return false
       }
-      if (district !== '서울 전체' && lib.districtName !== district) return false
-      if (nowOpen && lib.openNow !== true) return false
-      if (publicOnly && !PUBLIC_TYPES.includes(lib.libraryType)) return false
-      return true
+      if (district !== '서울 전체' && library.districtName !== district) return false
+      if (nowOpen && library.openNow !== true) return false
+      if (publicOnly && !PUBLIC_TYPES.includes(library.libraryType)) return false
     })
 
     // 위치 있으면 가까운 순, 없으면 이름순 (노출 정책)
@@ -243,8 +243,8 @@ export default function LibraryListPage() {
                     결과 {results.length}곳 · {sortedByDistance ? '가까운 순' : '이름순'}
                   </p>
                   <ul className="mt-2">
-                    {results.map((lib) => (
-                      <LibraryRow key={lib.id} library={lib} showDistance={sortedByDistance} />
+                      {results.map((library) => (
+                      <LibraryRow key={library.id} library={library} showDistance={sortedByDistance} />
                     ))}
                   </ul>
                 </>
