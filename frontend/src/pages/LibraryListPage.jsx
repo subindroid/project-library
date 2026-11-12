@@ -1,11 +1,15 @@
 import { useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link } from 'react-router-dom'
+import EmptyState from '../components/EmptyState'
+import PageHeader from '../components/PageHeader'
 import { libraries } from '../mocks/libraries'
+import { getStatusText } from '../utils/libraryStatus'
 
 const DAY_OPTIONS = ['요일 전체', '평일', '주말', '월', '화', '수', '목', '금', '토', '일']
 const TIME_OPTIONS = ['시간 전체', '오전', '오후', '저녁', '밤 21시 이후']
-// TODO(5.4, 수빈 리뷰 4): 드롭다운 값 ↔ API 값 짝 정하기. API는 days=MON~SUN, quick=NIGHT/WEEKEND, from/to만 받음
-//   '밤 21시 이후' = quick=NIGHT, '주말' = quick=WEEKEND / '평일' = days=MON,...,FRI? / '오전·오후·저녁' = from/to 몇 시?
+// TODO(5.4): 드롭다운 → API 값 (결정 로그 11/12)
+//   평일 days=MON,TUE,WED,THU,FRI / 주말 quick=WEEKEND / 월~일 days=MON 등
+//   오전 from=09:00&to=12:00 / 오후 from=12:00&to=18:00 / 저녁 from=18:00&to=22:00 / 밤 21시 이후 quick=NIGHT
 const DISTRICT_OPTIONS = [
   '서울 전체',
   '강남구', '강동구', '강북구', '강서구', '관악구', '광진구', '구로구', '금천구', '노원구',
@@ -26,18 +30,6 @@ const LIBRARY_TYPE_LABEL = {
 
 // [공공도서관만] = 공공 + 국립 (결정 로그 11/5)
 const PUBLIC_TYPES = ['PUBLIC', 'NATIONAL']
-
-// 운영 상태 문구 (문구표 '도서관 상태' + 11/12 추가). 위에서부터 보고 맞으면 바로 return
-function getStatusText(lib) {
-  if (lib.status === 'CLOSED_TEMP') return '휴관 중'
-  if (lib.openNow === null) return '운영시간 확인 필요'
-  if (lib.openNow) {
-    const closeTime = lib.todayHours?.split('~')[1]
-    return closeTime ? `운영 중 · ${closeTime}까지` : '운영 중'
-  }
-  if (!lib.todayHours) return '오늘 휴관'
-  return `지금 운영 안 함 · 오늘 ${lib.todayHours}`
-}
 
 // S3 갔다 와도 조건·결과 그대로 (탭 닫으면 지워짐)
 // TODO(5.4, 수빈 제안 1): API 붙인 뒤엔 results는 저장하지 말고 조건만 → 돌아오면 다시 요청 (운영 중 여부가 시간 지나면 바뀜)
@@ -110,8 +102,6 @@ function LibraryRow({ library, showDistance }) {
 }
 
 export default function LibraryListPage() {
-  const navigate = useNavigate()
-
   // 켜질 때 한 번만 꺼내 둠 (없으면 null)
   const [saved] = useState(loadSavedSearch)
 
@@ -142,14 +132,13 @@ export default function LibraryListPage() {
     // TODO(API): 5.4 API-LIB-01로 바꾸기. 말로 검색(문장)은 API-AI-01 → ⑦ 안내 띠
     // TODO(API): 요일·시간 조건은 서버가 운영시간으로 거름 (day, time 같이 보내기)
     const word = keyword.trim()
-    const filtered = libraries.filter((lib) => {
-      if (word && !(lib.name.includes(word) || lib.address.includes(word) || lib.districtName.includes(word))) {
+        const filtered = libraries.filter((library) => {
+      if (word && !(library.name.includes(word) || library.address.includes(word) || library.districtName.includes(word))) {
         return false
       }
-      if (district !== '서울 전체' && lib.districtName !== district) return false
-      if (nowOpen && lib.openNow !== true) return false
-      if (publicOnly && !PUBLIC_TYPES.includes(lib.libraryType)) return false
-      return true
+      if (district !== '서울 전체' && library.districtName !== district) return false
+      if (nowOpen && library.openNow !== true) return false
+      if (publicOnly && !PUBLIC_TYPES.includes(library.libraryType)) return false
     })
 
     // 위치 있으면 가까운 순, 없으면 이름순 (노출 정책)
@@ -182,18 +171,8 @@ export default function LibraryListPage() {
 
   return (
     <div className="flex flex-col">
-      {/* ① 상단 (TODO: #31 머지 후 PageHeader로) */}
-      <header className="relative flex h-14 items-center justify-center border-b border-[#EEEEEE]">
-        <button
-          type="button"
-          onClick={() => navigate(-1)}
-          aria-label="뒤로"
-          className="absolute left-2 h-11 w-11 text-xl text-[#212121]"
-        >
-          ←
-        </button>
-        <h1 className="text-base font-bold text-[#212121]">도서관 찾기</h1>
-      </header>
+           {/* ① */}
+      <PageHeader title="도서관 찾기" />
 
       <form onSubmit={handleSubmit} className="flex flex-col gap-3 p-4">
         {/* ② 검색칸 */}
@@ -245,10 +224,7 @@ export default function LibraryListPage() {
       {searched ? (
         <section className="px-4">
           {results.length === 0 ? (
-            <div className="mt-10 text-center">
-              <p className="text-sm text-[#616161]">조건에 맞는 도서관이 없어요</p>
-              <p className="mt-1 text-xs text-[#9E9E9E]">조건을 하나씩 풀어 보세요</p>
-            </div>
+          <EmptyState message={'조건에 맞는 도서관이 없어요\n조건을 하나씩 풀어 보세요'} />
           ) : (
             <>
               {/* ⑧ 목록 | 지도 (결과 있을 때만) */}
@@ -267,8 +243,8 @@ export default function LibraryListPage() {
                     결과 {results.length}곳 · {sortedByDistance ? '가까운 순' : '이름순'}
                   </p>
                   <ul className="mt-2">
-                    {results.map((lib) => (
-                      <LibraryRow key={lib.id} library={lib} showDistance={sortedByDistance} />
+                      {results.map((library) => (
+                      <LibraryRow key={library.id} library={library} showDistance={sortedByDistance} />
                     ))}
                   </ul>
                 </>
@@ -285,15 +261,7 @@ export default function LibraryListPage() {
         </section>
       ) : (
         // ⑥ 처음 화면
-        <div className="mt-10 flex flex-col items-center gap-4 px-4 text-center">
-          {/* TODO(그림): 호롱이 이미지로 바꾸기 */}
-          <div className="h-24 w-24 rounded-full bg-[#EEEEEE]" />
-          <p className="text-sm text-[#616161]">
-            조건을 고르고 [찾기]를 눌러 주세요
-            <br />
-            말로 검색해도 돼요
-          </p>
-        </div>
+        <EmptyState message={'조건을 고르고 [찾기]를 눌러 주세요\n말로 검색해도 돼요'} />
       )}
     </div>
   )
