@@ -49,7 +49,7 @@ export default function HomePage() {
           📍 도서관 찾기 · 책으로 가는 길
         </Link>
         <EventSummaryCard count={weeklyEventCount} />
-        <RecommendCard isLoggedIn={isLoggedIn} />
+        <RecommendCard />
         <BookSection popularBooks={popularBooks} risingBooks={risingBooks} sourceText={bookSourceText} />
         <Link
           to="/books/search"
