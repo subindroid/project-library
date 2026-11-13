@@ -210,13 +210,28 @@ export default function LibraryListPage() {
       .finally(() => setLoading(false))
   }
 
-  // 화면이 뜰 때 한 번: 구 목록 받기 + 검색했었으면 저장된 조건으로 다시 검색
+    // 화면이 뜰 때 한 번: 구 목록 받기
   useEffect(() => {
     getDistricts()
       .then(setDistricts)
       .catch(() => {}) // 실패하면 '서울 전체'만 보임 (검색은 됨)
-    if (searchParams) loadFirstPage(searchParams)
   }, [])
+
+  // 들어왔을 때 검색했던 조건이 저장돼 있으면 그 조건으로 다시 검색 (saved는 처음 꺼낸 값이라 안 바뀜 → 한 번만 돔)
+  useEffect(() => {
+    if (saved?.searched) loadFirstPage(buildSearchParams(saved))
+  }, [saved])
+
+    // [초기화]: 화면 칸만 기본값으로. 결과·저장된 조건은 그대로, [찾기]를 눌러야 새로 검색 (11/13 결정)
+  const handleReset = () => {
+    setKeyword('')
+    setNowOpen(false)
+    setNearMe(false)
+    setPublicOnly(false)
+    setDay(DAY_OPTIONS[0])
+    setTime(TIME_OPTIONS[0])
+    setDistrictCode('')
+  }
 
   const handleNearMeClick = () => {
     // TODO(위치): 켤 때 위치 권한 요청, 거부하면 토스트 "위치 권한을 허용하면 쓸 수 있어요" (문구표)
@@ -366,6 +381,10 @@ export default function LibraryListPage() {
           <Chip on={publicOnly} onClick={() => setPublicOnly(!publicOnly)}>
             공공도서관만
           </Chip>
+          {/* 칩 줄 맨 끝(ml-auto), 항상 보임. 찾기 버튼과 떨어져 있어 잘못 누를 일이 적음 (수빈 의견 '다'와 절충, 11/13) */}
+          <button type="button" onClick={handleReset} className="ml-auto h-9 px-1 text-sm text-[#757575]">
+            ↺ 초기화
+          </button>
         </div>
 
         {/* ④ 드롭다운 */}
