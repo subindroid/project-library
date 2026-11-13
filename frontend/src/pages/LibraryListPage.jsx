@@ -1,26 +1,43 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
+import { getDistricts } from '../api/districtApi'
+import { searchLibraries } from '../api/libraryApi'
 import EmptyState from '../components/EmptyState'
 import LibraryName from '../components/LibraryName'
 import PageHeader from '../components/PageHeader'
-import { libraries } from '../mocks/libraries'
+import Skeleton from '../components/Skeleton'
+import { useToast } from '../context/ToastContext'
 import { getStatusText } from '../utils/libraryStatus'
 
-const DAY_OPTIONS = ['요일 전체', '평일', '주말', '월', '화', '수', '목', '금', '토', '일']
-const TIME_OPTIONS = ['시간 전체', '오전', '오후', '저녁', '밤 21시 이후']
-// TODO(5.4): 드롭다운 → API 값 (결정 로그 11/12)
-//   평일 days=MON,TUE,WED,THU,FRI / 주말 quick=WEEKEND / 월~일 days=MON 등
-//   오전 from=09:00&to=12:00 / 오후 from=12:00&to=18:00 / 저녁 from=18:00&to=22:00 / 밤 21시 이후 quick=NIGHT
-const DISTRICT_OPTIONS = [
-  '서울 전체',
-  '강남구', '강동구', '강북구', '강서구', '관악구', '광진구', '구로구', '금천구', '노원구',
-  '도봉구', '동대문구', '동작구', '마포구', '서대문구', '서초구', '성동구', '성북구', '송파구',
-  '양천구', '영등포구', '용산구', '은평구', '종로구', '중구', '중랑구',
-]
-// TODO(5.4, 수빈 리뷰 6): 구는 이름 말고 코드로 (district=0017). GET /api/districts(code, name)로 목록 받기
+// 드롭다운 글자 → API 값 (결정 로그 11/12). 객체 순서 = 드롭다운 순서
+const DAY_PARAMS = {
+  '요일 전체': {},
+  평일: { days: 'MON,TUE,WED,THU,FRI' },
+  주말: { days: 'SAT,SUN' }, // quick=WEEKEND는 시간 조건이 요일에 안 묶여서 × (#39 리뷰, 결정 로그 11/12 고침)
+  월: { days: 'MON' },
+  화: { days: 'TUE' },
+  수: { days: 'WED' },
+  목: { days: 'THU' },
+  금: { days: 'FRI' },
+  토: { days: 'SAT' },
+  일: { days: 'SUN' },
+}
+const TIME_PARAMS = {
+  '시간 전체': {},
+  오전: { from: '09:00', to: '12:00' },
+  오후: { from: '12:00', to: '18:00' },
+  저녁: { from: '18:00', to: '22:00' },
+  '밤 21시 이후': { quick: 'NIGHT' },
+}
+const DAY_OPTIONS = Object.keys(DAY_PARAMS)
+const TIME_OPTIONS = Object.keys(TIME_PARAMS)
 
-const MAX_KEYWORD = 200
-// TODO(5.4, 수빈 리뷰 5): API keyword는 1~50자. 50자 넘거나 문장이면 말로 검색(API-AI-01)으로 보내기
+// API keyword는 1~50자
+// TODO(AI-01 7.7): 말로 검색 생기면 200자로 되돌리고, 50자 넘거나 문장이면 AI로 보내기 (SB S2 ②)
+const MAX_KEYWORD = 50
+
+// 한 번에 받는 개수 (서버 기본값과 같음, 11/13 승은)
+const PAGE_SIZE = 20
 
 // API libraryType → 화면 글자 (key로 값 찾기)
 const LIBRARY_TYPE_LABEL = {
@@ -32,8 +49,7 @@ const LIBRARY_TYPE_LABEL = {
 // [공공도서관만] = 공공 + 국립 (결정 로그 11/5)
 const PUBLIC_TYPES = ['PUBLIC', 'NATIONAL']
 
-// S3 갔다 와도 조건·결과 그대로 (탭 닫으면 지워짐)
-// TODO(5.4, 수빈 제안 1): API 붙인 뒤엔 results는 저장하지 말고 조건만 → 돌아오면 다시 요청 (운영 중 여부가 시간 지나면 바뀜)
+// S3 갔다 와도 조건 그대로 (탭 닫으면 지워짐). 결과는 저장 안 함 → 돌아오면 다시 검색 (수빈 제안, 운영 중 여부가 시간 따라 바뀜)
 const SAVED_SEARCH_KEY = 'librarySearch'
 
 function loadSavedSearch() {
@@ -53,6 +69,35 @@ function saveSearch(data) {
   }
 }
 
+// 화면 조건 → API에 보낼 값 (안 고른 건 안 보냄)
+function buildSearchParams({ keyword, nowOpen, publicOnly, day, time, districtCode }) {
+  const params = {}
+  const quick = []
+
+  const word = keyword?.trim()
+  if (word) params.keyword = word
+  if (districtCode) params.district = districtCode
+  if (publicOnly) params.type = PUBLIC_TYPES.join(',')
+  if (nowOpen) quick.push('OPEN_NOW')
+
+  const dayParam = DAY_PARAMS[day] ?? {}
+  if (dayParam.days) params.days = dayParam.days
+  if (dayParam.quick) quick.push(dayParam.quick)
+
+  const timeParam = TIME_PARAMS[time] ?? {}
+  if (timeParam.from) {
+    params.from = timeParam.from
+    params.to = timeParam.to
+  }
+  if (timeParam.quick) quick.push(timeParam.quick)
+
+  // quick이 여러 개면 쉼표로 이어서 한 번에 (axios 기본은 quick[]=… 모양이라 서버가 못 읽음)
+  if (quick.length > 0) params.quick = quick.join(',')
+
+  // TODO(위치): 내 주변이면 lat·lng + radiusKm=2 + sort=DISTANCE (결정 로그 11/5). 위치 없이 DISTANCE 보내면 400
+  return params
+}
+
 // 켜짐/꺼짐 칩 (S2 ③)
 function Chip({ on, onClick, children }) {
   return (
@@ -69,7 +114,7 @@ function Chip({ on, onClick, children }) {
   )
 }
 
-// 드롭다운 (S2 ④)
+// 드롭다운 (S2 ④). options = [{ value, label }] (구는 value=코드, label=이름)
 function Dropdown({ label, value, options, onChange }) {
   return (
     <select
@@ -79,16 +124,19 @@ function Dropdown({ label, value, options, onChange }) {
       className="h-10 flex-1 rounded-lg border border-[#D9D9D9] bg-white px-2 text-sm text-[#212121]"
     >
       {options.map((option) => (
-        <option key={option} value={option}>
-          {option}
+        <option key={option.value} value={option.value}>
+          {option.label}
         </option>
       ))}
     </select>
   )
 }
 
+// 글자 목록 → 드롭다운 모양 (글자가 값이자 이름)
+const toOptions = (labels) => labels.map((text) => ({ value: text, label: text }))
+
 // 결과 한 줄 (S2 ⑨): 이름 / 종류 · 운영 상태 / 거리 → S3
-function LibraryRow({ library, showDistance }) {
+function LibraryRow({ library }) {
   return (
     <li className="border-b border-[#EEEEEE]">
       <Link to={`/libraries/${library.id}`} className="block py-3">
@@ -97,17 +145,34 @@ function LibraryRow({ library, showDistance }) {
         </p>
         <p className="mt-1 text-xs text-[#616161]">
           {LIBRARY_TYPE_LABEL[library.libraryType]} · {getStatusText(library)}
-          {showDistance && ` · ${library.distanceKm}km`}
+          {/* 거리는 위치 보냈을 때만 서버가 줌 (지금은 항상 null → 안 보임) */}
+          {library.distanceKm != null && ` · ${library.distanceKm}km`}
         </p>
       </Link>
     </li>
   )
 }
 
+// 로딩 중 목록 자리 (회색 줄 5개)
+function ListSkeleton() {
+  return (
+    <ul className="mt-2">
+      {[0, 1, 2, 3, 4].map((n) => (
+        <li key={n} className="border-b border-[#EEEEEE] py-3">
+          <Skeleton className="h-4 w-2/3" />
+          <Skeleton className="mt-2 h-3 w-1/2" />
+        </li>
+      ))}
+    </ul>
+  )
+}
+
 export default function LibraryListPage() {
   // 켜질 때 한 번만 꺼내 둠 (없으면 null)
   const [saved] = useState(loadSavedSearch)
+  const showToast = useToast()
 
+  // ── 조건 (저장됨) ──
   const [keyword, setKeyword] = useState(saved?.keyword ?? '')
   const [nowOpen, setNowOpen] = useState(saved?.nowOpen ?? false)
   const [nearMe, setNearMe] = useState(saved?.nearMe ?? false)
@@ -115,55 +180,103 @@ export default function LibraryListPage() {
   const [day, setDay] = useState(saved?.day ?? DAY_OPTIONS[0])
   const [time, setTime] = useState(saved?.time ?? TIME_OPTIONS[0])
   // TODO(위치): 위치 거부면 마지막에 고른 구를 localStorage에서 (결정 로그 11/4)
-  const [district, setDistrict] = useState(saved?.district ?? DISTRICT_OPTIONS[0])
-  const [searched, setSearched] = useState(saved?.searched ?? false)
-  const [results, setResults] = useState(saved?.results ?? [])
-  const [sortedByDistance, setSortedByDistance] = useState(saved?.sortedByDistance ?? false)
+  const [districtCode, setDistrictCode] = useState(saved?.districtCode ?? '') // '' = 서울 전체
   const [view, setView] = useState(saved?.view ?? 'list') // ⑧ 목록이 먼저 (SB)
+  const [searched, setSearched] = useState(saved?.searched ?? false)
+
+  // ── 서버에서 받은 것 (저장 안 함) ──
+  const [districts, setDistricts] = useState([]) // 구 목록, 받기 전엔 '서울 전체'만
+  // 지금 결과를 만든 조건 ([더 보기]도 이 조건으로). 검색했었으면 저장된 조건으로 바로 만듦
+  const [searchParams, setSearchParams] = useState(() => (saved?.searched ? buildSearchParams(saved) : null))
+  const [results, setResults] = useState([])
+  const [totalCount, setTotalCount] = useState(0)
+  const [page, setPage] = useState(0)
+  const [loading, setLoading] = useState(saved?.searched ?? false)
+  const [loadingMore, setLoadingMore] = useState(false)
+  const [error, setError] = useState(null)
 
   const tooLong = keyword.length > MAX_KEYWORD
+  const hasMore = results.length < totalCount
+
+  // 첫 페이지 받기 ([찾기] / 다시 시도 / 돌아왔을 때)
+  const loadFirstPage = (params) => {
+    searchLibraries({ ...params, page: 0, size: PAGE_SIZE })
+      .then((data) => {
+        setResults(data.items)
+        setTotalCount(data.totalCount)
+        setPage(0)
+      })
+      .catch((err) => setError(err))
+      .finally(() => setLoading(false))
+  }
+
+    // 화면이 뜰 때 한 번: 구 목록 받기
+  useEffect(() => {
+    getDistricts()
+      .then(setDistricts)
+      .catch(() => {}) // 실패하면 '서울 전체'만 보임 (검색은 됨)
+  }, [])
+
+  // 들어왔을 때 검색했던 조건이 저장돼 있으면 그 조건으로 다시 검색 (saved는 처음 꺼낸 값이라 안 바뀜 → 한 번만 돔)
+  useEffect(() => {
+    if (saved?.searched) loadFirstPage(buildSearchParams(saved))
+  }, [saved])
+
+    // [초기화]: 화면 칸만 기본값으로. 결과·저장된 조건은 그대로, [찾기]를 눌러야 새로 검색 (11/13 결정)
+  const handleReset = () => {
+    setKeyword('')
+    setNowOpen(false)
+    setNearMe(false)
+    setPublicOnly(false)
+    setDay(DAY_OPTIONS[0])
+    setTime(TIME_OPTIONS[0])
+    setDistrictCode('')
+  }
 
   const handleNearMeClick = () => {
     // TODO(위치): 켤 때 위치 권한 요청, 거부하면 토스트 "위치 권한을 허용하면 쓸 수 있어요" (문구표)
-    // TODO(위치): 내 주변 = 반경 2km (결정 로그 11/5). 위치 허용이면 들어오자마자 내 위치 + 오늘·지금으로 결과, 거부면 마지막에 고른 구(기기 저장) (11/4)
+    // TODO(위치): 위치 허용이면 들어오자마자 내 위치 + 오늘·지금으로 결과, 거부면 마지막에 고른 구(기기 저장) (11/4)
     setNearMe(!nearMe)
   }
 
   const handleSearch = () => {
-    if (tooLong) return
+    // 찾는 중·더 보기 중엔 막음 (늦게 온 더 보기 결과가 새 결과 뒤에 붙는 것 방지, #39 리뷰)
+    if (tooLong || loading || loadingMore) return
+    const params = buildSearchParams({ keyword, nowOpen, publicOnly, day, time, districtCode })
 
-    // TODO(API): 5.4 API-LIB-01로 바꾸기. 말로 검색(문장)은 API-AI-01 → ⑦ 안내 띠
-    // TODO(API): 요일·시간 조건은 서버가 운영시간으로 거름 (day, time 같이 보내기)
-    const word = keyword.trim()
-        const filtered = libraries.filter((library) => {
-      if (word && !(library.name.includes(word) || library.address.includes(word) || library.districtName.includes(word))) {
-        return false
-      }
-      if (district !== '서울 전체' && library.districtName !== district) return false
-      if (nowOpen && library.openNow !== true) return false
-      if (publicOnly && !PUBLIC_TYPES.includes(library.libraryType)) return false
-      return true
-    })
-
-    // 위치 있으면 가까운 순, 없으면 이름순 (노출 정책)
-    const sorted = nearMe
-      ? [...filtered].sort((a, b) => a.distanceKm - b.distanceKm)
-      : [...filtered].sort((a, b) => a.name.localeCompare(b.name, 'ko'))
-
-    setResults(sorted)
-    setSortedByDistance(nearMe)
+    setSearchParams(params)
     setSearched(true)
+    setResults([])
+    setError(null)
+    setLoading(true)
+    loadFirstPage(params)
 
-    saveSearch({
-      keyword, nowOpen, nearMe, publicOnly, day, time, district,
-      searched: true, results: sorted, sortedByDistance: nearMe, view,
-    })
+    // 조건만 저장 (결과 X)
+    saveSearch({ keyword, nowOpen, nearMe, publicOnly, day, time, districtCode, searched: true, view })
   }
 
   // 키보드 [검색]·Enter로도 찾기 (form 기본 동작인 새로고침은 막음)
   const handleSubmit = (e) => {
     e.preventDefault()
     handleSearch()
+  }
+
+  const handleRetry = () => {
+    setError(null)
+    setLoading(true)
+    loadFirstPage(searchParams)
+  }
+
+  // [더 보기]: 같은 조건으로 다음 페이지를 받아서 뒤에 이어 붙임
+  const handleMore = () => {
+    setLoadingMore(true)
+    searchLibraries({ ...searchParams, page: page + 1, size: PAGE_SIZE })
+      .then((data) => {
+        setResults((prev) => [...prev, ...data.items])
+        setPage(data.page)
+      })
+      .catch((err) => showToast(err.message))
+      .finally(() => setLoadingMore(false))
   }
 
   // ⑧ 목록|지도 바꿀 때도 저장 (지도 보다가 S3 갔다 오면 지도로)
@@ -173,9 +286,72 @@ export default function LibraryListPage() {
     if (prev) saveSearch({ ...prev, view: nextView })
   }
 
+  const districtOptions = [
+    { value: '', label: '서울 전체' },
+    ...districts.map((district) => ({ value: district.code, label: district.name })),
+  ]
+
+  // 결과 자리: 처음 → 로딩 → 오류 → 0건 → 목록/지도 순서로 먼저 거르기
+  const renderResults = () => {
+    if (!searched) {
+      // ⑥ 처음 화면
+      return <EmptyState message={'조건을 고르고 [찾기]를 눌러 주세요\n말로 검색해도 돼요'} />
+    }
+    // TODO: 문구표는 "0.5초 넘으면" 스켈레톤. 지금은 바로 보여 줌
+    if (loading) return <ListSkeleton />
+    if (error) {
+      return <EmptyState message={error.message} actionLabel="다시 시도" onAction={handleRetry} />
+    }
+    if (results.length === 0) {
+      return <EmptyState message={'조건에 맞는 도서관이 없어요\n조건을 하나씩 풀어 보세요'} />
+    }
+    return (
+      <>
+        {/* ⑧ 목록 | 지도 (결과 있을 때만) */}
+        <div className="flex gap-2">
+          <Chip on={view === 'list'} onClick={() => changeView('list')}>
+            목록
+          </Chip>
+          <Chip on={view === 'map'} onClick={() => changeView('map')}>
+            지도
+          </Chip>
+        </div>
+
+        {view === 'list' ? (
+          <>
+            {/* TODO(위치): 위치 있으면 "가까운 순" */}
+            <p className="mt-3 text-xs text-[#9E9E9E]">결과 {totalCount}곳 · 이름순</p>
+            <ul className="mt-2">
+              {results.map((library) => (
+                <LibraryRow key={library.id} library={library} />
+              ))}
+            </ul>
+            {hasMore && (
+              <button
+                type="button"
+                onClick={handleMore}
+                disabled={loadingMore}
+                className="my-4 h-11 w-full rounded-lg border border-[#D9D9D9] text-sm text-[#212121] disabled:text-[#BDBDBD]"
+              >
+                {loadingMore ? '불러오는 중…' : `더 보기 (${results.length}/${totalCount})`}
+              </button>
+            )}
+          </>
+        ) : (
+          // ⑩ 지도 자리
+          // TODO(지도 5.10): 카카오맵 + 결과 도서관 마커(API-LIB-02 /api/libraries/markers, 같은 조건), 처음 중심 = 내 위치(거부면 고른 구)
+          // TODO(지도): ⑪ 같은 좌표 도서관은 마커 하나 → 탭하면 작은 목록 → S3
+          <div className="mt-3 flex h-80 items-center justify-center rounded-lg bg-[#EEEEEE] text-sm text-[#9E9E9E]">
+            지도 준비 중 · 결과 {totalCount}곳
+          </div>
+        )}
+      </>
+    )
+  }
+
   return (
     <div className="flex flex-col">
-           {/* ① */}
+      {/* ① */}
       <PageHeader title="도서관 찾기" />
 
       <form onSubmit={handleSubmit} className="flex flex-col gap-3 p-4">
@@ -192,7 +368,7 @@ export default function LibraryListPage() {
               tooLong ? 'border-[#D32F2F]' : 'border-[#D9D9D9]'
             }`}
           />
-          {tooLong && <p className="mt-1 text-xs text-[#D32F2F]">200자 이내로 입력해 주세요.</p>}
+          {tooLong && <p className="mt-1 text-xs text-[#D32F2F]">{MAX_KEYWORD}자 이내로 입력해 주세요.</p>}
         </div>
 
         {/* ③ 빠른 칩 (type="button"이라 눌러도 찾기 안 됨) */}
@@ -206,67 +382,30 @@ export default function LibraryListPage() {
           <Chip on={publicOnly} onClick={() => setPublicOnly(!publicOnly)}>
             공공도서관만
           </Chip>
+          {/* 칩 줄 맨 끝(ml-auto), 항상 보임. 찾기 버튼과 떨어져 있어 잘못 누를 일이 적음 (수빈 의견 '다'와 절충, 11/13) */}
+          <button type="button" onClick={handleReset} className="ml-auto h-9 px-1 text-sm text-[#757575]">
+            ↺ 초기화
+          </button>
         </div>
 
         {/* ④ 드롭다운 */}
         <div className="flex gap-2">
-          <Dropdown label="요일" value={day} options={DAY_OPTIONS} onChange={setDay} />
-          <Dropdown label="시간" value={time} options={TIME_OPTIONS} onChange={setTime} />
-          <Dropdown label="구" value={district} options={DISTRICT_OPTIONS} onChange={setDistrict} />
+          <Dropdown label="요일" value={day} options={toOptions(DAY_OPTIONS)} onChange={setDay} />
+          <Dropdown label="시간" value={time} options={toOptions(TIME_OPTIONS)} onChange={setTime} />
+          <Dropdown label="구" value={districtCode} options={districtOptions} onChange={setDistrictCode} />
         </div>
 
-        {/* ⑤ 찾기 (200자 넘으면 못 누름) */}
+        {/* ⑤ 찾기 (50자 넘거나 찾는 중·더 보기 중이면 못 누름) */}
         <button
           type="submit"
-          disabled={tooLong}
+          disabled={tooLong || loading || loadingMore}
           className="h-12 rounded-lg bg-[#212121] text-sm font-medium text-white disabled:bg-[#BDBDBD]"
         >
           찾기
         </button>
       </form>
 
-      {searched ? (
-        <section className="px-4">
-          {results.length === 0 ? (
-          <EmptyState message={'조건에 맞는 도서관이 없어요\n조건을 하나씩 풀어 보세요'} />
-          ) : (
-            <>
-              {/* ⑧ 목록 | 지도 (결과 있을 때만) */}
-              <div className="flex gap-2">
-                <Chip on={view === 'list'} onClick={() => changeView('list')}>
-                  목록
-                </Chip>
-                <Chip on={view === 'map'} onClick={() => changeView('map')}>
-                  지도
-                </Chip>
-              </div>
-
-              {view === 'list' ? (
-                <>
-                  <p className="mt-3 text-xs text-[#9E9E9E]">
-                    결과 {results.length}곳 · {sortedByDistance ? '가까운 순' : '이름순'}
-                  </p>
-                  <ul className="mt-2">
-                      {results.map((library) => (
-                      <LibraryRow key={library.id} library={library} showDistance={sortedByDistance} />
-                    ))}
-                  </ul>
-                </>
-              ) : (
-                // ⑩ 지도 자리
-                // TODO(지도 5.10): 카카오맵 + 결과 도서관 마커, 처음 중심 = 내 위치(거부면 고른 구)
-                // TODO(지도): ⑪ 같은 좌표 도서관은 마커 하나 → 탭하면 작은 목록 → S3
-                <div className="mt-3 flex h-80 items-center justify-center rounded-lg bg-[#EEEEEE] text-sm text-[#9E9E9E]">
-                  지도 준비 중 · 결과 {results.length}곳
-                </div>
-              )}
-            </>
-          )}
-        </section>
-      ) : (
-        // ⑥ 처음 화면
-        <EmptyState message={'조건을 고르고 [찾기]를 눌러 주세요\n말로 검색해도 돼요'} />
-      )}
+      <section className="px-4">{renderResults()}</section>
     </div>
   )
 }
