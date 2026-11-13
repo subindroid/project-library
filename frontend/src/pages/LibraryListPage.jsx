@@ -139,6 +139,7 @@ export default function LibraryListPage() {
       if (district !== '서울 전체' && library.districtName !== district) return false
       if (nowOpen && library.openNow !== true) return false
       if (publicOnly && !PUBLIC_TYPES.includes(library.libraryType)) return false
+      return true
     })
 
     // 위치 있으면 가까운 순, 없으면 이름순 (노출 정책)
