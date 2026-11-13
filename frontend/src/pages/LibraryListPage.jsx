@@ -303,7 +303,14 @@ export default function LibraryListPage() {
         setMyLocation(location)
         setNearMe(true)
       })
-      .catch(() => showToast('위치 권한을 허용하면 쓸 수 있어요'))
+      .catch((error) => {
+        // error.code 1 = 권한 거부 / 2 = 못 찾음 / 3 = 시간 초과 / 없음 = 위치 기능 없는 기기 (#41 리뷰, 문구표 11/13)
+        if (error.code === 1) {
+          showToast('위치 권한을 허용하면 쓸 수 있어요')
+        } else {
+          showToast('위치를 찾지 못했어요. 다시 시도해 주세요')
+        }
+      })
   }
 
   const handleSearch = () => {
