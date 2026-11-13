@@ -1,64 +1,13 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
+import { getLibrary } from '../api/libraryApi'
+import EmptyState from '../components/EmptyState'
+import LibraryName from '../components/LibraryName'
 import PageHeader from '../components/PageHeader'
 import Popup from '../components/Popup'
+import Skeleton from '../components/Skeleton'
 import { useToast } from '../context/ToastContext'
 import { getStatusText, getTodayHours } from '../utils/libraryStatus'
-
-// TODO(API): 5.4 도서관 상세 API-LIB-03 (GET /api/libraries/{id})로 바꾸기
-// 가짜 데이터는 상세 API 진짜 응답(/api/libraries/1, 11/12 로컬)을 그대로 옮김 → 연결할 때 이 부분만 바꾸면 됨
-const library1 = {
-  id: 1,
-  name: '서울특별시교육청서울시립어린이도서관',
-  districtName: '종로구',
-  address: '서울특별시 종로구 사직로9길 7',
-  phone: '02-731-2300',
-  homepageUrl: 'http://childlib.sen.go.kr',
-  lat: 37.5760726,
-  lng: 126.9683689,
-  libraryType: 'PUBLIC',
-  source: 'SEOUL',
-  status: 'OPEN',
-  openNow: true,
-  notice: null,
-  hoursParseOk: true,
-  hours: [
-    { day: 'MON', periods: [{ open: '09:00', close: '18:00' }] },
-    { day: 'TUE', periods: [{ open: '09:00', close: '18:00' }] },
-    { day: 'WED', periods: [{ open: '09:00', close: '18:00' }] },
-    { day: 'THU', periods: [{ open: '09:00', close: '18:00' }] },
-    { day: 'FRI', periods: [{ open: '09:00', close: '18:00' }] },
-    { day: 'SAT', periods: [{ open: '09:00', close: '17:00' }] },
-    { day: 'SUN', periods: [{ open: '09:00', close: '17:00' }] },
-  ],
-  hoursRaw: '평일 : 09:00~18:00, 주말 : 09:00~17:00',
-  closedText: '1,3주 월요일 및 법정공휴일',
-  updatedAt: '2026-11-12T13:38:50+09:00',
-}
-
-// 확인용: 국립중앙(1337) 진짜 응답. 볼 때는 아래 const library = _library1337 로 바꾸기
-const _library1337 = {
-  id: 1337,
-  name: '국립중앙도서관',
-  districtName: '서초구',
-  address: '서울특별시 서초구 반포대로 201',
-  phone: '02-590-0513',
-  homepageUrl: 'https://www.nl.go.kr',
-  lat: 37.497687,
-  lng: 127.002828,
-  libraryType: 'NATIONAL',
-  source: 'MANUAL',
-  status: 'OPEN',
-  openNow: null,
-  notice: '관외대출 불가(관내 열람만). 만 16세 이상, 방문 당일 홈페이지에서 신청 후 일일이용증 발급',
-  hoursParseOk: false,
-  hours: [],
-  hoursRaw: '매일 09:00~18:00 (수요일 21:00까지)',
-  closedText: '매월 둘째·넷째 월요일 / 일요일을 제외한 관공서 공휴일',
-  updatedAt: '2026-11-12T13:38:51+09:00',
-}
-
-const library = library1
 
 // API 코드 → 화면 글자 (key로 값 찾기)
 const LIBRARY_TYPE_LABEL = { PUBLIC: '공공도서관', SMALL: '작은도서관', NATIONAL: '국립도서관' }
@@ -73,16 +22,11 @@ const isLoggedIn = true
 // TODO(위치): 기기 위치 + library.lat/lng로 계산. 위치 거부면 null → 거리 숨김 (SB S3 11/4)
 const distanceKm = null
 
-// TODO(API): 5.6 행사 연결. 칸 이름은 상세 API upcomingEvents 기준 + targetGroup·free는 #32 리뷰에서 추가 요청함
-const events = [
-  { id: 1, title: '그림책 읽어주는 토요일', startDate: '2026-11-15', timeText: '10:30', targetGroup: 'CHILD', free: true },
-  { id: 2, title: '작가와의 만남: 겨울 에세이', startDate: '2026-11-20', timeText: '19:00', targetGroup: 'ADULT', free: true },
-  { id: 3, title: '필사 모임 「한 문장」', startDate: '2026-11-27', timeText: '18:30', targetGroup: 'ADULT', free: false },
-  { id: 4, title: '겨울방학 독서교실', startDate: '2026-12-06', timeText: '14:00', targetGroup: 'CHILD', free: true },
-]
-
 // 해제 팝업 "다시 묻지 않기"를 브라우저에 기억해 두는 이름
 const SKIP_REMOVE_CONFIRM_KEY = 'skipFavoriteRemoveConfirm'
+
+// 다시 시도해도 소용없는 오류 → [뒤로 가기] (없는 도서관, 숫자 아닌 id)
+const BACK_CODES = ['LIBRARY_NOT_FOUND', 'INVALID_INPUT']
 
 // "2026-11-15" → "11.15 (토)"
 function formatEventDate(dateText) {
@@ -97,6 +41,15 @@ function formatDate(dateTimeText) {
   return dateTimeText.slice(0, 10).replaceAll('-', '.')
 }
 
+// 행사 한 줄 아래 글자: "11.15 (토) 10:30 · 어린이 · 무료" (값 있는 것만)
+// TODO(API 5.6): targetGroup·free는 서버에 아직 없음 (#32 리뷰에서 추가 요청함)
+function formatEventInfo(event) {
+  const parts = [event.timeText ? `${formatEventDate(event.startDate)} ${event.timeText}` : formatEventDate(event.startDate)]
+  if (event.targetGroup) parts.push(TARGET_LABEL[event.targetGroup])
+  if (event.free != null) parts.push(event.free ? '무료' : '유료')
+  return parts.join(' · ')
+}
+
 // 정보 박스 한 줄: 왼쪽 이름, 오른쪽 값 (SB ⑤⑥)
 function InfoRow({ label, children }) {
   return (
@@ -109,20 +62,49 @@ function InfoRow({ label, children }) {
 
 export default function LibraryDetailPage() {
   const { id } = useParams()
+  // 서버에서 받아 온 도서관 (처음엔 없음 → 받으면 채워짐)
+  const [library, setLibrary] = useState(null)
+  // 실패했을 때 { code, message } (없으면 null)
+  const [error, setError] = useState(null)
+  // [다시 시도]를 누를 때마다 1씩 올려서 useEffect를 한 번 더 돌림
+  const [reloadKey, setReloadKey] = useState(0)
   const [favorite, setFavorite] = useState(false)
   const [loginPopupOpen, setLoginPopupOpen] = useState(false)
   const [removePopupOpen, setRemovePopupOpen] = useState(false)
   const navigate = useNavigate()
   const showToast = useToast()
 
-  const visibleEvents = events.slice(0, 3)
-  const statusText = getStatusText({
-    status: library.status,
-    openNow: library.openNow,
-    todayHours: getTodayHours(library.hours),
-  })
-  // 번호가 여러 개("02-475-9948, 070-…")면 tel:엔 첫 번호만 (수빈 리뷰)
-  const firstPhone = library.phone?.split(',')[0].trim()
+  // 화면이 뜰 때 + id나 reloadKey가 바뀔 때 서버에 물어봄
+  useEffect(() => {
+    // 답이 오기 전에 다른 도서관으로 넘어가면, 늦게 온 옛날 답은 버림
+    let ignore = false
+    getLibrary(id)
+      .then((data) => {
+        if (ignore) return
+        setLibrary(data)
+        setFavorite(data.favorite) // TODO(API 5.7): 지금 서버는 항상 false
+      })
+      .catch((err) => {
+        if (!ignore) setError(err)
+      })
+    return () => {
+      ignore = true
+    }
+  }, [id, reloadKey])
+
+  const handleRetry = () => {
+    setError(null)
+    setReloadKey((key) => key + 1)
+  }
+
+  const handleRemove = (dontAskAgain) => {
+    if (dontAskAgain) {
+      localStorage.setItem(SKIP_REMOVE_CONFIRM_KEY, 'true')
+    }
+    // TODO(API): 5.7 즐겨찾기 해제 API
+    setFavorite(false)
+    setRemovePopupOpen(false)
+  }
 
   const handleStarClick = () => {
     if (!isLoggedIn) {
@@ -143,14 +125,47 @@ export default function LibraryDetailPage() {
     showToast('즐겨찾기에 추가했어요 · 새 행사가 생기면 알려 드릴게요')
   }
 
-  const handleRemove = (dontAskAgain) => {
-    if (dontAskAgain) {
-      localStorage.setItem(SKIP_REMOVE_CONFIRM_KEY, 'true')
-    }
-    // TODO(API): 5.7 즐겨찾기 해제 API
-    setFavorite(false)
-    setRemovePopupOpen(false)
+  // ── 위에서 먼저 거르기: 오류 → 로딩 → (여기 아래는 library가 꼭 있음) ──
+
+  // 오류 (문구표: 없는 도서관 → 서버 문구 + 뒤로 가기 / 그 밖 → 서버 문구 + 다시 시도)
+  if (error) {
+    return (
+      <div>
+        <PageHeader title="도서관 상세" />
+        {BACK_CODES.includes(error.code) ? (
+          <EmptyState message={error.message} actionLabel="뒤로 가기" onAction={() => navigate(-1)} />
+        ) : (
+          <EmptyState message={error.message} actionLabel="다시 시도" onAction={handleRetry} />
+        )}
+      </div>
+    )
   }
+
+  // 로딩 중: 글자 대신 회색 상자 (아래 화면 모양대로)
+  // TODO: 문구표는 "0.5초 넘으면" 스켈레톤. 지금은 바로 보여 줌
+  if (!library || String(library.id) !== id) {
+    return (
+      <div>
+        <PageHeader title="도서관 상세" />
+        <div className="p-4">
+          <Skeleton className="h-36 w-full" />
+          <Skeleton className="mt-4 h-6 w-2/3" />
+          <Skeleton className="mt-2 h-4 w-1/3" />
+          <Skeleton className="mt-4 h-40 w-full" />
+        </div>
+      </div>
+    )
+  }
+
+  const events = library.upcomingEvents ?? []
+  const visibleEvents = events.slice(0, 3)
+  const statusText = getStatusText({
+    status: library.status,
+    openNow: library.openNow,
+    todayHours: getTodayHours(library.hours),
+  })
+  // 번호가 여러 개("02-475-9948, 070-…")면 tel:엔 첫 번호만 (수빈 리뷰)
+  const firstPhone = library.phone?.split(',')[0].trim()
 
   return (
     <div>
@@ -166,7 +181,10 @@ export default function LibraryDetailPage() {
 
         {/* ③ 이름 + ④ 즐겨찾기 */}
         <div className="mt-4 flex items-center justify-between gap-2">
-          <h2 className="text-xl font-bold text-[#212121]">{library.name}</h2>
+          {/* break-keep: 표시한 자리에서만 줄바꿈 / wrap-anywhere: 그래도 넘치면 아무 데서나 */}
+          <h2 className="min-w-0 break-keep text-xl font-bold text-[#212121] wrap-anywhere">
+            <LibraryName name={library.name} />
+          </h2>
           <button
             type="button"
             onClick={handleStarClick}
@@ -193,7 +211,7 @@ export default function LibraryDetailPage() {
 
         {/* ⑤⑥ 정보 박스 */}
         <div className="mt-4 rounded-lg border border-[#E0E0E0] px-3 text-sm">
-          <InfoRow label="주소">{library.address}</InfoRow>
+          <InfoRow label="주소">{library.address || '정보 없음'}</InfoRow>
           <InfoRow label="전화">
             {firstPhone ? (
               <a href={`tel:${firstPhone}`} className="underline">
@@ -215,11 +233,13 @@ export default function LibraryDetailPage() {
           )}
         </div>
 
-        <p className="mt-2 text-xs text-[#9E9E9E]">
-          정보 기준 {formatDate(library.updatedAt)} ({SOURCE_LABEL[library.source]})
-        </p>
+        {library.updatedAt && (
+          <p className="mt-2 text-xs text-[#9E9E9E]">
+            정보 기준 {formatDate(library.updatedAt)} ({SOURCE_LABEL[library.source]})
+          </p>
+        )}
 
-        {/* ⑦ 예정 행사 */}
+        {/* ⑦ 예정 행사 (TODO(API 5.6): 지금 서버는 항상 [] → "예정된 행사가 없어요") */}
         <h2 className="mt-6 text-base font-bold text-[#212121]">예정 행사</h2>
         {events.length === 0 ? (
           <p className="mt-3 text-sm text-[#9E9E9E]">예정된 행사가 없어요</p>
@@ -230,10 +250,7 @@ export default function LibraryDetailPage() {
                 <li key={event.id} className="border-b border-[#EEEEEE]">
                   <Link to={`/events/${event.id}`} className="block py-3">
                     <p className="text-sm font-medium text-[#212121]">{event.title}</p>
-                    <p className="mt-1 text-xs text-[#616161]">
-                      {formatEventDate(event.startDate)} {event.timeText} · {TARGET_LABEL[event.targetGroup]} ·{' '}
-                      {event.free ? '무료' : '유료'}
-                    </p>
+                    <p className="mt-1 text-xs text-[#616161]">{formatEventInfo(event)}</p>
                   </Link>
                 </li>
               ))}

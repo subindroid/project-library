@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import EmptyState from '../components/EmptyState'
+import LibraryName from '../components/LibraryName'
 import PageHeader from '../components/PageHeader'
 import { libraries } from '../mocks/libraries'
 import { getStatusText } from '../utils/libraryStatus'
@@ -91,7 +92,9 @@ function LibraryRow({ library, showDistance }) {
   return (
     <li className="border-b border-[#EEEEEE]">
       <Link to={`/libraries/${library.id}`} className="block py-3">
-        <p className="text-sm font-medium text-[#212121]">{library.name}</p>
+        <p className="break-keep text-sm font-medium text-[#212121] wrap-anywhere">
+          <LibraryName name={library.name} />
+        </p>
         <p className="mt-1 text-xs text-[#616161]">
           {LIBRARY_TYPE_LABEL[library.libraryType]} · {getStatusText(library)}
           {showDistance && ` · ${library.distanceKm}km`}
@@ -139,6 +142,7 @@ export default function LibraryListPage() {
       if (district !== '서울 전체' && library.districtName !== district) return false
       if (nowOpen && library.openNow !== true) return false
       if (publicOnly && !PUBLIC_TYPES.includes(library.libraryType)) return false
+      return true
     })
 
     // 위치 있으면 가까운 순, 없으면 이름순 (노출 정책)
