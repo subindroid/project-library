@@ -20,7 +20,8 @@ export function getStatusText({ status, openNow, todayHours }) {
   if (status === 'CLOSED_TEMP') return '휴관 중'
   if (openNow === null) return '운영시간 확인 필요'
   if (openNow) {
-    const closeTime = todayHours?.split('~')[1]
+    // 구간이 두 개("10:00~13:00, 14:00~18:00")면 맨 마지막 닫는 시각
+    const closeTime = todayHours?.split('~').at(-1)    
     return closeTime ? `운영 중 · ${closeTime}까지` : '운영 중'
   }
   if (!todayHours) return '오늘 휴관'
