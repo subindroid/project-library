@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { getLibrary } from '../api/libraryApi'
 import EmptyState from '../components/EmptyState'
+import LibraryName from '../components/LibraryName'
 import PageHeader from '../components/PageHeader'
 import Popup from '../components/Popup'
 import Skeleton from '../components/Skeleton'
@@ -23,6 +24,9 @@ const distanceKm = null
 
 // 해제 팝업 "다시 묻지 않기"를 브라우저에 기억해 두는 이름
 const SKIP_REMOVE_CONFIRM_KEY = 'skipFavoriteRemoveConfirm'
+
+// 다시 시도해도 소용없는 오류 → [뒤로 가기] (없는 도서관, 숫자 아닌 id)
+const BACK_CODES = ['LIBRARY_NOT_FOUND', 'INVALID_INPUT']
 
 // "2026-11-15" → "11.15 (토)"
 function formatEventDate(dateText) {
@@ -128,7 +132,7 @@ export default function LibraryDetailPage() {
     return (
       <div>
         <PageHeader title="도서관 상세" />
-        {error.code === 'LIBRARY_NOT_FOUND' ? (
+        {BACK_CODES.includes(error.code) ? (
           <EmptyState message={error.message} actionLabel="뒤로 가기" onAction={() => navigate(-1)} />
         ) : (
           <EmptyState message={error.message} actionLabel="다시 시도" onAction={handleRetry} />
@@ -177,7 +181,10 @@ export default function LibraryDetailPage() {
 
         {/* ③ 이름 + ④ 즐겨찾기 */}
         <div className="mt-4 flex items-center justify-between gap-2">
-          <h2 className="text-xl font-bold text-[#212121]">{library.name}</h2>
+          {/* break-keep: 표시한 자리에서만 줄바꿈 / wrap-anywhere: 그래도 넘치면 아무 데서나 */}
+          <h2 className="min-w-0 break-keep text-xl font-bold text-[#212121] wrap-anywhere">
+            <LibraryName name={library.name} />
+          </h2>
           <button
             type="button"
             onClick={handleStarClick}
