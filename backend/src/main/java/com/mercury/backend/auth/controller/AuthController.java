@@ -7,17 +7,26 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.mercury.backend.auth.domain.VerificationPurpose;
 import com.mercury.backend.auth.dto.CheckResult;
 import com.mercury.backend.auth.dto.EmailCodeSendRequest;
 import com.mercury.backend.auth.dto.EmailCodeSendResponse;
 import com.mercury.backend.auth.dto.EmailCodeVerifyRequest;
 import com.mercury.backend.auth.dto.EmailCodeVerifyResponse;
+import com.mercury.backend.auth.dto.LoginRequest;
+import com.mercury.backend.auth.dto.SignupRequest;
+import com.mercury.backend.auth.service.EmailAuthService;
 import com.mercury.backend.auth.service.EmailCheckService;
 import com.mercury.backend.auth.service.EmailVerificationService;
+import com.mercury.backend.auth.service.SessionLoginService;
 import com.mercury.backend.auth.service.VerifiedEmailSession;
 import com.mercury.backend.global.common.ApiResponse;
+import com.mercury.backend.member.domain.Member;
+import com.mercury.backend.member.dto.MeResponse;
 import com.mercury.backend.member.service.NicknameService;
 
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -30,6 +39,8 @@ public class AuthController {
     private final EmailCheckService emailCheckService;
     private final NicknameService nicknameService;
     private final EmailVerificationService emailVerificationService;
+    private final EmailAuthService emailAuthService;
+    private final SessionLoginService sessionLoginService;
 
     /* API-AUTH-07 GET /api/auth/email-check?email=… */
     @GetMapping("/api/auth/email-check")
@@ -57,5 +68,35 @@ public class AuthController {
         String email = emailVerificationService.verifyCode(request.email(), request.purpose(), request.code());
         VerifiedEmailSession.save(session, request.purpose(), email);
         return ApiResponse.ok(new EmailCodeVerifyResponse(true));
+    }
+
+    /* API-AUTH-04 POST /api/auth/signup 가입 마무리 → 바로 로그인 */
+    @PostMapping("/api/auth/signup")
+    public ApiResponse<MeResponse> signup(@Valid @RequestBody SignupRequest request,
+            HttpServletRequest httpRequest, HttpServletResponse httpResponse) {
+        HttpSession session = httpRequest.getSession();
+        String verifiedEmail = VerifiedEmailSession.get(session, VerificationPurpose.SIGNUP);
+
+        Member member = emailAuthService.signup(request, verifiedEmail);
+
+        VerifiedEmailSession.clear(session, VerificationPurpose.SIGNUP);   // 다 썼으니 지움
+        sessionLoginService.login(member, httpRequest, httpResponse);
+        return ApiResponse.ok(MeResponse.from(member));
+    }
+
+    /* API-AUTH-05 POST /api/auth/login 이메일 로그인 */
+    @PostMapping("/api/auth/login")
+    public ApiResponse<MeResponse> login(@Valid @RequestBody LoginRequest request,
+            HttpServletRequest httpRequest, HttpServletResponse httpResponse) {
+        Member member = emailAuthService.login(request.email(), request.password());
+        sessionLoginService.login(member, httpRequest, httpResponse);
+        return ApiResponse.ok(MeResponse.from(member));
+    }
+
+    /* API-AUTH-06 POST /api/auth/logout 로그아웃 (회원만: SecurityConfig에 한 줄) */
+    @PostMapping("/api/auth/logout")
+    public ApiResponse<Void> logout(HttpServletRequest httpRequest) {
+        sessionLoginService.logout(httpRequest);
+        return ApiResponse.ok(null);
     }
 }
