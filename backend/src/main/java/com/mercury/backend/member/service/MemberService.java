@@ -1,0 +1,41 @@
+package com.mercury.backend.member.service;
+
+import java.util.Optional;
+
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import com.mercury.backend.member.domain.Member;
+import com.mercury.backend.member.repository.MemberRepository;
+
+import lombok.RequiredArgsConstructor;
+
+/*
+ * 다른 패키지(auth 등)가 회원을 찾거나 저장할 때 부르는 창구
+ * 패키지 개편안 1104 2장: "남의 repository를 직접 쓰지 않고 그 패키지의 service를 불러서"
+ * 여기 메서드는 오류를 던지지 않고 결과만 돌려줌 (판단은 부르는 쪽이)
+ */
+@Service
+@RequiredArgsConstructor
+public class MemberService {
+
+    private final MemberRepository memberRepository;
+
+    /* 이 이메일을 쓰는 회원이 있나 (탈퇴 회원·카카오 회원은 email이 null이라 안 잡힘) */
+    @Transactional(readOnly = true)
+    public boolean existsByEmail(String email) {
+        return memberRepository.existsByEmail(email);
+    }
+
+    /* 탈퇴 안 한 회원을 이메일로 찾기 (이메일 로그인) */
+    @Transactional(readOnly = true)
+    public Optional<Member> findActiveByEmail(String email) {
+        return memberRepository.findByEmail(email).filter(m -> !m.isWithdrawn());
+    }
+
+    /* 새 회원 저장 (가입) */
+    @Transactional
+    public Member register(Member member) {
+        return memberRepository.save(member);
+    }
+}
