@@ -13,7 +13,7 @@ import { getStatusText } from '../utils/libraryStatus'
 const DAY_PARAMS = {
   '요일 전체': {},
   평일: { days: 'MON,TUE,WED,THU,FRI' },
-  주말: { quick: 'WEEKEND' },
+  주말: { days: 'SAT,SUN' }, // quick=WEEKEND는 시간 조건이 요일에 안 묶여서 × (#39 리뷰, 결정 로그 11/12 고침)
   월: { days: 'MON' },
   화: { days: 'TUE' },
   수: { days: 'WED' },
@@ -240,7 +240,8 @@ export default function LibraryListPage() {
   }
 
   const handleSearch = () => {
-    if (tooLong || loading) return
+    // 찾는 중·더 보기 중엔 막음 (늦게 온 더 보기 결과가 새 결과 뒤에 붙는 것 방지, #39 리뷰)
+    if (tooLong || loading || loadingMore) return
     const params = buildSearchParams({ keyword, nowOpen, publicOnly, day, time, districtCode })
 
     setSearchParams(params)
@@ -394,10 +395,10 @@ export default function LibraryListPage() {
           <Dropdown label="구" value={districtCode} options={districtOptions} onChange={setDistrictCode} />
         </div>
 
-        {/* ⑤ 찾기 (50자 넘거나 찾는 중이면 못 누름) */}
+        {/* ⑤ 찾기 (50자 넘거나 찾는 중·더 보기 중이면 못 누름) */}
         <button
           type="submit"
-          disabled={tooLong || loading}
+          disabled={tooLong || loading || loadingMore}
           className="h-12 rounded-lg bg-[#212121] text-sm font-medium text-white disabled:bg-[#BDBDBD]"
         >
           찾기
