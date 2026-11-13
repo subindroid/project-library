@@ -39,6 +39,30 @@ const MAX_KEYWORD = 50
 // 한 번에 받는 개수 (서버 기본값과 같음, 11/13 승은)
 const PAGE_SIZE = 20
 
+// [내 주변] 반경 (결정 로그 11/5)
+const NEAR_ME_RADIUS_KM = 2
+
+// 서버가 받는 서울 범위 (LibrarySearchFilter와 같음). 밖이면 서버가 400이라 화면에서 먼저 막음
+function isInSeoul({ lat, lng }) {
+  return lat >= 37.4 && lat <= 37.72 && lng >= 126.7 && lng <= 127.3
+}
+
+// 기기 위치 한 번 받기. 브라우저는 "성공 함수, 실패 함수"를 받는 방식이라
+// Promise로 감싸서 API처럼 .then / .catch로 쓰게 함
+function getMyLocation() {
+  return new Promise((resolve, reject) => {
+    if (!navigator.geolocation) {
+      reject(new Error('위치 기능 없음'))
+      return
+    }
+    navigator.geolocation.getCurrentPosition(
+      (position) => resolve({ lat: position.coords.latitude, lng: position.coords.longitude }),
+      (error) => reject(error), // 거부·시간 초과·못 찾음
+      { timeout: 10000, maximumAge: 60000 }, // 10초 기다림, 1분 안에 받은 위치는 다시 씀
+    )
+  })
+}
+
 // API libraryType → 화면 글자 (key로 값 찾기)
 const LIBRARY_TYPE_LABEL = {
   PUBLIC: '공공도서관',
@@ -70,7 +94,7 @@ function saveSearch(data) {
 }
 
 // 화면 조건 → API에 보낼 값 (안 고른 건 안 보냄)
-function buildSearchParams({ keyword, nowOpen, publicOnly, day, time, districtCode }) {
+function buildSearchParams({ keyword, nowOpen, nearMe, publicOnly, day, time, districtCode }, myLocation) {
   const params = {}
   const quick = []
 
@@ -94,7 +118,12 @@ function buildSearchParams({ keyword, nowOpen, publicOnly, day, time, districtCo
   // quick이 여러 개면 쉼표로 이어서 한 번에 (axios 기본은 quick[]=… 모양이라 서버가 못 읽음)
   if (quick.length > 0) params.quick = quick.join(',')
 
-  // TODO(위치): 내 주변이면 lat·lng + radiusKm=2 + sort=DISTANCE (결정 로그 11/5). 위치 없이 DISTANCE 보내면 400
+  // 내 주변: 위치 + 반경 2km. sort는 안 보내도 서버가 위치 있으면 가까운 순 (위치 없이 DISTANCE 보내면 400)
+  if (nearMe && myLocation) {
+    params.lat = myLocation.lat
+    params.lng = myLocation.lng
+    params.radiusKm = NEAR_ME_RADIUS_KM
+  }
   return params
 }
 
@@ -145,7 +174,7 @@ function LibraryRow({ library }) {
         </p>
         <p className="mt-1 text-xs text-[#616161]">
           {LIBRARY_TYPE_LABEL[library.libraryType]} · {getStatusText(library)}
-          {/* 거리는 위치 보냈을 때만 서버가 줌 (지금은 항상 null → 안 보임) */}
+          {/* 거리는 위치를 보냈을 때만 서버가 줌 (내 주변 꺼져 있으면 null → 안 보임) */}
           {library.distanceKm != null && ` · ${library.distanceKm}km`}
         </p>
       </Link>
@@ -186,8 +215,9 @@ export default function LibraryListPage() {
 
   // ── 서버에서 받은 것 (저장 안 함) ──
   const [districts, setDistricts] = useState([]) // 구 목록, 받기 전엔 '서울 전체'만
-  // 지금 결과를 만든 조건 ([더 보기]도 이 조건으로). 검색했었으면 저장된 조건으로 바로 만듦
-  const [searchParams, setSearchParams] = useState(() => (saved?.searched ? buildSearchParams(saved) : null))
+  // 지금 결과를 만든 조건 ([더 보기]도 이 조건으로)
+  const [searchParams, setSearchParams] = useState(null) // 돌아왔을 때는 아래 useEffect가 위치까지 보고 채움
+  const [myLocation, setMyLocation] = useState(null) // 기기 위치 (저장 안 함: 사람은 움직이니까)
   const [results, setResults] = useState([])
   const [totalCount, setTotalCount] = useState(0)
   const [page, setPage] = useState(0)
@@ -210,7 +240,7 @@ export default function LibraryListPage() {
       .finally(() => setLoading(false))
   }
 
-    // 화면이 뜰 때 한 번: 구 목록 받기
+  // 화면이 뜰 때 한 번: 구 목록 받기
   useEffect(() => {
     getDistricts()
       .then(setDistricts)
@@ -219,10 +249,34 @@ export default function LibraryListPage() {
 
   // 들어왔을 때 검색했던 조건이 저장돼 있으면 그 조건으로 다시 검색 (saved는 처음 꺼낸 값이라 안 바뀜 → 한 번만 돔)
   useEffect(() => {
-    if (saved?.searched) loadFirstPage(buildSearchParams(saved))
+    if (!saved?.searched) return
+    const search = (location) => {
+      const params = buildSearchParams(saved, location)
+      setSearchParams(params)
+      loadFirstPage(params)
+    }
+    if (!saved.nearMe) {
+      search(null)
+      return
+    }
+    // 내 주변 켜고 검색했었으면 위치를 새로 받아서 (이미 허용했으면 창 안 뜸). 못 받으면 내 주변 끄고 검색
+    getMyLocation()
+      .then((location) => {
+        if (isInSeoul(location)) {
+          setMyLocation(location)
+          search(location)
+        } else {
+          setNearMe(false)
+          search(null)
+        }
+      })
+      .catch(() => {
+        setNearMe(false)
+        search(null)
+      })
   }, [saved])
 
-    // [초기화]: 화면 칸만 기본값으로. 결과·저장된 조건은 그대로, [찾기]를 눌러야 새로 검색 (11/13 결정)
+  // [초기화]: 화면 칸만 기본값으로. 결과·저장된 조건은 그대로, [찾기]를 눌러야 새로 검색 (11/13 결정)
   const handleReset = () => {
     setKeyword('')
     setNowOpen(false)
@@ -233,16 +287,29 @@ export default function LibraryListPage() {
     setDistrictCode('')
   }
 
+  // [내 주변]: 켤 때만 위치를 물어봄 (SB ⑥ 미리 묻지 않음). 못 받으면 토스트 + 칩은 꺼진 채로 (다시 누르면 재시도)
+  // TODO(위치 다음 PR): 이미 허용이면 들어오자마자 내 위치 + 지금으로 결과, 거부면 마지막에 고른 구(기기 저장) (SB 11/4)
   const handleNearMeClick = () => {
-    // TODO(위치): 켤 때 위치 권한 요청, 거부하면 토스트 "위치 권한을 허용하면 쓸 수 있어요" (문구표)
-    // TODO(위치): 위치 허용이면 들어오자마자 내 위치 + 오늘·지금으로 결과, 거부면 마지막에 고른 구(기기 저장) (11/4)
-    setNearMe(!nearMe)
+    if (nearMe) {
+      setNearMe(false)
+      return
+    }
+    getMyLocation()
+      .then((location) => {
+        if (!isInSeoul(location)) {
+          showToast('서울 안에서만 내 주변을 쓸 수 있어요')
+          return
+        }
+        setMyLocation(location)
+        setNearMe(true)
+      })
+      .catch(() => showToast('위치 권한을 허용하면 쓸 수 있어요'))
   }
 
   const handleSearch = () => {
     // 찾는 중·더 보기 중엔 막음 (늦게 온 더 보기 결과가 새 결과 뒤에 붙는 것 방지, #39 리뷰)
     if (tooLong || loading || loadingMore) return
-    const params = buildSearchParams({ keyword, nowOpen, publicOnly, day, time, districtCode })
+    const params = buildSearchParams({ keyword, nowOpen, nearMe, publicOnly, day, time, districtCode }, myLocation)
 
     setSearchParams(params)
     setSearched(true)
@@ -251,7 +318,7 @@ export default function LibraryListPage() {
     setLoading(true)
     loadFirstPage(params)
 
-    // 조건만 저장 (결과 X)
+    // 조건만 저장 (결과 X, 위치 X)
     saveSearch({ keyword, nowOpen, nearMe, publicOnly, day, time, districtCode, searched: true, view })
   }
 
@@ -319,8 +386,10 @@ export default function LibraryListPage() {
 
         {view === 'list' ? (
           <>
-            {/* TODO(위치): 위치 있으면 "가까운 순" */}
-            <p className="mt-3 text-xs text-[#9E9E9E]">결과 {totalCount}곳 · 이름순</p>
+            {/* 지금 결과를 위치로 찾았으면 가까운 순 (서버 기본 정렬) */}
+            <p className="mt-3 text-xs text-[#9E9E9E]">
+              결과 {totalCount}곳 · {searchParams?.lat != null ? '가까운 순' : '이름순'}
+            </p>
             <ul className="mt-2">
               {results.map((library) => (
                 <LibraryRow key={library.id} library={library} />
