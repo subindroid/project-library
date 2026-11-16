@@ -8,6 +8,7 @@ import Popup from '../components/Popup'
 import Skeleton from '../components/Skeleton'
 import { useToast } from '../context/ToastContext'
 import { getStatusText, getTodayHours } from '../utils/libraryStatus'
+import LibraryMap from '../components/LibraryMap'
 
 // API 코드 → 화면 글자 (key로 값 찾기)
 const LIBRARY_TYPE_LABEL = { PUBLIC: '공공도서관', SMALL: '작은도서관', NATIONAL: '국립도서관' }
@@ -174,10 +175,7 @@ export default function LibraryDetailPage() {
 
       <div className="p-4">
         {/* ② 지도 (이 도서관 마커 1개, 보기만) */}
-        {/* TODO(지도 5.10): 카카오맵 도메인 정해지면 진짜 지도로 바꾸기 (library.lat, library.lng) */}
-        <div className="flex h-36 items-center justify-center rounded-lg bg-[#EEEEEE] text-sm text-[#9E9E9E]">
-          지도 준비 중
-        </div>
+        <LibraryMap lat={library.lat} lng={library.lng} />
 
         {/* ③ 이름 + ④ 즐겨찾기 */}
         <div className="mt-4 flex items-center justify-between gap-2">
