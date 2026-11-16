@@ -4,6 +4,7 @@ import { getDistricts } from '../api/districtApi'
 import { searchLibraries } from '../api/libraryApi'
 import EmptyState from '../components/EmptyState'
 import LibraryName from '../components/LibraryName'
+import LibraryResultMap from '../components/LibraryResultMap'
 import PageHeader from '../components/PageHeader'
 import Skeleton from '../components/Skeleton'
 import { useToast } from '../context/ToastContext'
@@ -91,6 +92,34 @@ function saveSearch(data) {
   } catch {
     // 저장 못 하는 브라우저(사파리 개인정보 보호 모드 등)면 그냥 넘어감. 돌아왔을 때 처음 화면이 될 뿐
   }
+}
+
+// 위치 거부일 때 쓸 "마지막으로 고른 구" (탭을 닫아도 남게 localStorage, 결정 로그 11/4)
+const LAST_DISTRICT_KEY = 'lastDistrict'
+
+function loadLastDistrict() {
+  try {
+    return localStorage.getItem(LAST_DISTRICT_KEY) ?? ''
+  } catch {
+    return ''
+  }
+}
+
+function saveLastDistrict(code) {
+  try {
+    localStorage.setItem(LAST_DISTRICT_KEY, code)
+  } catch {
+    // 저장 못 하는 브라우저면 넘어감
+  }
+}
+
+// 위치 권한 상태를 "묻지 않고" 확인: 'granted'(허용) / 'denied'(거부) / 'prompt'(아직 안 물음) / 'unknown'(알 수 없음)
+function getLocationPermission() {
+  if (!navigator.permissions?.query) return Promise.resolve('unknown')
+  return navigator.permissions
+    .query({ name: 'geolocation' })
+    .then((result) => result.state)
+    .catch(() => 'unknown')
 }
 
 // 화면 조건 → API에 보낼 값 (안 고른 건 안 보냄)
@@ -208,7 +237,7 @@ export default function LibraryListPage() {
   const [publicOnly, setPublicOnly] = useState(saved?.publicOnly ?? false)
   const [day, setDay] = useState(saved?.day ?? DAY_OPTIONS[0])
   const [time, setTime] = useState(saved?.time ?? TIME_OPTIONS[0])
-  // TODO(위치): 위치 거부면 마지막에 고른 구를 localStorage에서 (결정 로그 11/4)
+  // 위치 거부면 아래 useEffect가 마지막에 고른 구로 채움 (결정 로그 11/4)  
   const [districtCode, setDistrictCode] = useState(saved?.districtCode ?? '') // '' = 서울 전체
   const [view, setView] = useState(saved?.view ?? 'list') // ⑧ 목록이 먼저 (SB)
   const [searched, setSearched] = useState(saved?.searched ?? false)
@@ -247,33 +276,80 @@ export default function LibraryListPage() {
       .catch(() => {}) // 실패하면 '서울 전체'만 보임 (검색은 됨)
   }, [])
 
-  // 들어왔을 때 검색했던 조건이 저장돼 있으면 그 조건으로 다시 검색 (saved는 처음 꺼낸 값이라 안 바뀜 → 한 번만 돔)
+    // 들어왔을 때 한 번 (saved는 처음 꺼낸 값이라 안 바뀜 → 한 번만 돔)
+  // 1) 저장된 조건 있으면 그걸로 다시 검색  2) 없고 위치 허용이면 내 주변 + 지금 운영 중으로 바로 결과 (SB 11/4)
+  // 3) 없고 위치 거부면 마지막에 고른 구만 채워 둠  4) 아직 안 물었으면 처음 화면 그대로 (SB ⑥ 미리 묻지 않음)
   useEffect(() => {
-    if (!saved?.searched) return
-    const search = (location) => {
-      const params = buildSearchParams(saved, location)
+    let ignore = false
+
+    const search = (conditions, location) => {
+      const params = buildSearchParams(conditions, location)
       setSearchParams(params)
       loadFirstPage(params)
     }
-    if (!saved.nearMe) {
-      search(null)
-      return
+
+    // 1) 저장된 조건 (사용자가 고른 게 기본값보다 먼저)
+    if (saved?.searched) {
+      if (!saved.nearMe) {
+        search(saved, null)
+      } else {
+        // 내 주변 켜고 검색했었으면 위치를 새로 받아서 (이미 허용했으면 창 안 뜸). 못 받으면 내 주변 끄고 검색
+        getMyLocation()
+          .then((location) => {
+            if (ignore) return
+            if (isInSeoul(location)) {
+              setMyLocation(location)
+              search(saved, location)
+            } else {
+              setNearMe(false)
+              search(saved, null)
+            }
+          })
+          .catch(() => {
+            if (ignore) return
+            setNearMe(false)
+            search(saved, null)
+          })
+      }
+      return () => {
+        ignore = true
+      }
     }
-    // 내 주변 켜고 검색했었으면 위치를 새로 받아서 (이미 허용했으면 창 안 뜸). 못 받으면 내 주변 끄고 검색
-    getMyLocation()
-      .then((location) => {
-        if (isInSeoul(location)) {
-          setMyLocation(location)
-          search(location)
-        } else {
-          setNearMe(false)
-          search(null)
-        }
-      })
-      .catch(() => {
-        setNearMe(false)
-        search(null)
-      })
+
+    // 2)~4) 처음 들어옴: 권한 상태만 조용히 확인
+    getLocationPermission().then((state) => {
+      if (ignore) return
+      if (state === 'granted') {
+        getMyLocation()
+          .then((location) => {
+            if (ignore || !isInSeoul(location)) return // 서울 밖이면 처음 화면 그대로
+            const conditions = {
+              keyword: '',
+              nowOpen: true,
+              nearMe: true,
+              publicOnly: false,
+              day: DAY_OPTIONS[0],
+              time: TIME_OPTIONS[0],
+              districtCode: '',
+            }
+            setNowOpen(true)
+            setNearMe(true)
+            setMyLocation(location)
+            setSearched(true)
+            setLoading(true)
+            search(conditions, location)
+            saveSearch({ ...conditions, searched: true, view: 'list' })
+          })
+          .catch(() => {}) // 허용인데 위치를 못 잡으면 처음 화면 그대로
+      } else if (state === 'denied') {
+        const lastDistrict = loadLastDistrict()
+        if (lastDistrict) setDistrictCode(lastDistrict)
+      }
+    })
+
+    return () => {
+      ignore = true
+    }
   }, [saved])
 
   // [초기화]: 화면 칸만 기본값으로. 결과·저장된 조건은 그대로, [찾기]를 눌러야 새로 검색 (11/13 결정)
@@ -288,7 +364,6 @@ export default function LibraryListPage() {
   }
 
   // [내 주변]: 켤 때만 위치를 물어봄 (SB ⑥ 미리 묻지 않음). 못 받으면 토스트 + 칩은 꺼진 채로 (다시 누르면 재시도)
-  // TODO(위치 다음 PR): 이미 허용이면 들어오자마자 내 위치 + 지금으로 결과, 거부면 마지막에 고른 구(기기 저장) (SB 11/4)
   const handleNearMeClick = () => {
     if (nearMe) {
       setNearMe(false)
@@ -327,6 +402,8 @@ export default function LibraryListPage() {
 
     // 조건만 저장 (결과 X, 위치 X)
     saveSearch({ keyword, nowOpen, nearMe, publicOnly, day, time, districtCode, searched: true, view })
+    // 구를 골랐으면 기기에 기억 (다음에 위치 거부일 때 이 구로 채움)
+    if (districtCode) saveLastDistrict(districtCode)
   }
 
   // 키보드 [검색]·Enter로도 찾기 (form 기본 동작인 새로고침은 막음)
@@ -414,12 +491,8 @@ export default function LibraryListPage() {
             )}
           </>
         ) : (
-          // ⑩ 지도 자리
-          // TODO(지도 5.10): 카카오맵 + 결과 도서관 마커(API-LIB-02 /api/libraries/markers, 같은 조건), 처음 중심 = 내 위치(거부면 고른 구)
-          // TODO(지도): ⑪ 같은 좌표 도서관은 마커 하나 → 탭하면 작은 목록 → S3
-          <div className="mt-3 flex h-80 items-center justify-center rounded-lg bg-[#EEEEEE] text-sm text-[#9E9E9E]">
-            지도 준비 중 · 결과 {totalCount}곳
-          </div>
+         // ⑩⑪ 지도 (같은 조건으로 마커, 처음 중심 = 내 위치 / 없으면 결과가 다 보이게)
+          <LibraryResultMap params={searchParams} center={myLocation} />
         )}
       </>
     )
