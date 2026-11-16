@@ -157,13 +157,14 @@ function buildSearchParams({ keyword, nowOpen, nearMe, publicOnly, day, time, di
 }
 
 // 켜짐/꺼짐 칩 (S2 ③)
-function Chip({ on, onClick, children }) {
+function Chip({ on, onClick, disabled = false, children }) {
   return (
     <button
       type="button"
       onClick={onClick}
+      disabled={disabled}
       aria-pressed={on}
-      className={`h-9 rounded-full px-3 text-sm ${
+      className={`h-9 rounded-full px-3 text-sm disabled:opacity-60 ${
         on ? 'bg-[#212121] text-white' : 'border border-[#D9D9D9] bg-white text-[#212121]'
       }`}
     >
@@ -252,6 +253,7 @@ export default function LibraryListPage() {
   const [page, setPage] = useState(0)
   const [loading, setLoading] = useState(saved?.searched ?? false)
   const [loadingMore, setLoadingMore] = useState(false)
+    const [locating, setLocating] = useState(false) // [내 주변] 위치 찾는 중 (칩 글자 바꾸고 못 누르게, 11/16)
   const [error, setError] = useState(null)
 
   const tooLong = keyword.length > MAX_KEYWORD
@@ -369,6 +371,7 @@ export default function LibraryListPage() {
       setNearMe(false)
       return
     }
+    setLocating(true)
     getMyLocation()
       .then((location) => {
         if (!isInSeoul(location)) {
@@ -386,6 +389,7 @@ export default function LibraryListPage() {
           showToast('위치를 찾지 못했어요. 다시 시도해 주세요')
         }
       })
+      .finally(() => setLocating(false)) // 받든 실패하든 끝나면 원래 글자로
   }
 
   const handleSearch = () => {
@@ -525,14 +529,20 @@ export default function LibraryListPage() {
           <Chip on={nowOpen} onClick={() => setNowOpen(!nowOpen)}>
             지금 운영 중
           </Chip>
-          <Chip on={nearMe} onClick={handleNearMeClick}>
-            📍 내 주변
+          <Chip on={nearMe} onClick={handleNearMeClick} disabled={locating}>
+            {locating ? '📍 찾는 중…' : '📍 내 주변'}
           </Chip>
           <Chip on={publicOnly} onClick={() => setPublicOnly(!publicOnly)}>
             공공도서관만
           </Chip>
           {/* 칩 줄 맨 끝(ml-auto), 항상 보임. 찾기 버튼과 떨어져 있어 잘못 누를 일이 적음 (수빈 의견 '다'와 절충, 11/13) */}
-          <button type="button" onClick={handleReset} className="ml-auto h-9 px-1 text-sm text-[#757575]">
+          {/* 위치 찾는 중엔 막음 (늦게 온 위치가 초기화한 칩을 다시 켜는 것 방지, 11/16) */}
+          <button
+            type="button"
+            onClick={handleReset}
+            disabled={locating}
+            className="ml-auto h-9 px-1 text-sm text-[#757575] disabled:opacity-40"
+          >
             ↺ 초기화
           </button>
         </div>
