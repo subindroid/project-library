@@ -39,4 +39,15 @@ class NicknameShapeTest {
         assertThat(ForbiddenWordChecker.containsAny("Admin123", NicknameService.RESERVED_WORDS)).isTrue();
         assertThat(ForbiddenWordChecker.containsAny("책읽는호롱이", NicknameService.RESERVED_WORDS)).isFalse();
     }
+
+    @Test
+    void 한글_영문_숫자만_된다() {
+        assertThat(NicknameService.hasValidShape("책읽는호롱이")).isTrue();
+        assertThat(NicknameService.hasValidShape("Reader2026")).isTrue();
+        assertThat(NicknameService.hasValidShape("책 읽는 호롱이")).isFalse();   // 가운데 공백
+        assertThat(NicknameService.hasValidShape("호롱이!")).isFalse();          // 특수문자
+        assertThat(NicknameService.hasValidShape("호롱이📚")).isFalse();         // 이모지
+        assertThat(NicknameService.hasValidShape("ㅋㅋ호롱")).isFalse();         // 자음만
+        assertThat(NicknameService.hasValidShape("씨​발")).isFalse();      // 눈에 안 보이는 글자
+    }
 }
