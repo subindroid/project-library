@@ -12,6 +12,7 @@ import com.mercury.backend.global.auth.SecurityErrorHandler;
 
 import lombok.RequiredArgsConstructor;
 
+import org.springframework.http.HttpMethod;
 /*
  * 로그인·권한·CSRF 설정 (API 목록 0-4, 0-5)
  * 로그인은 우리 서버 세션(JSESSIONID 쿠키). 로그인 API 자체는 5.5에서 만듦
@@ -38,6 +39,7 @@ public class SecurityConfig {
                 // 3) 주소별 권한 (0-5). 회원 전용 주소는 API를 만들 때마다 여기에 한 줄씩 더함
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/api/admin/**").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.POST, "/api/auth/logout").authenticated()   // AUTH-06 (5.5)
                         .anyRequest().permitAll())
 
                 // 4) 로그인 안 함(401)·권한 없음(403)도 { success:false, ... } 모양으로

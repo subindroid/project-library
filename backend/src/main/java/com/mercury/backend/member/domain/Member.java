@@ -1,5 +1,6 @@
 package com.mercury.backend.member.domain;
 
+import java.time.Duration;
 import java.time.LocalDateTime;
 
 import org.hibernate.annotations.JdbcTypeCode;
@@ -25,7 +26,7 @@ import lombok.NoArgsConstructor;
  * - 탈퇴는 행을 지우지 않고 withdrawn = TRUE + 개인정보 비우기 (MEM-05)
  * - 로그인 5번 틀리면 5분 잠금: failed_login_count, locked_until (NFR-08)
  * - 기본값이 있는 칸은 DB DEFAULT와 같게 자바에서도 채워 둠 (Library와 같은 이유: JPA는 모든 칸을 직접 넣음)
- * - 만드는 메서드(가입)·바꾸는 메서드(잠금 등)는 5.5 가입·로그인 단계에서 추가
+ * - 이메일 가입(createLocal), 로그인 잠금(isLocked, recordLoginFailure, resetLoginFailures)은 5.5
  */
 @Getter
 @Entity
@@ -71,10 +72,54 @@ public class Member extends BaseTimeEntity {
     private boolean pushReviewEnabled = true;
 
     private boolean withdrawn;          // 탈퇴여부 (기본 false)
-    private LocalDateTime withdrawnAt; // 탈퇴ㅗ 시점
+    private LocalDateTime withdrawnAt; // 탈퇴 시점
 
     @JdbcTypeCode(SqlTypes.TINYINT)    // DB 칸이 TINYINT라서 (LibraryHours.weekday와 같은 이유)
     private int failedLoginCount;       // 연속으로 틀린 횟수 0~5
 
     private LocalDateTime lockedUntil;  // 이 시각까지 이메일 로그인 잠금
+
+    // ===== 로그인 잠금 규칙 (NFR-08) =====
+    public static final int MAX_LOGIN_FAILS = 5;
+    public static final Duration LOCK_TIME = Duration.ofMinutes(5);
+
+    /* 이메일 가입 (API-AUTH-04). 검사는 SignupService가 끝낸 뒤에 부름 */
+    public static Member createLocal(String email, String encodedPassword, String nickname,
+            Gender gender, AgeGroup ageGroup, boolean pushAgreed, LocalDateTime now) {
+        Member m = new Member();
+        m.provider = Provider.LOCAL;
+        m.email = email;
+        m.password = encodedPassword;
+        m.nickname = nickname;
+        m.gender = gender;
+        m.ageGroup = ageGroup;
+        m.termsAgreedAt = now;
+        // 알림 동의(선택)를 안 했으면 알림 3개 다 끔 [제안]
+        m.pushEventEnabled = pushAgreed;
+        m.pushPopularEnabled = pushAgreed;
+        m.pushReviewEnabled = pushAgreed;
+        return m;
+    }
+
+    /* 지금 잠겨 있나 */
+    public boolean isLocked(LocalDateTime now) {
+        return lockedUntil != null && now.isBefore(lockedUntil);
+    }
+
+    /* 비밀번호 틀림 1번. 5번째면 5분 잠그고 횟수는 0으로 → true(방금 잠김) */
+    public boolean recordLoginFailure(LocalDateTime now) {
+        failedLoginCount++;
+        if (failedLoginCount >= MAX_LOGIN_FAILS) {
+            failedLoginCount = 0;
+            lockedUntil = now.plus(LOCK_TIME);
+            return true;
+        }
+        return false;
+    }
+
+    /* 로그인 성공: 틀린 기록 지우기 */
+    public void resetLoginFailures() {
+        failedLoginCount = 0;
+        lockedUntil = null;
+    }
 }
