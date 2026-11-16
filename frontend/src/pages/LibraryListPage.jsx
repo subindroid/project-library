@@ -4,6 +4,7 @@ import { getDistricts } from '../api/districtApi'
 import { searchLibraries } from '../api/libraryApi'
 import EmptyState from '../components/EmptyState'
 import LibraryName from '../components/LibraryName'
+import LibraryResultMap from '../components/LibraryResultMap'
 import PageHeader from '../components/PageHeader'
 import Skeleton from '../components/Skeleton'
 import { useToast } from '../context/ToastContext'
@@ -490,12 +491,8 @@ export default function LibraryListPage() {
             )}
           </>
         ) : (
-          // ⑩ 지도 자리
-          // TODO(지도 5.10): 카카오맵 + 결과 도서관 마커(API-LIB-02 /api/libraries/markers, 같은 조건), 처음 중심 = 내 위치(거부면 고른 구)
-          // TODO(지도): ⑪ 같은 좌표 도서관은 마커 하나 → 탭하면 작은 목록 → S3
-          <div className="mt-3 flex h-80 items-center justify-center rounded-lg bg-[#EEEEEE] text-sm text-[#9E9E9E]">
-            지도 준비 중 · 결과 {totalCount}곳
-          </div>
+         // ⑩⑪ 지도 (같은 조건으로 마커, 처음 중심 = 내 위치 / 없으면 결과가 다 보이게)
+          <LibraryResultMap params={searchParams} center={myLocation} />
         )}
       </>
     )
