@@ -36,12 +36,4 @@ class AuthRulesTest {
             assertThat(VerificationCode.generate()).matches("\\d{6}");
         }
     }
-
-    @Test
-    void 해시는_64글자이고_같은_코드면_맞다() {
-        String hash = VerificationCode.hash("482913");
-        assertThat(hash).hasSize(64);
-        assertThat(VerificationCode.matches("482913", hash)).isTrue();
-        assertThat(VerificationCode.matches("482914", hash)).isFalse();
-    }
 }

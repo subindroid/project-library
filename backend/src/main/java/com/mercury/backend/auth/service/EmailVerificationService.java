@@ -33,6 +33,7 @@ public class EmailVerificationService {
     private final EmailVerificationRepository verificationRepository;
     private final MemberService memberService;
     private final MailClient mailClient;
+    private final VerificationCodeHasher codeHasher;   // 11/18: 비밀 키 + 이메일 섞은 해시
     private final Clock clock;
 
     /* API-AUTH-10 코드 보내기 */
@@ -63,9 +64,9 @@ public class EmailVerificationService {
             throw new BusinessException(ErrorCode.RESEND_TOO_SOON, Map.of("retryAfterSeconds", waitSeconds));
         }
 
-        // 4) 새 코드 → 해시만 저장 (처음이면 새 줄, 아니면 덮어쓰기)
+        // 4) 새 코드 → 해시만 저장 (HMAC, 코드 원문은 저장 안 함) (처음이면 새 줄, 아니면 덮어쓰기)
         String code = VerificationCode.generate();
-        String codeHash = VerificationCode.hash(code);
+        String codeHash = codeHasher.hash(purpose, email, code);
         if (verification == null) {
             verification = verificationRepository.save(EmailVerification.create(email, purpose, codeHash, now));
         } else {
@@ -95,7 +96,7 @@ public class EmailVerificationService {
             throw new BusinessException(ErrorCode.CODE_EXPIRED);   // 10분 지남 또는 5번 틀림
         }
 
-        if (!VerificationCode.matches(code, verification.getCodeHash())) {
+        if (!codeHasher.matches(purpose, email, code, verification.getCodeHash())) {
             int remainingTries = verification.recordFailure();
             throw new BusinessException(ErrorCode.CODE_MISMATCH, Map.of("remainingTries", remainingTries));
         }
