@@ -130,6 +130,15 @@ public class Member extends BaseTimeEntity {
             this.profileImageUrl = kakaoImageUrl;
         }
     }
+    
+    /*
+     * 비밀번호 찾기로 새 비밀번호 저장 (API-AUTH-12)
+     * 잠금도 같이 풀어 줌: 5번 틀려 잠긴 사람이 비밀번호를 찾으러 오는 경우가 많아서 (API v2 AUTH-12)
+     */
+    public void changePassword(String encodedPassword) {
+        this.password = encodedPassword;
+        resetLoginFailures();
+    }
 
     /* 지금 잠겨 있나 */
     public boolean isLocked(LocalDateTime now) {

@@ -51,10 +51,10 @@ public class EmailVerificationService {
             throw new BusinessException(ErrorCode.EMAIL_DUPLICATED);
         }
 
-        // 2) 비밀번호 찾기인데 그런 회원 없음 → 보낸 척 200 (가입 여부를 못 알게, MEM-06). 저장·메일 없음
-        if (purpose == VerificationPurpose.PASSWORD_RESET && !memberExists) {
-            return toResponse(now.plus(EmailVerification.VALID_FOR), now.plus(EmailVerification.RESEND_GAP));
-        }
+        // 2) 비밀번호 찾기인데 그런 회원 없음 → 아래 3)·4)는 회원과 똑같이 하고, 메일만 안 보냄 (MEM-06)
+        //    11/18 고침: 전에는 저장 없이 200만 줘서, 60초 안에 다시 누르면 회원만 429가 나와 가입 여부가 드러났음
+        //    → 아무도 모르는 코드로 줄을 만들어 두면 429·"코드가 맞지 않아요"까지 회원과 똑같이 나옴
+        boolean sendMail = !(purpose == VerificationPurpose.PASSWORD_RESET && !memberExists);
 
         // 3) 60초 안에 또 → 429 + 몇 초 뒤에 되는지
         EmailVerification verification = verificationRepository.findByEmailAndPurpose(email, purpose).orElse(null);
@@ -65,6 +65,7 @@ public class EmailVerificationService {
         }
 
         // 4) 새 코드 → 해시만 저장 (HMAC, 코드 원문은 저장 안 함) (처음이면 새 줄, 아니면 덮어쓰기)
+        //    회원이 아니면 코드를 메일로 안 보내니 아무도 모름 → 이 줄로는 인증을 통과할 수 없음
         String code = VerificationCode.generate();
         String codeHash = codeHasher.hash(purpose, email, code);
         if (verification == null) {
@@ -74,7 +75,9 @@ public class EmailVerificationService {
         }
 
         // 5) 메일 보내기. 실패하면 MailClient가 502를 던지고 → 위 저장도 같이 취소(롤백)
-        mailClient.send(email, subject(purpose), body(code));
+        if (sendMail) {
+            mailClient.send(email, subject(purpose), body(code));
+        }
 
         return toResponse(verification.getExpiresAt(), verification.resendAvailableAt());
     }
