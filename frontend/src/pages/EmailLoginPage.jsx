@@ -99,7 +99,9 @@ export default function EmailLoginPage() {
         >
           이메일로 가입하기
         </Link>
-        {/* TODO(S17-2): [비밀번호 찾기 ›] — 비밀번호 바꾸기 API(수빈) 나오면 */}
+        <Link to="/login/password" className="text-sm text-[#616161]">
+          비밀번호 찾기 ›
+        </Link>
       </div>
     </div>
   )
