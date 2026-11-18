@@ -19,9 +19,9 @@ import lombok.extern.slf4j.Slf4j;
 
 /*
  * 카카오 로그인 진짜 구현 (카카오 개발자 문서 REST API, 11/18 확인)
- *  1. 인가 코드 받기  GET  <https://kauth.kakao.com/oauth/authorize>  (브라우저가 감)
- *  2. 토큰 받기       POST <https://kauth.kakao.com/oauth/token>      (서버가 부름, form 형식)
- *  3. 사용자 정보     GET  <https://kapi.kakao.com/v2/user/me>        (서버가 부름, Bearer 토큰)
+ *  ① 인가 코드 받기  GET  https://kauth.kakao.com/oauth/authorize  (브라우저가 감)
+ *  ② 토큰 받기       POST https://kauth.kakao.com/oauth/token      (서버가 부름, form 형식)
+ *  ③ 사용자 정보     GET  https://kapi.kakao.com/v2/user/me        (서버가 부름, Bearer 토큰)
  *
  * 설정 (application.properties, 값은 .env)
  *  external.kakao.rest-api-key   = REST API 키 = client_id (책 검색과 같은 키)
@@ -43,8 +43,8 @@ public class KakaoOAuthClient implements KakaoLoginClient {
             @Value("${external.kakao.rest-api-key:}") String restApiKey,
             @Value("${external.kakao.client-secret:}") String clientSecret,
             @Value("${external.kakao.redirect-uri}") String redirectUri,
-            @Value("${external.kakao.auth-base-url:<https://kauth.kakao.com>}") String authBaseUrl,
-            @Value("${external.kakao.api-base-url:<https://kapi.kakao.com>}") String apiBaseUrl) {
+            @Value("${external.kakao.auth-base-url:https://kauth.kakao.com}") String authBaseUrl,
+            @Value("${external.kakao.api-base-url:https://kapi.kakao.com}") String apiBaseUrl) {
         this.restApiKey = restApiKey;
         this.clientSecret = clientSecret;
         this.redirectUri = redirectUri;
@@ -57,7 +57,7 @@ public class KakaoOAuthClient implements KakaoLoginClient {
         this.restClient = RestClient.builder().requestFactory(factory).baseUrl(apiBaseUrl).build();
     }
 
-    /* 1. 브라우저를 보낼 카카오 로그인 주소 */
+    /* ① 브라우저를 보낼 카카오 로그인 주소 */
     @Override
     public String authorizeUrl(String state) {
         return UriComponentsBuilder.fromUriString(authBaseUrl + "/oauth/authorize")
@@ -69,7 +69,7 @@ public class KakaoOAuthClient implements KakaoLoginClient {
                 .toUriString();
     }
 
-    /* 2 + 3 */
+    /* ② + ③ */
     @Override
     public KakaoProfile fetchProfile(String code) {
         try {
