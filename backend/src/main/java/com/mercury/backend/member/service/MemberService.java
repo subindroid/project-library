@@ -6,6 +6,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.mercury.backend.member.domain.Member;
+import com.mercury.backend.member.domain.Provider;
 import com.mercury.backend.member.repository.MemberRepository;
 
 import lombok.RequiredArgsConstructor;
@@ -37,5 +38,11 @@ public class MemberService {
     @Transactional
     public Member register(Member member) {
         return memberRepository.save(member);
+    }
+
+    /* 탈퇴 안 한 카카오 회원을 카카오 회원번호로 찾기 (카카오 로그인) */
+    @Transactional(readOnly = true)
+    public Optional<Member> findActiveByKakaoId(String kakaoId) {
+        return memberRepository.findByProviderAndProviderId(Provider.KAKAO, kakaoId).filter(m -> !m.isWithdrawn());
     }
 }

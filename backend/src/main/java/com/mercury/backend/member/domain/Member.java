@@ -40,13 +40,13 @@ public class Member extends BaseTimeEntity {
     @Enumerated(EnumType.STRING)
     private Provider provider;
 
-    private String providerId;          // 카카오 회원번호 (이메일 회원은 null)
+    private String providerId; // 카카오 회원번호 (이메일 회원은 null)
 
-    private String email;               // 이메일 회원만, 탈퇴하면 null
+    private String email; // 이메일 회원만, 탈퇴하면 null
 
-    private String password;            // BCrypt 해시 ({bcrypt}$2a$...). 원래 비밀번호는 절대 저장 안 함
+    private String password; // BCrypt 해시 ({bcrypt}$2a$...). 원래 비밀번호는 절대 저장 안 함
 
-    private String nickname;            // 20자, 같은 닉네임 불가(UQ)
+    private String nickname; // 20자, 같은 닉네임 불가(UQ)
 
     @Enumerated(EnumType.STRING)
     private Gender gender;
@@ -55,15 +55,15 @@ public class Member extends BaseTimeEntity {
     private AgeGroup ageGroup;
 
     @Enumerated(EnumType.STRING)
-    private ProfileType profileType = ProfileType.HORONGI;     // DB DEFAULT 'HORONGI'
+    private ProfileType profileType = ProfileType.HORONGI; // DB DEFAULT 'HORONGI'
 
-    @Column(columnDefinition = "CHAR(7)")                        // DB가 CHAR(7)이라 (없으면 validate가 VARCHAR를 기대)
-    private String profileColor;        // "#FFB84D"
+    @Column(columnDefinition = "CHAR(7)") // DB가 CHAR(7)이라 (없으면 validate가 VARCHAR를 기대)
+    private String profileColor; // "#FFB84D"
 
     private String profileImageUrl;
 
     @Enumerated(EnumType.STRING)
-    private Role role = Role.USER;                               // DB DEFAULT 'USER'
+    private Role role = Role.USER; // DB DEFAULT 'USER'
 
     private LocalDateTime termsAgreedAt; // 약관 동의 시점
 
@@ -71,13 +71,13 @@ public class Member extends BaseTimeEntity {
     private boolean pushPopularEnabled = true;
     private boolean pushReviewEnabled = true;
 
-    private boolean withdrawn;          // 탈퇴여부 (기본 false)
+    private boolean withdrawn; // 탈퇴여부 (기본 false)
     private LocalDateTime withdrawnAt; // 탈퇴 시점
 
-    @JdbcTypeCode(SqlTypes.TINYINT)    // DB 칸이 TINYINT라서 (LibraryHours.weekday와 같은 이유)
-    private int failedLoginCount;       // 연속으로 틀린 횟수 0~5
+    @JdbcTypeCode(SqlTypes.TINYINT) // DB 칸이 TINYINT라서 (LibraryHours.weekday와 같은 이유)
+    private int failedLoginCount; // 연속으로 틀린 횟수 0~5
 
-    private LocalDateTime lockedUntil;  // 이 시각까지 이메일 로그인 잠금
+    private LocalDateTime lockedUntil; // 이 시각까지 이메일 로그인 잠금
 
     // ===== 로그인 잠금 규칙 (NFR-08) =====
     public static final int MAX_LOGIN_FAILS = 5;
@@ -99,6 +99,36 @@ public class Member extends BaseTimeEntity {
         m.pushPopularEnabled = pushAgreed;
         m.pushReviewEnabled = pushAgreed;
         return m;
+    }
+
+    /*
+     * 카카오 가입 (API-AUTH-03). 검사는 KakaoAuthService가 끝낸 뒤에 부름
+     * email·password 없음. 카카오 사진이 있으면 프로필 = KAKAO, 없으면 기본 호롱이 [제안: API v2 AUTH-03]
+     */
+    public static Member createKakao(String kakaoId, String kakaoImageUrl, String nickname,
+            Gender gender, AgeGroup ageGroup, boolean pushAgreed, LocalDateTime now) {
+        Member m = new Member();
+        m.provider = Provider.KAKAO;
+        m.providerId = kakaoId;
+        m.nickname = nickname;
+        m.gender = gender;
+        m.ageGroup = ageGroup;
+        m.termsAgreedAt = now;
+        if (kakaoImageUrl != null) {
+            m.profileType = ProfileType.KAKAO;
+            m.profileImageUrl = kakaoImageUrl;
+        }
+        m.pushEventEnabled = pushAgreed;
+        m.pushPopularEnabled = pushAgreed;
+        m.pushReviewEnabled = pushAgreed;
+        return m;
+    }
+
+    /* 카카오 로그인할 때마다: 프로필이 KAKAO면 사진 주소를 최신으로 (내가 고른 호롱이·내 사진이면 안 건드림) */
+    public void updateKakaoImage(String kakaoImageUrl) {
+        if (profileType == ProfileType.KAKAO && kakaoImageUrl != null) {
+            this.profileImageUrl = kakaoImageUrl;
+        }
     }
 
     /* 지금 잠겨 있나 */
