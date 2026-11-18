@@ -130,7 +130,7 @@ export default function EmailSignupPage() {
     e.preventDefault()
     if (!canNext) return
     setSignupDraft({ email: email.trim(), password })
-    navigate('/signup/info', { state: { from } })
+    navigate('/signup/extra', { state: { from } })
   }
 
   const sendLabel = secondsLeft > 0 ? `${secondsLeft}초 뒤` : codeSent ? '코드 다시 받기' : '코드 받기'
@@ -225,6 +225,7 @@ export default function EmailSignupPage() {
           id="signup-password"
           type="password"
           autoComplete="new-password"
+          maxLength={64}
           placeholder="8자 이상, 영문+숫자"
           value={password}
           onChange={(e) => setPassword(e.target.value)}
@@ -247,6 +248,7 @@ export default function EmailSignupPage() {
           id="signup-password2"
           type="password"
           autoComplete="new-password"
+          maxLength={64}
           placeholder="비밀번호 다시 입력"
           value={password2}
           onChange={(e) => setPassword2(e.target.value)}

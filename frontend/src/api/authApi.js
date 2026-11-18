@@ -18,3 +18,6 @@ export const verifyEmailCode = (email, purpose, code) =>
 
 // API-AUTH-04 가입 마무리 (S17-1 이메일·비밀번호 + S7 정보 한 번에) → 응답 = 내 정보
 export const signup = (body) => client.post('/auth/signup', body)
+
+// API-AUTH-03 카카오 가입 마무리 (이메일 가입에서 email·password 뺀 것) → 응답 = 내 정보
+export const kakaoSignup = (body) => client.post('/auth/kakao/signup', body)
