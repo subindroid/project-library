@@ -14,6 +14,7 @@ import EventDetailPage from './pages/EventDetailPage'
 import LoginPage from './pages/LoginPage'
 import EmailLoginPage from './pages/EmailLoginPage'
 import EmailSignupPage from './pages/EmailSignupPage'
+import PasswordResetPage from './pages/PasswordResetPage'
 import SignupInfoPage from './pages/SignupInfoPage'
 import SignupWelcomePage from './pages/SignupWelcomePage'
 
@@ -57,6 +58,7 @@ const router = createBrowserRouter([
 
       { path: 'login', element: <LoginPage /> },                     // S6
       { path: 'login/email', element: <EmailLoginPage /> },
+      { path: 'login/password', element: <PasswordResetPage /> },    // S17-2·S17-3
       { path: 'signup/email', element: <EmailSignupPage /> },        // S17-1          // S17
       { path: 'signup/extra', element: <SignupInfoPage /> },         // S7 (카카오 서버가 이 주소로 보냄, #47)
       { path: 'signup/welcome', element: <SignupWelcomePage /> },    // S7-1

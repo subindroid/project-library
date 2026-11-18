@@ -5,6 +5,8 @@ import EmptyState from '../components/EmptyState'
 import LibraryName from '../components/LibraryName'
 import PageHeader from '../components/PageHeader'
 import Popup from '../components/Popup'
+import LoginRequiredPopup from '../components/LoginRequiredPopup'
+import { useAuth } from '../context/AuthContext'
 import Skeleton from '../components/Skeleton'
 import { useToast } from '../context/ToastContext'
 import { getStatusText, getTodayHours } from '../utils/libraryStatus'
@@ -16,10 +18,6 @@ const LIBRARY_TYPE_LABEL = { PUBLIC: '공공도서관', SMALL: '작은도서관'
 const SOURCE_LABEL = { SEOUL: '서울 열린데이터', D4L: '도서관 정보나루', MANUAL: '직접 입력' }
 const TARGET_LABEL = { CHILD: '어린이', ADULT: '성인', BOTH: '누구나' }
 const WEEKDAY_KO = ['일', '월', '화', '수', '목', '금', '토']
-
-// TODO(로그인 5.5): 로그인 기능 생기면 진짜 로그인 상태로 바꾸기
-const isLoggedIn = true
-
 // TODO(위치): 기기 위치 + library.lat/lng로 계산. 위치 거부면 null → 거리 숨김 (SB S3 11/4)
 const distanceKm = null
 
@@ -74,6 +72,7 @@ export default function LibraryDetailPage() {
   const [removePopupOpen, setRemovePopupOpen] = useState(false)
   const navigate = useNavigate()
   const showToast = useToast()
+  const { me } = useAuth()
 
   // 화면이 뜰 때 + id나 reloadKey가 바뀔 때 서버에 물어봄
   useEffect(() => {
@@ -108,8 +107,9 @@ export default function LibraryDetailPage() {
   }
 
   const handleStarClick = () => {
-    if (!isLoggedIn) {
-      // TODO(로그인 5.5): 로그인하고 돌아오면 즐겨찾기 자동 완료 (노출 정책)
+    if (me === undefined) return // 로그인 확인 중엔 잠깐 무시
+    if (me === null) {
+      // TODO(5.7): 로그인하고 돌아오면 즐겨찾기 자동 완료 (노출 정책)
       setLoginPopupOpen(true)
       return
     }
@@ -263,15 +263,8 @@ export default function LibraryDetailPage() {
         )}
       </div>
 
-      <Popup
-        open={loginPopupOpen}
-        icon="🔒"
-        message={'즐겨찾기는 로그인하면 쓸 수 있어요\n로그인 화면으로 이동할까요?'}
-        cancelLabel="다음에"
-        confirmLabel="로그인하기"
-        onCancel={() => setLoginPopupOpen(false)}
-        onConfirm={() => navigate('/login')}
-      />
+      <LoginRequiredPopup open={loginPopupOpen} subject="즐겨찾기는" onClose={() => setLoginPopupOpen(false)} />
+      
       <Popup
         open={removePopupOpen}
         message="즐겨찾기를 해제할까요?"

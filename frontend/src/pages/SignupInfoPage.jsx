@@ -5,6 +5,7 @@ import PageHeader from '../components/PageHeader'
 import { useAuth } from '../context/AuthContext'
 import { useToast } from '../context/ToastContext'
 import { clearSignupDraft, getSignupDraft } from '../utils/signupDraft'
+import { peekReturnTo } from '../utils/returnTo'
 
 // 연령대 글자 → API 값 (S2 DAY_PARAMS와 같은 방식, 퀴즈 5). 객체 순서 = 드롭다운 순서
 const AGE_GROUPS = {
@@ -49,7 +50,7 @@ export default function SignupInfoPage() {
   const kakaoNickname = searchParams.get('nickname')
   const isKakao = kakaoNickname !== null
   const [draft] = useState(getSignupDraft) // { email, password } 또는 null
-  const from = location.state?.from ?? '/'
+  const from = location.state?.from ?? peekReturnTo() ?? '/' // 카카오는 서버가 보내서 state가 없음 → 맡겨 둔 주소
 
   const [nickname, setNickname] = useState(kakaoNickname ?? '')
   // 카카오 닉네임이 규칙에 안 맞으면 처음부터 안내 (문구표 11/16)

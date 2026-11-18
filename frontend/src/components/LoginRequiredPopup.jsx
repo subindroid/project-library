@@ -1,0 +1,25 @@
+import { useLocation, useNavigate } from 'react-router-dom'
+import Popup from './Popup'
+
+// 로그인 필요 팝업 (SB S6 ⑥~⑧, 문구표 LOGIN_REQUIRED)
+// subject = 조사까지: "즐겨찾기는", "마이페이지는" (퀴즈 6)
+export default function LoginRequiredPopup({ open, subject, onClose }) {
+  const navigate = useNavigate()
+  const location = useLocation()
+
+  return (
+    <Popup
+      open={open}
+      icon="🔒"
+      message={`${subject} 로그인하면 쓸 수 있어요\n로그인 화면으로 이동할까요?`}
+      cancelLabel="다음에"
+      confirmLabel="로그인하기"
+      onCancel={onClose}
+      onConfirm={() => {
+        onClose()
+        // 지금 주소를 from으로 → 로그인하고 여기로 돌아옴 (퀴즈 9)
+        navigate('/login', { state: { from: location.pathname + location.search } })
+      }}
+    />
+  )
+}

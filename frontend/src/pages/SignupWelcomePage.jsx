@@ -1,5 +1,6 @@
 import { Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
+import { clearReturnTo } from '../utils/returnTo'
 
 // S7-1 가입 완료: 기뻐하는 호롱이 + 환영 문구 + [시작하기] → 원래 화면
 export default function SignupWelcomePage() {
@@ -24,7 +25,10 @@ export default function SignupWelcomePage() {
       </p>
       <button
         type="button"
-        onClick={() => navigate(from, { replace: true })}
+        onClick={() => {
+          clearReturnTo() // 다 썼으니 비움
+          navigate(from, { replace: true })
+        }}
         className="h-12 w-full rounded-lg bg-[#212121] text-sm font-bold text-white"
       >
         시작하기

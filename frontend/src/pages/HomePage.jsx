@@ -6,6 +6,7 @@ import EventSummaryCard from '../components/home/EventSummaryCard'
 import RecommendCard from '../components/home/RecommendCard'
 import BookSection from '../components/home/BookSection'
 import RecentReviews from '../components/home/RecentReviews'
+import { useAuth } from '../context/AuthContext'
 
 // TODO(API): 공지 API 생기면 진짜 최신 공지 제목으로 바꾸기
 const notice = '서로 서비스 오픈 안내'
@@ -14,8 +15,6 @@ const openLibraryCount = 12
 const hoursBaseDate = '2026.11.09'
 // TODO(API): 행사 API 생기면 이번 주 행사 수로 바꾸기
 const weeklyEventCount = 6
-// TODO(API): 로그인(5.5) 생기면 진짜 로그인 여부로 바꾸기
-const isLoggedIn = false
 // TODO(API): 책 API 생기면 진짜 인기 · 급상승 목록으로 바꾸기
 const popularBooks = [
   { isbn: 'test-p1', title: '인기 책 제목 1', author: '저자 1' },
@@ -35,6 +34,8 @@ const recentReviews = [
 ]
 // S1 홈 (첫 버전: 비회원 화면 기준, 가짜 데이터)
 export default function HomePage() {
+  const { me } = useAuth()
+  const isLoggedIn = Boolean(me) // 회원이면 '방금 올라온 리뷰' 보임
   return (
     <div>
       <HomeHeader />

@@ -21,3 +21,6 @@ export const signup = (body) => client.post('/auth/signup', body)
 
 // API-AUTH-03 카카오 가입 마무리 (이메일 가입에서 email·password 뺀 것) → 응답 = 내 정보
 export const kakaoSignup = (body) => client.post('/auth/kakao/signup', body)
+
+// API-AUTH-12 비밀번호 찾기 마지막: 새 비밀번호 저장 (인증한 이메일만, 로그인은 안 시킴)
+export const resetPassword = (email, newPassword) => client.post('/auth/password-reset', { email, newPassword })
