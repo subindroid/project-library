@@ -4,6 +4,7 @@ import { login } from '../api/authApi'
 import PageHeader from '../components/PageHeader'
 import { useAuth } from '../context/AuthContext'
 import { useToast } from '../context/ToastContext'
+import { clearReturnTo } from '../utils/returnTo'
 
 // 칸 아래에 보여 줄 오류 (문구표: 서버 문구 그대로). 나머지 오류는 토스트
 const INLINE_CODES = ['LOGIN_FAILED', 'LOGIN_LOCKED']
@@ -33,7 +34,8 @@ export default function EmailLoginPage() {
     setSubmitting(true)
     setErrorText('')
     login(email.trim(), password)
-      .then((me) => {
+        .then((me) => {
+        clearReturnTo() // 카카오에서 뒤로 나왔을 때 남은 주소 지움 → 홈에서 엉뚱한 화면으로 안 튀게 (#50 리뷰)
         setMe(me) // 앱 전체에 "로그인함" 알림
         navigate(from, { replace: true }) // 뒤로 가기로 로그인 화면에 다시 안 오게
       })
