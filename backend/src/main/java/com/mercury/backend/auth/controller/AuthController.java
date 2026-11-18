@@ -14,6 +14,7 @@ import com.mercury.backend.auth.dto.EmailCodeSendResponse;
 import com.mercury.backend.auth.dto.EmailCodeVerifyRequest;
 import com.mercury.backend.auth.dto.EmailCodeVerifyResponse;
 import com.mercury.backend.auth.dto.LoginRequest;
+import com.mercury.backend.auth.dto.PasswordResetRequest;
 import com.mercury.backend.auth.dto.SignupRequest;
 import com.mercury.backend.auth.service.EmailAuthService;
 import com.mercury.backend.auth.service.EmailCheckService;
@@ -24,6 +25,7 @@ import com.mercury.backend.global.common.ApiResponse;
 import com.mercury.backend.member.domain.Member;
 import com.mercury.backend.member.dto.MeResponse;
 import com.mercury.backend.member.service.NicknameService;
+import com.mercury.backend.auth.dto.PasswordResetRequest;
 
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
@@ -91,6 +93,18 @@ public class AuthController {
         Member member = emailAuthService.login(request.email(), request.password());
         sessionLoginService.login(member, httpRequest, httpResponse);
         return ApiResponse.ok(MeResponse.from(member));
+    }
+
+    /* API-AUTH-12 POST /api/auth/password-reset 새 비밀번호 저장 (로그인은 안 시킴 → 화면이 S6로) */
+    @PostMapping("/api/auth/password-reset")
+    public ApiResponse<Void> resetPassword(@Valid @RequestBody PasswordResetRequest request,
+            HttpSession session) {
+        String verifiedEmail = VerifiedEmailSession.get(session, VerificationPurpose.PASSWORD_RESET);
+
+        emailAuthService.resetPassword(request, verifiedEmail);
+
+        VerifiedEmailSession.clear(session, VerificationPurpose.PASSWORD_RESET);   // 다 썼으니 지움
+        return ApiResponse.ok(null);
     }
 
     /* API-AUTH-06 POST /api/auth/logout 로그아웃 (회원만: SecurityConfig에 한 줄) */

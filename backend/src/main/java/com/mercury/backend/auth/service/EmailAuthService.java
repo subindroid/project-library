@@ -12,6 +12,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.mercury.backend.auth.domain.EmailVerification;
 import com.mercury.backend.auth.domain.VerificationPurpose;
+import com.mercury.backend.auth.dto.PasswordResetRequest;
 import com.mercury.backend.auth.dto.SignupRequest;
 import com.mercury.backend.auth.repository.EmailVerificationRepository;
 import com.mercury.backend.global.config.TimeConfig;
@@ -22,6 +23,7 @@ import com.mercury.backend.member.domain.Gender;
 import com.mercury.backend.member.domain.Member;
 import com.mercury.backend.member.service.MemberService;
 import com.mercury.backend.member.service.NicknameService;
+import com.mercury.backend.auth.dto.PasswordResetRequest;
 
 import lombok.RequiredArgsConstructor;
 
@@ -132,6 +134,38 @@ public class EmailAuthService {
 
         member.resetLoginFailures();
         return member;
+    }
+    
+    /*
+     * API-AUTH-12 비밀번호 찾기 → 새 비밀번호 저장
+     * 검사 순서 (API v2): ① 인증한 이메일 맞나(PASSWORD_RESET, 30분 안) ② 새 비밀번호 모양
+     * 통과하면 비밀번호 덮어쓰기 + 잠금 풀기 → 인증 줄 삭제. 로그인은 안 시킴 (화면이 S6로)
+     * verifiedEmailInSession: 이 브라우저가 PASSWORD_RESET 코드를 맞힌 이메일. 없으면 null
+     */
+    @Transactional
+    public void resetPassword(PasswordResetRequest request, String verifiedEmailInSession) {
+        String email = EmailRules.normalize(request.email());
+        LocalDateTime now = LocalDateTime.now(clock).truncatedTo(ChronoUnit.SECONDS);
+
+        // ① 가입 때와 같은 확인: 세션의 이메일과 같고 + DB에 30분 안에 인증한 기록
+        if (verifiedEmailInSession == null || !verifiedEmailInSession.equals(email)) {
+            throw new BusinessException(ErrorCode.EMAIL_NOT_VERIFIED);
+        }
+        EmailVerification verification = verificationRepository
+                .findByEmailAndPurpose(email, VerificationPurpose.PASSWORD_RESET)
+                .filter(v -> v.isVerifiedWithin(now, VERIFIED_VALID_FOR))
+                .orElseThrow(() -> new BusinessException(ErrorCode.EMAIL_NOT_VERIFIED));
+        // 인증한 뒤에 탈퇴했을 수도 (회원이 아니면 코드 확인을 통과할 수 없어서 보통은 여기 안 옴)
+        Member member = memberService.findActiveByEmail(email)
+                .orElseThrow(() -> new BusinessException(ErrorCode.EMAIL_NOT_VERIFIED));
+
+        // ② 비밀번호 8~64자, 영문+숫자 (가입과 같은 규칙, 11/18 결정 그대로)
+        if (!PasswordRules.isValid(request.newPassword())) {
+            throw invalid("newPassword");
+        }
+
+        member.changePassword(passwordEncoder.encode(request.newPassword()));   // 바뀐 값은 트랜잭션 끝날 때 UPDATE
+        verificationRepository.delete(verification);   // 다 쓴 인증 줄은 지움
     }
 
     private static BusinessException invalid(String field) {
