@@ -47,7 +47,7 @@ class KakaoSessionTest {
     void 가입_대기는_바이트로_바꿀_수_있다_세션_DB_저장용() throws IOException {
         // 배포 때 Spring Session JDBC는 세션 값을 바이트로 바꿔 DB에 넣음 → Serializable이 아니면 오류
         try (ObjectOutputStream out = new ObjectOutputStream(new ByteArrayOutputStream())) {
-            out.writeObject(new KakaoSession.Pending("123", "a", "<https://k.kakaocdn.net/p.jpg>"));
+            out.writeObject(new KakaoSession.Pending("123", "a", "https://k.kakaocdn.net/p.jpg"));
         }
     }
 }
