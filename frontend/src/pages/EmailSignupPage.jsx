@@ -211,11 +211,22 @@ export default function EmailSignupPage() {
             </button>
           )}
         </div>
-        {verified && <p className="text-xs text-[#2E7D32]">✓ 인증됐어요</p>}
-        {!verified && codeError && <p className="text-xs text-[#D32F2F]">{codeError}</p>}
-        {!verified && !codeError && codeSent && (
-          <p className="text-xs text-[#9E9E9E]">입력한 이메일로 인증 코드를 보냈어요 · 10분 동안 유효</p>
-        )}
+                {/* 문구 자리 고정 + 순서: 인증됨 → 오류 → 6자리 다 침(아직 안 누름) → 보낸 안내 (수빈 리뷰 제안, 11/18) */}
+        <p
+          className={`min-h-4 text-xs ${
+            verified ? 'text-[#2E7D32]' : codeError ? 'text-[#D32F2F]' : 'text-[#9E9E9E]'
+          }`}
+        >
+          {verified
+            ? '✓ 인증됐어요'
+            : codeError ||
+              (code.length === 6
+                ? '[인증 완료]를 눌러 주세요'
+                : codeSent
+                  ? '입력한 이메일로 인증 코드를 보냈어요 · 10분 동안 유효'
+                  : '')}
+        </p>
+        
 
         {/* ⑦ 비밀번호 + 규칙 */}
         <label className={labelClass} htmlFor="signup-password">
