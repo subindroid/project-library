@@ -140,6 +140,11 @@ public class Member extends BaseTimeEntity {
         resetLoginFailures();
     }
 
+    /* 관리자가 역할 바꾸기 (API-ADM-23). 자기 자신 검사는 MemberAdminService가 먼저 함 */
+    public void changeRole(Role role) {
+        this.role = role;
+    }
+
     /* 지금 잠겨 있나 */
     public boolean isLocked(LocalDateTime now) {
         return lockedUntil != null && now.isBefore(lockedUntil);
