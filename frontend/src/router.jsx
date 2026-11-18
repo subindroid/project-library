@@ -13,6 +13,7 @@ import EventDetailPage from './pages/EventDetailPage'
 // 로그인 · 가입
 import LoginPage from './pages/LoginPage'
 import EmailLoginPage from './pages/EmailLoginPage'
+import EmailSignupPage from './pages/EmailSignupPage'
 import SignupInfoPage from './pages/SignupInfoPage'
 
 // 추천
@@ -54,7 +55,8 @@ const router = createBrowserRouter([
       { path: 'events/:id', element: <EventDetailPage /> },          // S5
 
       { path: 'login', element: <LoginPage /> },                     // S6
-      { path: 'login/email', element: <EmailLoginPage /> },          // S17
+      { path: 'login/email', element: <EmailLoginPage /> },
+      { path: 'signup/email', element: <EmailSignupPage /> },        // S17-1          // S17
       { path: 'signup/info', element: <SignupInfoPage /> },          // S7
 
       { path: 'recommend', element: <RecommendPage /> },             // S9-0 · S9
