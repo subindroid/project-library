@@ -4,12 +4,14 @@ import { RouterProvider } from 'react-router-dom'
 import router from './router'
 import './index.css'
 import ToastProvider from './components/ToastProvider'
-import './index.css'
+import AuthProvider from './components/AuthProvider'
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>
- <ToastProvider>
-      <RouterProvider router={router} />
-    </ToastProvider>  
-    </StrictMode>,
+    <ToastProvider>
+      <AuthProvider>
+        <RouterProvider router={router} />
+      </AuthProvider>
+    </ToastProvider>
+  </StrictMode>,
 )
