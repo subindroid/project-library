@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react'
-import { Outlet } from 'react-router-dom'
+import { Outlet, useLocation, useNavigate } from 'react-router-dom'
+import { useAuth } from './context/AuthContext'
+import { clearReturnTo, peekReturnTo } from './utils/returnTo'
 import BottomTab from './components/BottomTab'
 import Splash from './components/Splash'
 import { getHealth } from './api/healthApi'
@@ -17,6 +19,19 @@ export default function App() {
   // [11/12] 이 탭에서 이미 봤나 (앱 켤 때 한 번만 확인)
   const [alreadyShown] = useState(() => sessionStorage.getItem(SPLASH_SHOWN_KEY) === 'true')
   const showToast = useToast()
+  const { me } = useAuth()
+  const location = useLocation()
+  const navigate = useNavigate()
+
+  // 카카오 로그인(기존 회원)은 서버가 홈('/')으로 보냄 → 맡겨 둔 원래 주소로 (SB S6 ③, 11/18)
+  // 처음 가입하는 사람은 /signup/extra로 오니까 여기선 안 꺼냄 (S7-1 [시작하기]에서 씀)
+  useEffect(() => {
+    if (!me || location.pathname !== '/') return
+    const to = peekReturnTo()
+    if (!to) return
+    clearReturnTo()
+    if (to !== '/') navigate(to, { replace: true })
+  }, [me, location.pathname, navigate])
 
   // 3초 세기
   useEffect(() => {
