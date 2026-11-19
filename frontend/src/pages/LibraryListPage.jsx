@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { getDistricts } from '../api/districtApi'
 import { searchLibraries } from '../api/libraryApi'
+import Chip from '../components/Chip'
 import EmptyState from '../components/EmptyState'
 import LibraryName from '../components/LibraryName'
 import LibraryResultMap from '../components/LibraryResultMap'
@@ -154,23 +155,6 @@ function buildSearchParams({ keyword, nowOpen, nearMe, publicOnly, day, time, di
     params.radiusKm = NEAR_ME_RADIUS_KM
   }
   return params
-}
-
-// 켜짐/꺼짐 칩 (S2 ③)
-function Chip({ on, onClick, disabled = false, children }) {
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      disabled={disabled}
-      aria-pressed={on}
-      className={`h-9 rounded-full px-3 text-sm disabled:opacity-60 ${
-        on ? 'bg-[#212121] text-white' : 'border border-[#D9D9D9] bg-white text-[#212121]'
-      }`}
-    >
-      {children}
-    </button>
-  )
 }
 
 // 드롭다운 (S2 ④). options = [{ value, label }] (구는 value=코드, label=이름)
