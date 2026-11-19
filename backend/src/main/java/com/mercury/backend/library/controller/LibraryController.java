@@ -1,5 +1,6 @@
 package com.mercury.backend.library.controller;
 
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -11,6 +12,7 @@ import com.mercury.backend.library.dto.LibraryDetailResponse;
 import com.mercury.backend.library.dto.LibrarySearchCondition;
 import com.mercury.backend.library.dto.LibrarySummaryResponse;
 import com.mercury.backend.library.service.LibraryQueryService;
+import com.mercury.backend.member.service.FavoriteService;
 
 import lombok.RequiredArgsConstructor;
 
@@ -23,6 +25,7 @@ import com.mercury.backend.library.dto.LibraryMarkerResponse;
 public class LibraryController {
 
     private final LibraryQueryService libraryQueryService;
+    private final FavoriteService favoriteService;      // 5.7: 상세의 favorite 값
 
     /* API-LIB-01 GET /api/libraries?keyword=&district=&days=&from=&to=&quick=&type=&lat=&lng=&radiusKm=&sort=&page=&size= */
     @GetMapping("/api/libraries")
@@ -37,9 +40,14 @@ public class LibraryController {
         return ApiResponse.ok(libraryQueryService.getMarkers(condition));
     }
 
-    /* API-LIB-03 GET /api/libraries/{id} 도서관 상세 */
+    /*
+     * API-LIB-03 GET /api/libraries/{id} 도서관 상세
+     * 누구나 볼 수 있음. 로그인했으면 memberId가 들어와서 favorite(즐겨찾기 별)을 채움, 비로그인이면 null → false
+     */
     @GetMapping("/api/libraries/{id}")
-    public ApiResponse<LibraryDetailResponse> getLibrary(@PathVariable Long id) {
-        return ApiResponse.ok(libraryQueryService.getLibrary(id));
+    public ApiResponse<LibraryDetailResponse> getLibrary(@PathVariable Long id,
+            @AuthenticationPrincipal Long memberId) {
+        boolean favorite = favoriteService.isFavorite(memberId, id);
+        return ApiResponse.ok(libraryQueryService.getLibrary(id, favorite));
     }
 }

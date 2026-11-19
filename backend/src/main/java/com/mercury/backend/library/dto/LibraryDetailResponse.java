@@ -40,7 +40,7 @@ public record LibraryDetailResponse(
         String hoursRaw,
         String closedText,          // 휴관일 원문
         boolean holdingsAvailable,  // 소장 조회 가능 (D4L·NLK CONFIRMED 연결 있음)
-        boolean favorite,           // TODO(5.7 즐겨찾기): 지금은 항상 false
+        boolean favorite,           // 로그인한 회원이 즐겨찾기했나. 비로그인이면 false (5.7)
         List<UpcomingEvent> upcomingEvents,  // TODO(5.6 행사): 지금은 항상 []
         OffsetDateTime updatedAt    // 정보 기준 시각 (NFR-06), +09:00
 ) {
@@ -57,7 +57,7 @@ public record LibraryDetailResponse(
     public record UpcomingEvent(Long id, String title, LocalDate startDate, LocalDate endDate, String timeText) {}
 
     public static LibraryDetailResponse of(Library library, List<LibraryHours> hours, Boolean openNow,
-            boolean holdingsAvailable) {
+            boolean holdingsAvailable, boolean favorite) {
         return new LibraryDetailResponse(
                 library.getId(),
                 library.getName(),
@@ -79,7 +79,7 @@ public record LibraryDetailResponse(
                 library.getHoursRaw(),
                 library.getClosedRaw(),
                 holdingsAvailable,
-                false,
+                favorite,
                 List.of(),
                 library.getUpdatedAt().atZone(TimeConfig.SEOUL).toOffsetDateTime());
     }

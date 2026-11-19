@@ -46,7 +46,8 @@ public record LibrarySummaryResponse(
                 library.isHoursParseOk());
     }
 
-    private static String todayHours(List<LibraryHours> hours, int today) {
+    /* 오늘 운영시간 글자. 즐겨찾기 목록도 같이 씀(LibraryQueryService.getOpenInfo) */
+    public static String todayHours(List<LibraryHours> hours, int today) {
         String text = hours.stream()
                 .filter(h -> h.getWeekday() == today)
                 .map(h -> LibraryDetailResponse.format(h.getOpenTime()) + "~" + LibraryDetailResponse.format(h.getCloseTime()))
