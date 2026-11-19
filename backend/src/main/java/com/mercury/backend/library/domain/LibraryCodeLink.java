@@ -2,6 +2,9 @@ package com.mercury.backend.library.domain;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Objects;
 
 import com.mercury.backend.global.common.BaseTimeEntity;
 
@@ -69,4 +72,78 @@ public class LibraryCodeLink extends BaseTimeEntity { // 외부 코드 하나 = 
     private LocalDateTime confirmedAt;
 
     private Long updatedBy;
+
+        /*
+     * [5.2b] R4: 처음 보는 서울 일련번호 → 후보(SUGGESTED + NEW_CODE)로만 올려요
+     * 도서관(library_id)은 비워 둬요: 관리자가 승인할 때 붙이거나 새 도서관을 만들어요(ADM-03)
+     * matchMethod = 비슷한 도서관을 어떻게 찾았나(NAME/COORD), 못 찾았으면 MANUAL(사람이 직접)
+     */
+    public static LibraryCodeLink newSeoulCode(String seqNo, MatchMethod matchMethod, String extName, String extAddress,
+            BigDecimal extLat, BigDecimal extLng, String extDetail, LocalDateTime now) {
+        LibraryCodeLink link = new LibraryCodeLink();
+        link.source = ExternalSource.SEOUL;
+        link.sourceCode = seqNo;
+        link.status = LinkStatus.SUGGESTED;
+        link.reviewReason = ReviewReason.NEW_CODE;
+        link.matchMethod = matchMethod;
+        link.extName = extName;
+        link.extAddress = extAddress;
+        link.extLat = extLat;
+        link.extLng = extLng;
+        link.extDetail = extDetail;
+        link.lastSeenAt = now;
+        return link;
+    }
+
+    /*
+     * [5.2b] R4: 이번 수집 값을 ext_*에 적고, 지난번과 달라진 칸 이름을 돌려줘요
+     * 지난번 값이 없으면(처음 수집) 비교하지 않아요 → 첫 수집 때 1,316곳이 전부 CHANGED가 되지 않게
+     * 바뀐 게 있으면 review_reason = CHANGED (연결은 그대로)
+     */
+    public List<String> recordSeen(String extName, String extAddress, BigDecimal extLat, BigDecimal extLng,
+            String extDetail, String prevDistrictCode, String districtCode, LocalDateTime now) {
+        List<String> changed = new ArrayList<>();
+        if (this.extName != null && !Objects.equals(this.extName, extName)) {
+            changed.add("이름");
+        }
+        if (this.extAddress != null && !Objects.equals(this.extAddress, extAddress)) {
+            changed.add("주소");
+        }
+        if ((this.extLat != null || this.extLng != null) && !(sameNumber(this.extLat, extLat) && sameNumber(this.extLng, extLng))) {
+            changed.add("좌표");
+        }
+        if (prevDistrictCode != null && !Objects.equals(prevDistrictCode, districtCode)) {
+            changed.add("구");
+        }
+        this.extName = extName;
+        this.extAddress = extAddress;
+        this.extLat = extLat;
+        this.extLng = extLng;
+        this.extDetail = extDetail;
+        this.lastSeenAt = now;
+        if (!changed.isEmpty() && this.status == LinkStatus.CONFIRMED) {
+            this.reviewReason = ReviewReason.CHANGED;
+        }
+        return changed;
+    }
+
+    /* [5.2b] R10: 이번 수집에 안 나옴 */
+    public void markMissing() {
+        this.reviewReason = ReviewReason.MISSING;
+    }
+
+    /* [5.2b] R10: 다시 나옴 → 사유 지우기 */
+    public void clearMissing() {
+        if (this.reviewReason == ReviewReason.MISSING) {
+            this.reviewReason = null;
+        }
+    }
+
+    /* 37.5000000과 37.5는 같은 수 (DB에서 읽으면 소수 7자리라 equals로는 다르게 나옴) */
+    private static boolean sameNumber(BigDecimal a, BigDecimal b) {
+        if (a == null || b == null) {
+            return a == b;
+        }
+        return a.compareTo(b) == 0;
+    }
 }
