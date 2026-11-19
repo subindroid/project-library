@@ -1,0 +1,26 @@
+package com.mercury.backend.member.repository;
+
+import java.util.List;
+
+import org.springframework.data.jpa.repository.EntityGraph;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
+
+import com.mercury.backend.member.domain.FavoriteLibrary;
+
+public interface FavoriteLibraryRepository extends JpaRepository<FavoriteLibrary, Long> {
+
+    // 이 회원이 이 도서관을 즐겨찾기했나 (LIB-03 favorite, FAV-02 "이미 있으면 그대로")
+    boolean existsByMemberIdAndLibraryId(Long memberId, Long libraryId);
+
+    // 내 즐겨찾기 전부, 최근 것부터. 도서관 + 구까지 한 번에 읽음(@EntityGraph) → 줄마다 쿼리가 또 안 나감
+    @EntityGraph(attributePaths = {"library", "library.district"})
+    List<FavoriteLibrary> findByMemberIdOrderByCreatedAtDescIdDesc(Long memberId);
+
+    // 해제. 지운 줄 수를 돌려줌(없으면 0). @Modifying = 고치는 쿼리라는 표시
+    @Modifying
+    @Query("delete from FavoriteLibrary f where f.memberId = :memberId and f.library.id = :libraryId")
+    int deleteByMemberAndLibrary(@Param("memberId") Long memberId, @Param("libraryId") Long libraryId);
+}

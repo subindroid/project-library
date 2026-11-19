@@ -4,6 +4,7 @@ import java.time.Clock;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
@@ -19,6 +20,7 @@ import com.mercury.backend.library.domain.Library;
 import com.mercury.backend.library.domain.LibraryHours;
 import com.mercury.backend.library.domain.LinkStatus;
 import com.mercury.backend.library.dto.LibraryDetailResponse;
+import com.mercury.backend.library.dto.LibraryOpenInfo;
 import com.mercury.backend.library.dto.LibrarySearchCondition;
 import com.mercury.backend.library.dto.LibrarySearchCondition.Sort;
 import com.mercury.backend.library.dto.LibrarySummaryResponse;
@@ -52,10 +54,12 @@ public class LibraryQueryService {
     private record Found(Library library, List<LibraryHours> hours, Boolean openNow, Double distanceKm) {
     }
 
-    /* API-LIB-03 도서관 상세. 없거나 숨김이면 404 LIBRARY_NOT_FOUND */
-    public LibraryDetailResponse getLibrary(Long id) {
-        Library library = libraryRepository.findByIdAndActiveTrue(id)
-                .orElseThrow(() -> new BusinessException(ErrorCode.LIBRARY_NOT_FOUND));
+    /*
+     * API-LIB-03 도서관 상세. 없거나 숨김이면 404 LIBRARY_NOT_FOUND
+     * favorite = 로그인한 회원이 즐겨찾기했나 (비로그인이면 false). 컨트롤러가 FavoriteService에 물어보고 넘겨 줌 (5.7)
+     */
+    public LibraryDetailResponse getLibrary(Long id, boolean favorite) {
+        Library library = getActiveLibrary(id);
 
         List<LibraryHours> hours = libraryHoursRepository.findByLibraryIdOrderByWeekdayAscPeriodAsc(id);
 
@@ -66,7 +70,42 @@ public class LibraryQueryService {
         boolean holdingsAvailable = libraryCodeLinkRepository.existsByLibraryIdAndSourceInAndStatus(
                 id, List.of(ExternalSource.D4L, ExternalSource.NLK), LinkStatus.CONFIRMED);
 
-        return LibraryDetailResponse.of(library, hours, openNow, holdingsAvailable);
+        return LibraryDetailResponse.of(library, hours, openNow, holdingsAvailable, favorite);
+    }
+
+    /* 숨김이 아닌 도서관 하나. 없으면 404 LIBRARY_NOT_FOUND (즐겨찾기 추가처럼 다른 패키지가 도서관을 찾을 때도 씀) */
+    public Library getActiveLibrary(Long id) {
+        return libraryRepository.findByIdAndActiveTrue(id)
+                .orElseThrow(() -> new BusinessException(ErrorCode.LIBRARY_NOT_FOUND));
+    }
+
+    /*
+     * 도서관 몇 곳의 "지금 운영 중"·"오늘 운영시간" (5.7 즐겨찾기 목록용)
+     * 돌려주는 값: 도서관 번호 → LibraryOpenInfo. 숨김 도서관은 계산 안 함(맵에 없음)
+     * 운영 구간은 한 번의 쿼리로 같이 읽음 (도서관마다 읽으면 즐겨찾기 수만큼 쿼리가 나감)
+     */
+    public Map<Long, LibraryOpenInfo> getOpenInfo(List<Library> libraries) {
+        List<Library> active = libraries.stream().filter(Library::isActive).toList();
+        if (active.isEmpty()) {
+            return Map.of();
+        }
+        List<Long> ids = active.stream().map(Library::getId).toList();
+        Map<Long, List<LibraryHours>> hoursByLibrary = libraryHoursRepository
+                .findByLibraryIdInOrderByWeekdayAscPeriodAsc(ids).stream()
+                .collect(Collectors.groupingBy(h -> h.getLibrary().getId()));
+
+        LocalDateTime now = LocalDateTime.now(clock);
+        boolean isHoliday = holidayRepository.existsById(now.toLocalDate());
+        int today = now.getDayOfWeek().getValue();
+
+        Map<Long, LibraryOpenInfo> result = new HashMap<>();
+        for (Library library : active) {
+            List<LibraryHours> hours = hoursByLibrary.getOrDefault(library.getId(), List.of());
+            Boolean openNow = openNowCalculator.isOpen(library, hours, now, isHoliday);
+            String todayHours = library.isHoursParseOk() ? LibrarySummaryResponse.todayHours(hours, today) : null;
+            result.put(library.getId(), new LibraryOpenInfo(openNow, todayHours));
+        }
+        return result;
     }
 
     /* API-LIB-01 조건으로 도서관 찾기 (페이지) */
