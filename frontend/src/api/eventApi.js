@@ -1,4 +1,4 @@
-import { events, toDateText } from '../mocks/events'
+import { eventDetails, events, toDateText } from '../mocks/events'
 
 // API-EVT-01 행사 목록. 응답 data = { items, page, size, totalCount }
 // TODO(API 6.1·EVT-01): 서버가 나오면 아래 가짜 getEvents를 지우고 이 한 줄로 바꿈 (+ client import)
@@ -23,5 +23,28 @@ export function getEvents({ kind = 'EVENT', status = 'ONGOING', target, fee, lib
   // 서버처럼 조금 기다렸다 줌 (스켈레톤 확인용)
   return new Promise((resolve) => {
     setTimeout(() => resolve({ items, page, size, totalCount: matched.length }), 300)
+  })
+}
+// API-EVT-02 행사 상세. 없는 번호면 404 EVENT_NOT_FOUND (끝난 행사도 상세는 열림)
+// TODO(API 6.1·EVT-02): 서버가 나오면 이 한 줄로
+//   export const getEvent = (id) => client.get(`/events/${id}`)
+export function getEvent(id) {
+  const event = events.find((e) => String(e.id) === String(id))
+  return new Promise((resolve, reject) => {
+    setTimeout(() => {
+      if (!event) {
+        // client.js가 서버 오류를 바꿔 주는 모양과 같게
+        reject({ code: 'EVENT_NOT_FOUND', message: '행사를 찾을 수 없어요.', detail: null, status: 404 })
+        return
+      }
+      resolve({
+        ...event,
+        programText: null,
+        feeText: null,
+        targetText: null,
+        linkUrl: null,
+        ...eventDetails[event.id],
+      })
+    }, 300)
   })
 }

@@ -27,3 +27,36 @@ export const events = [
   { id: 509, title: '지난 행사 (보이면 안 됨)', kind: 'EVENT', startDate: day(-10), endDate: day(-8), timeText: '10:00', libraryId: 2, libraryName: '정독도서관', place: '정독도서관', targetGroup: 'BOTH', free: true, category: '교육/체험', imageUrl: null },
   { id: 510, title: '도서관 영화 상영회', kind: 'EVENT', startDate: day(1), endDate: day(1), timeText: '18:00~20:00', libraryId: 3, libraryName: '마포중앙도서관', place: '마포중앙도서관 시청각실', targetGroup: 'BOTH', free: true, category: '공연', imageUrl: null },
 ]
+
+// S5 상세에만 있는 칸 (API-EVT-02). 행사 번호 → 칸. 목록(EVT-01)에는 안 나옴
+// 확인용: 501 = 안내가 길어서 [더보기] / 502 = 이미지 주소가 깨짐 → 호롱이 기본 / 503 = 유료 + 요금 문구, 신청 주소 없음
+//        504 = 요금 빈칸·대상 원문 없음 → "정보 없음"·"누구나" / 509 = 끝난 행사
+export const eventDetails = {
+  501: {
+    programText:
+      '그림책을 함께 소리 내어 읽고 이야기를 나누는 시간이에요.\n이번 달 그림책은 계절과 날씨를 주제로 골랐어요.\n읽은 뒤에는 책 속 장면을 따라 그려 보는 활동이 이어져요.\n준비물은 없고, 색연필과 종이는 도서관에서 드려요.\n보호자는 어린이실 밖 쉼터에서 기다려 주세요.',
+    feeText: null,
+    targetText: '초등 1~3학년',
+    linkUrl: 'https://www.example.com/events/501',
+  },
+  502: {
+    imageUrl: 'https://example.invalid/poster-502.jpg',
+    programText: '좋아하는 시를 한 편씩 골라 천천히 옮겨 적어요.',
+    feeText: null,
+    targetText: '성인',
+    linkUrl: 'https://www.example.com/events/502',
+  },
+  503: { programText: null, feeText: '10,000원 (음료 포함)', targetText: '성인', linkUrl: null },
+  504: {
+    programText: '서울의 동네 책방들이 모여 책과 굿즈를 파는 장터예요.',
+    feeText: null,
+    targetText: null,
+    linkUrl: 'https://www.example.com/events/504',
+  },
+  509: {
+    programText: '이미 끝난 행사예요. 상세 화면 확인용.',
+    feeText: null,
+    targetText: '누구나',
+    linkUrl: 'https://www.example.com/events/509',
+  },
+}
