@@ -3,7 +3,8 @@ import Popup from './Popup'
 
 // 로그인 필요 팝업 (SB S6 ⑥~⑧, 문구표 LOGIN_REQUIRED)
 // subject = 조사까지: "즐겨찾기는", "마이페이지는" (퀴즈 6)
-export default function LoginRequiredPopup({ open, subject, onClose }) {
+// onLogin(선택) = [로그인하기]를 눌렀을 때만 (예: S3 "즐겨찾기 이어서" 메모 남기기)
+export default function LoginRequiredPopup({ open, subject, onClose, onLogin }) {
   const navigate = useNavigate()
   const location = useLocation()
 
@@ -16,6 +17,7 @@ export default function LoginRequiredPopup({ open, subject, onClose }) {
       confirmLabel="로그인하기"
       onCancel={onClose}
       onConfirm={() => {
+        onLogin?.()
         onClose()
         // 지금 주소를 from으로 → 로그인하고 여기로 돌아옴 (퀴즈 9)
         navigate('/login', { state: { from: location.pathname + location.search } })
