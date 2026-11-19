@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
+import { addFavorite, removeFavorite } from '../api/favoriteApi'
 import { getLibrary } from '../api/libraryApi'
 import EmptyState from '../components/EmptyState'
 import LibraryName from '../components/LibraryName'
@@ -10,6 +11,7 @@ import { useAuth } from '../context/AuthContext'
 import Skeleton from '../components/Skeleton'
 import { useToast } from '../context/ToastContext'
 import { getStatusText, getTodayHours } from '../utils/libraryStatus'
+import { clearPendingFavorite, peekPendingFavorite, savePendingFavorite } from '../utils/pendingFavorite'
 import LibraryMap from '../components/LibraryMap'
 
 // API 코드 → 화면 글자 (key로 값 찾기)
@@ -26,6 +28,9 @@ const SKIP_REMOVE_CONFIRM_KEY = 'skipFavoriteRemoveConfirm'
 
 // 다시 시도해도 소용없는 오류 → [뒤로 가기] (없는 도서관, 숫자 아닌 id)
 const BACK_CODES = ['LIBRARY_NOT_FOUND', 'INVALID_INPUT']
+
+// 추가 성공 토스트 (직접 누를 때 · 로그인 뒤 이어서 할 때 같은 문구)
+const ADD_TOAST = '즐겨찾기에 추가했어요 · 새 행사가 생기면 알려 드릴게요'
 
 // "2026-11-15" → "11.15 (토)"
 function formatEventDate(dateText) {
@@ -72,7 +77,9 @@ export default function LibraryDetailPage() {
   const [removePopupOpen, setRemovePopupOpen] = useState(false)
   const navigate = useNavigate()
   const showToast = useToast()
-  const { me } = useAuth()
+  const { me, setMe } = useAuth()
+  // 즐겨찾기 요청 중 (답이 올 때까지 별 버튼 막기, 퀴즈 2·3)
+  const [saving, setSaving] = useState(false)
 
   // 화면이 뜰 때 + id나 reloadKey가 바뀔 때 서버에 물어봄
   useEffect(() => {
@@ -82,7 +89,7 @@ export default function LibraryDetailPage() {
       .then((data) => {
         if (ignore) return
         setLibrary(data)
-        setFavorite(data.favorite) // TODO(API 5.7): 지금 서버는 항상 false
+        setFavorite(data.favorite) // 로그인 + 즐겨찾기면 true, 비로그인은 늘 false (5.7)
       })
       .catch((err) => {
         if (!ignore) setError(err)
@@ -97,20 +104,46 @@ export default function LibraryDetailPage() {
     setReloadKey((key) => key + 1)
   }
 
+  // 즐겨찾기 요청이 실패했을 때: 로그인이 풀렸으면(401) 로그인 팝업, 아니면 서버 문구 토스트 (퀴즈 4·5)
+  // 별은 안 바꿈 → 원래 모양 그대로
+  const handleFavoriteError = (err) => {
+    if (err.code === 'LOGIN_REQUIRED') {
+      setMe(null) // 앱 전체에 "로그인 풀림" (상단 "○○님" → "로그인")
+      setLoginPopupOpen(true)
+      return
+    }
+    showToast(err.message)
+  }
+
+  // ☆ → ★ (API-FAV-02). 별은 서버 답(data.favorite)으로 바꿈 (퀴즈 1)
+  const handleAdd = () => {
+    setSaving(true)
+    addFavorite(id)
+      .then((data) => {
+        setFavorite(data.favorite)
+        showToast(ADD_TOAST) // 성공했을 때만
+      })
+      .catch(handleFavoriteError)
+      .finally(() => setSaving(false))
+  }
+
+  // ★ → ☆ (API-FAV-03). 팝업 [해제] 또는 '다시 묻지 않기'면 바로
   const handleRemove = (dontAskAgain) => {
     if (dontAskAgain) {
       localStorage.setItem(SKIP_REMOVE_CONFIRM_KEY, 'true')
     }
-    // TODO(API): 5.7 즐겨찾기 해제 API
-    setFavorite(false)
     setRemovePopupOpen(false)
+    setSaving(true)
+    removeFavorite(id)
+      .then((data) => setFavorite(data.favorite))
+      .catch(handleFavoriteError)
+      .finally(() => setSaving(false))
   }
 
   const handleStarClick = () => {
-    if (me === undefined) return // 로그인 확인 중엔 잠깐 무시
+    if (me === undefined || saving) return // 로그인 확인 중·요청 중엔 무시
     if (me === null) {
-      // TODO(5.7): 로그인하고 돌아오면 즐겨찾기 자동 완료 (노출 정책)
-      setLoginPopupOpen(true)
+      setLoginPopupOpen(true) // [로그인하기]를 누르면 그때 "이어서" 메모 (아래 LoginRequiredPopup onLogin)
       return
     }
     if (favorite) {
@@ -121,13 +154,28 @@ export default function LibraryDetailPage() {
       setRemovePopupOpen(true)
       return
     }
-    // TODO(API): 5.7 즐겨찾기 추가 API
-    setFavorite(true)
-    showToast('즐겨찾기에 추가했어요 · 새 행사가 생기면 알려 드릴게요')
+    handleAdd()
   }
 
-  // ── 위에서 먼저 거르기: 오류 → 로딩 → (여기 아래는 library가 꼭 있음) ──
+  // 비회원 ☆ → 로그인 → 돌아왔을 때 즐겨찾기 이어서 (SB 노출 정책, 퀴즈 7)
+  // 메모는 한 번 보면 바로 지움 (다른 도서관이면 오래된 메모라 그냥 버림)
+  useEffect(() => {
+    if (!me || !library) return
+    const pendingId = peekPendingFavorite()
+    if (pendingId == null) return
+    clearPendingFavorite()
+    if (pendingId !== String(library.id) || library.favorite) return
+    // ignore를 안 씀: 개발 모드(StrictMode)는 effect를 두 번 돌려서, 첫 번째 답을 버리면 별이 안 바뀜
+    // (메모를 위에서 지워서 두 번째엔 요청 자체가 안 나감)
+    addFavorite(library.id)
+      .then((data) => {
+        setFavorite(data.favorite)
+        showToast(ADD_TOAST)
+      })
+      .catch((err) => showToast(err.message))
+  }, [me, library, showToast])
 
+  // ── 위에서 먼저 거르기: 오류 → 로딩 → (여기 아래는 library가 꼭 있음) ──
   // 오류 (문구표: 없는 도서관 → 서버 문구 + 뒤로 가기 / 그 밖 → 서버 문구 + 다시 시도)
   if (error) {
     return (
@@ -186,8 +234,9 @@ export default function LibraryDetailPage() {
           <button
             type="button"
             onClick={handleStarClick}
+            disabled={saving}
             aria-label={favorite ? '즐겨찾기 해제' : '즐겨찾기 추가'}
-            className={`h-11 w-11 shrink-0 text-2xl ${favorite ? 'text-[#F5B400]' : 'text-[#9E9E9E]'}`}
+            className={`h-11 w-11 shrink-0 text-2xl disabled:opacity-50 ${favorite ? 'text-[#F5B400]' : 'text-[#9E9E9E]'}`}
           >
             {favorite ? '★' : '☆'}
           </button>
@@ -263,7 +312,12 @@ export default function LibraryDetailPage() {
         )}
       </div>
 
-      <LoginRequiredPopup open={loginPopupOpen} subject="즐겨찾기는" onClose={() => setLoginPopupOpen(false)} />
+      <LoginRequiredPopup
+        open={loginPopupOpen}
+        subject="즐겨찾기는"
+        onClose={() => setLoginPopupOpen(false)}
+        onLogin={() => savePendingFavorite(id)}
+      />
       
       <Popup
         open={removePopupOpen}
