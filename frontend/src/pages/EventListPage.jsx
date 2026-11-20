@@ -71,22 +71,29 @@ function DateBlock({ event }) {
     </div>
   )
 }
-
 // ⑤ 카드 오른쪽 배지 = "얼마나 남았나" (11/19 결정)
 //   진행 예정: "D-3" (시작까지) / 진행 중: "오늘까지" 또는 "2일 남음" (끝까지)
+//   진행 중인데 URGENT_DAYS일 이하 남으면 연한 붉은색 = "곧 끝나요" (11/20 #58 리뷰)
+//   진행 예정은 급하지 않아서 그대로 (D-n까지 붉게 하면 붉은 칩이 너무 많아짐)
 // today = 화면이 뜰 때 한 번 읽은 오늘 0시 (그릴 때마다 new Date() 하면 lint purity 경고)
+const URGENT_DAYS = 3
+
 function RemainBadge({ event, today }) {
   const start = toDate(event.startDate)
   const end = toDate(event.endDate)
   let text
+  let urgent = false
   if (start > today) {
     text = `D-${Math.round((start - today) / DAY_MS)}`
   } else {
     const daysLeft = Math.round((end - today) / DAY_MS)
     text = daysLeft === 0 ? '오늘까지' : `${daysLeft}일 남음`
+    urgent = daysLeft <= URGENT_DAYS
   }
+  // 오류 문구 빨강(#D32F2F)과 헷갈리지 않게 진한 빨강 대신 "연한 바탕 + 진한 글씨"
+  const colorClass = urgent ? 'bg-[#FBE9E7] text-[#B3261E]' : 'bg-tint text-[#212121]'
   return (
-    <span className="shrink-0 self-start rounded-full bg-tint px-2 py-0.5 text-xs font-medium text-[#212121]">
+    <span className={`shrink-0 self-start rounded-full px-2 py-0.5 text-xs font-medium ${colorClass}`}>
       {text}
     </span>
   )
