@@ -1,5 +1,6 @@
 import { createBrowserRouter } from 'react-router-dom'
 import App from './App'
+import RequireMember from './components/RequireMember'
 
 // 공통
 import HomePage from './pages/HomePage'
@@ -64,18 +65,25 @@ const router = createBrowserRouter([
       { path: 'signup/welcome', element: <SignupWelcomePage /> },    // S7-1
 
       { path: 'recommend', element: <RecommendPage /> },             // S9-0 · S9
-      { path: 'recommend/loading', element: <RecommendLoadingPage /> }, // S10
-      { path: 'recommend/result', element: <RecommendResultPage /> },   // S10-2
 
       { path: 'books/popular', element: <PopularBookPage /> },       // S11
       { path: 'books/search', element: <BookSearchPage /> },         // S14
-            { path: 'books/:isbn', element: <BookDetailPage /> },     // S12
-      { path: 'books/:isbn/reviews', element: <BookReviewsPage /> },  // S12-3
+      { path: 'books/:isbn', element: <BookDetailPage /> },     // S12
 
-      { path: 'me', element: <MyPage /> },                           // S8
-      { path: 'me/reading-logs', element: <ReadingLogPage /> },      // S13
-      { path: 'me/notifications', element: <NotificationSettingPage /> }, // S15
       { path: 'notices', element: <NoticeListPage /> },              // S16
+
+            // 회원 전용 (SB 노출 정책 ①): 비회원이 주소로 들어오면 홈으로. 회원 화면이 생기면 여기에 추가
+      {
+        element: <RequireMember />,
+        children: [
+          { path: 'recommend/loading', element: <RecommendLoadingPage /> }, // S10
+          { path: 'recommend/result', element: <RecommendResultPage /> },   // S10-2
+          { path: 'books/:isbn/reviews', element: <BookReviewsPage /> },    // S12-3
+          { path: 'me', element: <MyPage /> },                              // S8
+          { path: 'me/reading-logs', element: <ReadingLogPage /> },         // S13
+          { path: 'me/notifications', element: <NotificationSettingPage /> }, // S15
+        ],
+      },
     ],
   },
 
