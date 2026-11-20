@@ -285,7 +285,8 @@ export default function EventListPage() {
         )}
 
         {/* ① 행사 | 프로그램 · 진행 중 | 진행 예정 (둘 다 하나는 꼭 켜짐, 멘토링 #4) — 11/19 한 줄로 */}
-        <div className="flex items-center gap-2">
+        {/* gap-1.5: "↺ 초기화" 글자까지 360px 한 줄에. 더 좁으면 초기화만 다음 줄로 (flex-wrap) */}
+        <div className="mb-2 flex flex-wrap items-center gap-1.5">
           <Chip on={kind === 'EVENT'} onClick={() => changeFilters({ kind: 'EVENT' })}>
             행사
           </Chip>
@@ -316,16 +317,14 @@ export default function EventListPage() {
           <Chip on={fee === 'PAID'} onClick={() => toggle('fee', fee, 'PAID')}>
             유료
           </Chip>
-          {/* 칩 4묶음을 기본값으로. 폭이 모자라 아이콘만, 바꿀 게 없으면 흐리게 */}
+          {/* 화살표만 있으면 '되돌리기'로 보일 수 있어서 글자까지 (S2와 같은 모양, #53 리뷰) */}
           <button
             type="button"
-            aria-label="초기화"
-            title="초기화"
             onClick={() => changeFilters({ kind: null, status: null, target: null, fee: null })}
             disabled={isDefault}
-            className="ml-auto h-9 w-9 shrink-0 text-lg text-[#757575] disabled:opacity-40"
+            className="ml-auto h-9 shrink-0 px-1 text-sm text-[#757575] disabled:opacity-40"
           >
-            ↺
+            ↺ 초기화
           </button>
         </div>
 
