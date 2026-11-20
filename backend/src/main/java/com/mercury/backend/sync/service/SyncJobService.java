@@ -6,30 +6,57 @@ import org.springframework.stereotype.Service;
 
 import com.mercury.backend.global.exception.BusinessException;
 import com.mercury.backend.global.exception.ErrorCode;
+import com.mercury.backend.sync.collector.HolidayCollector;
 import com.mercury.backend.sync.collector.LibraryCollector;
+import com.mercury.backend.sync.collector.PopularCollector;
+import com.mercury.backend.sync.collector.TrendingCollector;
 import com.mercury.backend.sync.domain.SyncType;
 import com.mercury.backend.sync.domain.TriggerType;
 
 import lombok.RequiredArgsConstructor;
 
 /*
- * [5.2b] 관리자 수동 실행 (API-ADM-04). 지금은 LIBRARY만
- * EVENT·POPULAR·TRENDING·HOLIDAY는 그 수집을 만들 때 여기에 한 줄씩 더해요
+ * 관리자 수동 실행 (API-ADM-04): LIBRARY / POPULAR / TRENDING / HOLIDAY
+ * EVENT는 6.1 행사 수집을 만들 때 한 줄 더해요
+ * 같은 종류가 도는 중이면 409, 아니면 뒤에서 돌리고(@Async) 바로 끝남 → 컨트롤러가 202
  */
 @Service
 @RequiredArgsConstructor
 public class SyncJobService {
 
     private final LibraryCollector libraryCollector;
+    private final PopularCollector popularCollector;
+    private final TrendingCollector trendingCollector;
+    private final HolidayCollector holidayCollector;
     private final SyncLogService syncLogService;
 
     public void request(String type, Long adminId) {
-        if (!"LIBRARY".equals(type)) {
-            throw new BusinessException(ErrorCode.INVALID_INPUT, Map.of("field", "type"));
+        switch (type) {
+            case "LIBRARY" -> {
+                checkNotRunning(SyncType.LIBRARY_PUBLIC, SyncType.LIBRARY_SMALL);
+                libraryCollector.collectAllAsync(TriggerType.MANUAL, adminId);
+            }
+            case "POPULAR" -> {
+                checkNotRunning(SyncType.POPULAR);
+                popularCollector.collectAsync(TriggerType.MANUAL, adminId);
+            }
+            case "TRENDING" -> {
+                checkNotRunning(SyncType.TRENDING);
+                trendingCollector.collectAsync(TriggerType.MANUAL, adminId);
+            }
+            case "HOLIDAY" -> {
+                checkNotRunning(SyncType.HOLIDAY);
+                holidayCollector.collectAsync(TriggerType.MANUAL, adminId);
+            }
+            default -> throw new BusinessException(ErrorCode.INVALID_INPUT, Map.of("field", "type"));
         }
-        if (syncLogService.isRunning(SyncType.LIBRARY_PUBLIC) || syncLogService.isRunning(SyncType.LIBRARY_SMALL)) {
-            throw new BusinessException(ErrorCode.SYNC_RUNNING);
+    }
+
+    private void checkNotRunning(SyncType... types) {
+        for (SyncType t : types) {
+            if (syncLogService.isRunning(t)) {
+                throw new BusinessException(ErrorCode.SYNC_RUNNING);
+            }
         }
-        libraryCollector.collectAllAsync(TriggerType.MANUAL, adminId);   // 뒤에서 돌고, 여기는 바로 끝남
     }
 }
