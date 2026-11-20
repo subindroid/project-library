@@ -119,7 +119,7 @@ public class TrendingCollector {
                     excluded, 0, 0, detail), issues);
             log.info("TRENDING 수집 성공: {}", detail);
         } catch (RuntimeException e) {
-            String message = e.getMessage() == null ? e.getClass().getSimpleName() : e.getMessage();
+            String message = FailMessage.of(e);   // 주소 속 API 키는 *** 로 가림 (11/20)
             log.warn("TRENDING 수집 실패: {}", message);
             syncLogService.fail(logId, retries[0], received, message);
         }
