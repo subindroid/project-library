@@ -21,7 +21,7 @@ import tools.jackson.databind.json.JsonMapper;
 
 /*
  * 한국천문연구원 특일 정보 getRestDeInfo (공공데이터포털)
- * <https://apis.data.go.kr/B090041/openapi/service/SpcdeInfoService/getRestDeInfo?solYear=2026&_type=json&numOfRows=200&ServiceKey=키>
+ * https://apis.data.go.kr/B090041/openapi/service/SpcdeInfoService/getRestDeInfo?solYear=2026&_type=json&numOfRows=200&ServiceKey=키
  * - solYear만 넣으면 한 해가 한 번에 와요(11/2 확인)
  * - 오류 판별: response.header.resultCode가 "00"이 아니면 실패 (규칙 0-3)
  * - 모양이 흔들려요(규칙 9장 ⑥): 결과가 1건이면 item이 배열이 아니라 객체, 0건이면 items가 "" 일 수 있음
@@ -38,7 +38,7 @@ public class HolidayClient {
 
     public HolidayClient(JsonMapper jsonMapper,
             @Value("${external.holiday.api-key:}") String apiKey,
-            @Value("${external.holiday.base-url:<https://apis.data.go.kr/B090041/openapi/service/SpcdeInfoService>}") String baseUrl) {
+            @Value("${external.holiday.base-url:https://apis.data.go.kr/B090041/openapi/service/SpcdeInfoService}") String baseUrl) {
         SimpleClientHttpRequestFactory factory = new SimpleClientHttpRequestFactory();
         factory.setConnectTimeout(Duration.ofSeconds(10));
         factory.setReadTimeout(Duration.ofSeconds(60));

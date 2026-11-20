@@ -23,7 +23,7 @@ import tools.jackson.core.JacksonException;
 import tools.jackson.databind.json.JsonMapper;
 
 /*
- * 도서관 정보나루 (<http://data4library.kr/api/…?authKey=키&format=json>)
+ * 도서관 정보나루 (http://data4library.kr/api/…?authKey=키&format=json)
  * 지금은 인기대출(loanItemSrch)·급상승(hotTrend)만. 소장 조회·책 상세는 6.5에서 여기에 더해요
  * - 오류도 HTTP 200으로 와요. 본문의 response.errCode / response.error가 있으면 실패 (규칙 0-3)
  * - 키가 주소에 들어가서, 실패 로그에 예외 전체(주소 포함)를 찍지 않아요 (NFR-01)
@@ -33,7 +33,7 @@ import tools.jackson.databind.json.JsonMapper;
 @Component
 public class D4lClient {
 
-    static final String DEFAULT_BASE_URL = "<http://data4library.kr/api>";
+    static final String DEFAULT_BASE_URL = "http://data4library.kr/api";
     private static final String SEOUL_REGION = "11";
     private static final int LOAN_PAGE_SIZE = 200;      // 규칙 P7: 200권 받아 상위 100권 저장
 

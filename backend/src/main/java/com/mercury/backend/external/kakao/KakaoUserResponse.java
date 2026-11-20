@@ -4,7 +4,7 @@ import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonProperty;
 
 /*
- * 카카오 사용자 정보 응답 (GET <https://kapi.kakao.com/v2/user/me>) 중 우리가 쓰는 칸만
+ * 카카오 사용자 정보 응답 (GET https://kapi.kakao.com/v2/user/me) 중 우리가 쓰는 칸만
  * {
  *   "id": 123456789,
  *   "kakao_account": {
