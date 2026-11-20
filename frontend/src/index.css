@@ -7,6 +7,9 @@
 }
 
 @layer base {
+    html {
+    scrollbar-gutter: stable; /* 화면 길이와 상관없이 스크롤바 자리를 늘 비워 둠 → 탭 옮길 때 앱 기둥이 좌우로 안 밀림 */
+  }
   body {
     background-color: #F4F0E8; /* PC에서 앱 기둥 바깥 (바탕보다 한 톤 진하게) */
   }
