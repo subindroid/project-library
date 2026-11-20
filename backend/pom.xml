@@ -83,6 +83,11 @@
 			<groupId>org.springframework.boot</groupId>
 			<artifactId>spring-boot-starter-mail</artifactId>
 		</dependency>
+		<!-- R2: 로그인 세션을 DB(SPRING_SESSION 표)에 저장. 서버를 다시 켜도 로그인이 안 풀림 (11/9 결정 B3) -->
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-session-jdbc</artifactId>
+		</dependency>
 	</dependencies>
 
 	<build>
