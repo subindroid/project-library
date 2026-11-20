@@ -28,10 +28,10 @@ public class DataSyncLog {
     private Long id;
 
     @Enumerated(EnumType.STRING)
-    private SyncType syncType;
+    private SyncType syncType; // 수집 종류
 
     @Enumerated(EnumType.STRING)
-    private TriggerType triggerType;
+    private TriggerType triggerType; // 수동 or 자동
 
     private Long triggeredBy;          // 수동 실행한 관리자 번호 (자동이면 null)
 
