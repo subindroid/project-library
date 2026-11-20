@@ -15,7 +15,7 @@ export default function HomeHeader() {
       {/* 확인 중(undefined)엔 비워 둠 → '로그인'이 깜빡 보였다 바뀌지 않게 */}
       {me && (
         <Link to="/me" className="text-sm text-[#616161]">
-          {me.nickname}님
+          <span className="font-bold text-[#212121]">{me.nickname}</span>님
         </Link>
       )}
       {me === null && (

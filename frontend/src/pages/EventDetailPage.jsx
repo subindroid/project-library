@@ -5,6 +5,7 @@ import { getEvent } from '../api/eventApi'
 import EmptyState from '../components/EmptyState'
 import PageHeader from '../components/PageHeader'
 import Skeleton from '../components/Skeleton'
+import { ExternalLink } from 'lucide-react'
 
 const TARGET_LABEL = { CHILD: '어린이', ADULT: '성인', BOTH: '누구나' }
 const WEEKDAY_KO = ['일', '월', '화', '수', '목', '금', '토']
@@ -161,7 +162,7 @@ export default function EventDetailPage() {
     return (
       <div className="flex flex-col gap-4 p-4">
         {/* 끝난 행사: 맨 위 안내 (문구표) */}
-        {ended && <p className="rounded-lg bg-[#F5F5F5] px-3 py-2 text-sm text-[#616161]">종료된 행사예요</p>}
+        {ended && <p className="rounded-lg bg-tint px-3 py-2 text-sm text-[#616161]">종료된 행사예요</p>}
 
         <EventImage src={event.imageUrl} title={event.title} />
 
@@ -204,18 +205,18 @@ export default function EventDetailPage() {
               <button
                 type="button"
                 disabled
-                className="h-12 rounded-lg bg-[#BDBDBD] text-sm font-bold text-white"
+                className="flex h-12 items-center justify-center gap-1 rounded-lg bg-[#BDBDBD] text-sm font-bold text-white"
               >
-                신청·안내 페이지로 이동 ↗
+                신청·안내 페이지로 이동 <ExternalLink size={16} aria-hidden="true" />
               </button>
             ) : (
               <a
                 href={event.linkUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex h-12 items-center justify-center rounded-lg bg-[#212121] text-sm font-bold text-white"
+                className="flex h-12 items-center justify-center gap-1 rounded-lg bg-[#212121] text-sm font-bold text-white"
               >
-                신청·안내 페이지로 이동 ↗
+                신청·안내 페이지로 이동 <ExternalLink size={16} aria-hidden="true" />
               </a>
             )}
           </div>

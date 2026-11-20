@@ -9,7 +9,7 @@ import { useToast } from '../context/ToastContext'
 import useEmailCode from '../hooks/useEmailCode'
 import { isValidPassword } from '../utils/passwordRules'
 
-const inputClass = 'h-11 w-full min-w-0 rounded-lg border border-[#D9D9D9] px-3 text-sm disabled:bg-[#F5F5F5]'
+const inputClass = 'h-11 w-full min-w-0 rounded-lg border border-[#D9D9D9] px-3 text-sm disabled:bg-tint'
 const labelClass = 'mt-2 text-sm font-medium text-[#212121]'
 const submitClass = 'mt-4 h-12 rounded-lg bg-[#212121] text-sm font-bold text-white disabled:bg-[#BDBDBD]'
 

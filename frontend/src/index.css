@@ -1,1 +1,18 @@
 @import "tailwindcss";
+
+/* 11/20 AI 티 빼기 1차: 색 이름을 이 한 곳에 (최종 디자인 때 여기만 바꾸면 전부 바뀜) */
+@theme {
+  --color-paper: #FCFAF6; /* 앱 바탕 (아주 옅은 아이보리) → bg-paper */
+  --color-tint: #F1ECE2;  /* 연한 칸·배지 (예전 연회색 #F5F5F5 자리) → bg-tint */
+}
+
+@layer base {
+  body {
+    background-color: #F4F0E8; /* PC에서 앱 기둥 바깥 (바탕보다 한 톤 진하게) */
+  }
+  input,
+  select,
+  textarea {
+    background-color: #ffffff; /* 바탕이 베이지라 입력칸이 묻히지 않게 (퀴즈 2) */
+  }
+}

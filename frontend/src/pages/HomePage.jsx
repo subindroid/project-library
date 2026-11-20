@@ -7,6 +7,7 @@ import RecommendCard from '../components/home/RecommendCard'
 import BookSection from '../components/home/BookSection'
 import RecentReviews from '../components/home/RecentReviews'
 import { useAuth } from '../context/AuthContext'
+import { MapPin, Search } from 'lucide-react'
 
 // TODO(API): 공지 API 생기면 진짜 최신 공지 제목으로 바꾸기
 const notice = '서로 서비스 오픈 안내'
@@ -45,18 +46,18 @@ export default function HomePage() {
                 <HeroCard openCount={openLibraryCount} baseDate={hoursBaseDate} />
         <Link
           to="/libraries"
-          className="rounded-xl bg-[#212121] py-4 text-center text-sm font-medium text-white"
+                    className="flex items-center justify-center gap-1.5 rounded-xl bg-[#212121] py-4 text-center text-sm font-medium text-white"
         >
-          📍 도서관 찾기 · 책으로 가는 길
+          <MapPin size={16} aria-hidden="true" />도서관 찾기 · 책으로 가는 길
         </Link>
         <EventSummaryCard count={weeklyEventCount} />
         <RecommendCard />
         <BookSection popularBooks={popularBooks} risingBooks={risingBooks} sourceText={bookSourceText} />
         <Link
           to="/books/search"
-          className="rounded-xl border border-[#d9d9d9] bg-white py-4 text-center text-sm font-medium text-[#212121]"
+                    className="flex items-center justify-center gap-1.5 rounded-xl border border-[#d9d9d9] bg-white py-4 text-center text-sm font-medium text-[#212121]"
         >
-          🔍 책 찾기 (제목·저자·기억나는 내용) ›
+          <Search size={16} aria-hidden="true" />책 찾기 (제목·저자·기억나는 내용) ›
         </Link>
         {isLoggedIn && <RecentReviews reviews={recentReviews} />}
       </div>

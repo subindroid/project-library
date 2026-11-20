@@ -32,7 +32,7 @@ export default function Popup({
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40">
       <div className="flex w-[300px] flex-col gap-3 rounded-2xl border border-[#d9d9d9] bg-white px-4 py-[22px]">
-        {icon && <span className="text-center text-[28px]">{icon}</span>}
+        {icon && <span className="flex justify-center text-[#212121]">{icon}</span>}
         <p className="whitespace-pre-line text-sm font-medium text-[#212121]">{message}</p>
         {checkboxLabel && (
           <label className="flex items-center gap-2 text-sm text-[#616161]">

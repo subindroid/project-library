@@ -58,7 +58,7 @@ export default function App() {
   }, [alreadyShown, showSplash])
 
   return (
-    <div className="min-h-screen max-w-md mx-auto bg-white pb-14">
+    <div className="min-h-screen max-w-md mx-auto bg-paper pb-14">
       <Outlet />
       <BottomTab />
       {showSplash && (
