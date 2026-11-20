@@ -21,4 +21,14 @@ public class Holiday {
     private String name;
 
     private LocalDateTime collectedAt;
+
+    /* [6.4] 공휴일 수집이 넣는 한 줄 (규칙 H4: 이름이 비면 "공휴일", 50자까지) */
+    public static Holiday of(LocalDate date, String name, LocalDateTime now) {
+        Holiday h = new Holiday();
+        h.holidayDate = date;
+        String n = (name == null || name.isBlank()) ? "공휴일" : name.strip();
+        h.name = n.length() > 50 ? n.substring(0, 50) : n;
+        h.collectedAt = now;
+        return h;
+    }
 }

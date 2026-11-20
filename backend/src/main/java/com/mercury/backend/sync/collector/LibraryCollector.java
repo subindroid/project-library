@@ -171,7 +171,6 @@ public class LibraryCollector {
 
     /* 기록에 남길 실패 원인. 키가 들어갈 수 있는 주소는 클라이언트가 이미 지워서 보냄 */
     private static String messageOf(RuntimeException e) {
-        String message = e.getMessage();
-        return message == null ? e.getClass().getSimpleName() : message;
+        return FailMessage.of(e);   // 주소 속 API 키는 *** 로 가림 (11/20)
     }
 }
