@@ -13,6 +13,7 @@ import { useToast } from '../context/ToastContext'
 import { getStatusText, getTodayHours } from '../utils/libraryStatus'
 import { clearPendingFavorite, peekPendingFavorite, savePendingFavorite } from '../utils/pendingFavorite'
 import LibraryMap from '../components/LibraryMap'
+import { ExternalLink, MapPin, Star } from 'lucide-react'
 
 // API 코드 → 화면 글자 (key로 값 찾기)
 const LIBRARY_TYPE_LABEL = { PUBLIC: '공공도서관', SMALL: '작은도서관', NATIONAL: '국립도서관' }
@@ -236,9 +237,14 @@ export default function LibraryDetailPage() {
             onClick={handleStarClick}
             disabled={saving}
             aria-label={favorite ? '즐겨찾기 해제' : '즐겨찾기 추가'}
-            className={`h-11 w-11 shrink-0 text-2xl disabled:opacity-50 ${favorite ? 'text-[#F5B400]' : 'text-[#9E9E9E]'}`}
+            className="flex h-11 w-11 shrink-0 items-center justify-center disabled:opacity-50"
           >
-            {favorite ? '★' : '☆'}
+            {/* 즐겨찾기면 노랗게 채운 별, 아니면 회색 빈 별 */}
+            <Star
+              size={26}
+              aria-hidden="true"
+              className={favorite ? 'fill-[#F5B400] text-[#F5B400]' : 'text-[#9E9E9E]'}
+            />
           </button>
         </div>
         <p className="text-sm text-[#616161]">
@@ -247,13 +253,17 @@ export default function LibraryDetailPage() {
 
         {/* ⑤ 거리 · 운영 상태 (위치 없으면 거리 숨김) */}
         <p className="mt-1 text-sm font-medium text-[#212121]">
-          {distanceKm !== null && `📍 ${distanceKm}km · `}
+          {distanceKm !== null && (
+            <>
+              <MapPin size={14} className="inline align-[-2px]" aria-hidden="true" /> {distanceKm}km ·{' '}
+            </>
+          )}
           {statusText}
         </p>
 
         {/* 국립 3곳 안내 한 줄 (있을 때만) */}
         {library.notice && (
-          <p className="mt-2 rounded-lg bg-[#F5F5F5] px-3 py-2 text-xs text-[#616161]">{library.notice}</p>
+          <p className="mt-2 rounded-lg bg-tint px-3 py-2 text-xs text-[#616161]">{library.notice}</p>
         )}
 
         {/* ⑤⑥ 정보 박스 */}
@@ -273,8 +283,13 @@ export default function LibraryDetailPage() {
           <InfoRow label="휴관일">{library.closedText || '정보 없음'}</InfoRow>
           {library.homepageUrl && (
             <InfoRow label="홈페이지">
-              <a href={library.homepageUrl} target="_blank" rel="noopener noreferrer" className="underline">
-                바로가기 ↗
+              <a
+                href={library.homepageUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-0.5 underline"
+              >
+                바로가기 <ExternalLink size={12} aria-hidden="true" />
               </a>
             </InfoRow>
           )}

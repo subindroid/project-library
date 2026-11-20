@@ -1,6 +1,6 @@
 import { hasLetterAndNumber, isLongEnough, PASSWORD_MAX } from '../utils/passwordRules'
 
-const inputClass = 'h-11 w-full min-w-0 rounded-lg border border-[#D9D9D9] px-3 text-sm disabled:bg-[#F5F5F5]'
+const inputClass = 'h-11 w-full min-w-0 rounded-lg border border-[#D9D9D9] px-3 text-sm disabled:bg-tint'
 const labelClass = 'mt-2 text-sm font-medium text-[#212121]'
 
 // 규칙 한 줄: 아직 안 쳤으면 회색, 맞으면 초록, 틀리면 빨강

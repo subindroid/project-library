@@ -10,6 +10,7 @@ import PageHeader from '../components/PageHeader'
 import Skeleton from '../components/Skeleton'
 import { useToast } from '../context/ToastContext'
 import { getStatusText } from '../utils/libraryStatus'
+import { MapPin, RotateCcw } from 'lucide-react'
 
 // 드롭다운 글자 → API 값 (결정 로그 11/12). 객체 순서 = 드롭다운 순서
 const DAY_PARAMS = {
@@ -514,7 +515,10 @@ export default function LibraryListPage() {
             지금 운영 중
           </Chip>
           <Chip on={nearMe} onClick={handleNearMeClick} disabled={locating}>
-            {locating ? '📍 찾는 중…' : '📍 내 주변'}
+            <span className="flex items-center gap-1">
+              <MapPin size={14} aria-hidden="true" />
+              {locating ? '찾는 중…' : '내 주변'}
+            </span>
           </Chip>
           <Chip on={publicOnly} onClick={() => setPublicOnly(!publicOnly)}>
             공공도서관만
@@ -527,7 +531,8 @@ export default function LibraryListPage() {
             disabled={locating}
             className="ml-auto h-9 px-1 text-sm text-[#757575] disabled:opacity-40"
           >
-            ↺ 초기화
+            <RotateCcw size={14} aria-hidden="true" />
+            초기화
           </button>
         </div>
 

@@ -6,6 +6,7 @@ import Chip from '../components/Chip'
 import EmptyState from '../components/EmptyState'
 import Skeleton from '../components/Skeleton'
 import { useToast } from '../context/ToastContext'
+import { RotateCcw, X } from 'lucide-react'
 
 const PAGE_SIZE = 20
 const TARGET_LABEL = { CHILD: '어린이', ADULT: '성인', BOTH: '누구나' }
@@ -36,7 +37,7 @@ const pad = (n) => String(n).padStart(2, '0')
 //   프로그램: "~12.27 / 까지"
 //   행사 하루: "19 / 목" · 여러 날(같은 달): "18~21 / 수~토" · 달이 바뀜: "11.30~ / ~12.02"
 function DateBlock({ event }) {
-  const boxClass = 'flex w-14 shrink-0 flex-col items-center justify-center rounded-lg bg-[#F5F5F5] py-2'
+  const boxClass = 'flex w-14 shrink-0 flex-col items-center justify-center rounded-lg bg-tint py-2'
   const start = toDate(event.startDate)
   const end = toDate(event.endDate)
 
@@ -70,22 +71,29 @@ function DateBlock({ event }) {
     </div>
   )
 }
-
 // ⑤ 카드 오른쪽 배지 = "얼마나 남았나" (11/19 결정)
 //   진행 예정: "D-3" (시작까지) / 진행 중: "오늘까지" 또는 "2일 남음" (끝까지)
+//   진행 중인데 URGENT_DAYS일 이하 남으면 연한 붉은색 = "곧 끝나요" (11/20 #58 리뷰)
+//   진행 예정은 급하지 않아서 그대로 (D-n까지 붉게 하면 붉은 칩이 너무 많아짐)
 // today = 화면이 뜰 때 한 번 읽은 오늘 0시 (그릴 때마다 new Date() 하면 lint purity 경고)
+const URGENT_DAYS = 3
+
 function RemainBadge({ event, today }) {
   const start = toDate(event.startDate)
   const end = toDate(event.endDate)
   let text
+  let urgent = false
   if (start > today) {
     text = `D-${Math.round((start - today) / DAY_MS)}`
   } else {
     const daysLeft = Math.round((end - today) / DAY_MS)
     text = daysLeft === 0 ? '오늘까지' : `${daysLeft}일 남음`
+    urgent = daysLeft <= URGENT_DAYS
   }
+  // 오류 문구 빨강(#D32F2F)과 헷갈리지 않게 진한 빨강 대신 "연한 바탕 + 진한 글씨"
+  const colorClass = urgent ? 'bg-[#FBE9E7] text-[#B3261E]' : 'bg-tint text-[#212121]'
   return (
-    <span className="shrink-0 self-start rounded-full bg-[#F5F5F5] px-2 py-0.5 text-xs font-medium text-[#212121]">
+    <span className={`shrink-0 self-start rounded-full px-2 py-0.5 text-xs font-medium ${colorClass}`}>
       {text}
     </span>
   )
@@ -271,15 +279,15 @@ export default function EventListPage() {
       <div className="flex flex-col gap-2 p-4">
         {/* S3 [더보기]로 왔을 때만: 이 도서관 행사만 + ✕로 풀기 */}
         {libraryId != null && (
-          <div className="flex items-center justify-between rounded-lg bg-[#F5F5F5] px-3 py-1 text-sm text-[#212121]">
+          <div className="flex items-center justify-between rounded-lg bg-tint px-3 py-1 text-sm text-[#212121]">
             <span className="truncate">{libraryName} 행사만 보는 중</span>
             <button
               type="button"
               aria-label="도서관 거르기 풀기"
               onClick={() => changeFilters({ libraryId: null })}
-              className="h-9 w-9 shrink-0 text-[#616161]"
+              className="flex h-9 w-9 shrink-0 items-center justify-center text-[#616161]"
             >
-              ✕
+              <X size={18} aria-hidden="true" />
             </button>
           </div>
         )}
@@ -318,13 +326,14 @@ export default function EventListPage() {
             유료
           </Chip>
           {/* 화살표만 있으면 '되돌리기'로 보일 수 있어서 글자까지 (S2와 같은 모양, #53 리뷰) */}
-          <button
+           <button
             type="button"
             onClick={() => changeFilters({ kind: null, status: null, target: null, fee: null })}
             disabled={isDefault}
-            className="ml-auto h-9 shrink-0 px-1 text-sm text-[#757575] disabled:opacity-40"
+            className="ml-auto flex h-9 shrink-0 items-center gap-1 px-1 text-sm text-[#757575] disabled:opacity-40"
           >
-            ↺ 초기화
+            <RotateCcw size={14} aria-hidden="true" />
+            초기화
           </button>
         </div>
 

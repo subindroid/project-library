@@ -1,5 +1,6 @@
 import { useLocation, useNavigate } from 'react-router-dom'
 import Popup from './Popup'
+import { Lock } from 'lucide-react'
 
 // 로그인 필요 팝업 (SB S6 ⑥~⑧, 문구표 LOGIN_REQUIRED)
 // subject = 조사까지: "즐겨찾기는", "마이페이지는" (퀴즈 6)
@@ -11,7 +12,7 @@ export default function LoginRequiredPopup({ open, subject, onClose, onLogin }) 
   return (
     <Popup
       open={open}
-      icon="🔒"
+icon={<Lock size={28} strokeWidth={1.6} aria-hidden="true" />}
       message={`${subject} 로그인하면 쓸 수 있어요\n로그인 화면으로 이동할까요?`}
       cancelLabel="다음에"
       confirmLabel="로그인하기"
