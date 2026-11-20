@@ -1,0 +1,81 @@
+{
+  "SeoulSmallLibraryInfo": {
+    "list_total_count": 1157,
+    "RESULT": {
+      "CODE": "INFO-000",
+      "MESSAGE": "정상 처리되었습니다"
+    },
+    "row": [
+      {
+        "LBRRY_SEQ_NO": "2413",
+        "LBRRY_NAME": "BIBLIOTECA",
+        "GU_CODE": "0008",
+        "CODE_VALUE": "강남구",
+        "ADRES": "서울특별시 강남구 도산대로 25길 15-4 1층",
+        "TEL_NO": "",
+        "HMPG_URL": "",
+        "OP_TIME": "휴관중",
+        "FDRM_CLOSE_DATE": "휴관중",
+        "LBRRY_SE_NAME": "작은도서관",
+        "XCNTS": "37.5207695",
+        "YDNTS": "127.0245651"
+      },
+      {
+        "LBRRY_SEQ_NO": "1571",
+        "LBRRY_NAME": "LH강남3단지작은도서관",
+        "GU_CODE": "0008",
+        "CODE_VALUE": "강남구",
+        "ADRES": "서울특별시 강남구 자곡로3길 22 ",
+        "TEL_NO": "02-459-8700",
+        "HMPG_URL": "",
+        "OP_TIME": "휴관중",
+        "FDRM_CLOSE_DATE": "휴관중",
+        "LBRRY_SE_NAME": "작은도서관",
+        "XCNTS": "37.46997231",
+        "YDNTS": "127.0910208"
+      },
+      {
+        "LBRRY_SEQ_NO": "121",
+        "LBRRY_NAME": "[폐관]수서동작은도서관",
+        "GU_CODE": "0008",
+        "CODE_VALUE": "강남구",
+        "ADRES": "서울특별시 강남구 광평로 301-4 수서동주민센터 ",
+        "TEL_NO": "02-3423-8584",
+        "HMPG_URL": "https://library.gangnam.go.kr/small",
+        "OP_TIME": "평일 : 10:00~17:00",
+        "FDRM_CLOSE_DATE": "토,일요일, 법정공휴일",
+        "LBRRY_SE_NAME": "작은도서관",
+        "XCNTS": "37.48890342",
+        "YDNTS": "127.1049909"
+      },
+      {
+        "LBRRY_SEQ_NO": "1848",
+        "LBRRY_NAME": "休+밤토리SH작은도서관",
+        "GU_CODE": "0008",
+        "CODE_VALUE": "강남구",
+        "ADRES": "서울특별시 강남구 밤고개로26길 50(율현동, 강남한신휴플러스6단지)",
+        "TEL_NO": "02-2226-7942",
+        "HMPG_URL": "http://cafe.naver.com/segok2love",
+        "OP_TIME": "화,수,목,금 : 10:00~12:00",
+        "FDRM_CLOSE_DATE": "매주 월요일, 토요일",
+        "LBRRY_SE_NAME": "작은도서관",
+        "XCNTS": "37.47054284",
+        "YDNTS": "127.1137731"
+      },
+      {
+        "LBRRY_SEQ_NO": "2771",
+        "LBRRY_NAME": "강남데시앙파크작은도서관",
+        "GU_CODE": "0008",
+        "CODE_VALUE": "강남구",
+        "ADRES": "서울특별시 강남구 헌릉로590길 63 데시앙파크도서관",
+        "TEL_NO": "02-451-7070",
+        "HMPG_URL": "",
+        "OP_TIME": "휴관중",
+        "FDRM_CLOSE_DATE": "휴관중",
+        "LBRRY_SE_NAME": "작은도서관",
+        "XCNTS": "37.4610465369667",
+        "YDNTS": "127.101540870536"
+      }
+    ]
+  }
+}
