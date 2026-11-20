@@ -1,6 +1,6 @@
 import { useLayoutEffect, useRef, useState } from 'react'
 import { useEffect } from 'react'
-import { useNavigate, useParams } from 'react-router-dom'
+import { Link, useNavigate, useParams } from 'react-router-dom'
 import { getEvent } from '../api/eventApi'
 import EmptyState from '../components/EmptyState'
 import PageHeader from '../components/PageHeader'
@@ -175,7 +175,17 @@ export default function EventDetailPage() {
 
         {/* ④ 정보 표. 도서관 줄은 도서관에 연결된 행사만 */}
         <dl className="rounded-xl border border-[#D9D9D9] px-3">
-          {event.libraryName && <InfoRow label="도서관" value={event.libraryName} />}
+          {/* 도서관에 연결된 행사만: 누르면 S3 (지도·주소, #53 리뷰). 앱 안 이동이라 Link (퀴즈 5) */}
+          {event.libraryId != null && event.libraryName && (
+            <InfoRow
+              label="도서관"
+              value={
+                <Link to={`/libraries/${event.libraryId}`} className="text-[#212121]">
+                  {event.libraryName} <span className="text-[#616161] underline">위치 보기 ›</span>
+                </Link>
+              }
+            />
+          )}
           <InfoRow label="장소" value={event.place ?? NO_INFO} />
           <InfoRow label="기간" value={formatPeriod(event)} />
           <InfoRow label="시간" value={event.timeText ?? NO_INFO} />
