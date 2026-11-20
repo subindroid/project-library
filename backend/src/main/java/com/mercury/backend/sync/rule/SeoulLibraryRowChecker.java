@@ -56,8 +56,8 @@ public class SeoulLibraryRowChecker {
         String name = clean(row.name());
         String hoursRaw = clean(row.hoursRaw());
 
-        // R1 폐관 / 계정용 행 → 제외
-        if (name != null && name.startsWith("[폐관]")) {
+        // R1 폐관 / 계정용 행 → 제외. "[페관]"은 서울 원본 오타 (11/20 실제 수집에서 1건, #55 리뷰)
+        if (name != null && (name.startsWith("[폐관]") || name.startsWith("[페관]"))) {
             return excluded(issues, "R1", seqNo, name, "폐관");
         }
         if (hoursRaw != null && hoursRaw.contains("검색 제외")) {

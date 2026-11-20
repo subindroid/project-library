@@ -47,16 +47,19 @@ public class LibraryCollector {
     private final SyncLogService syncLogService;
     private final Clock clock;
     private final long retryWaitMillis;
+    private final int maxHide;                     // 한 번에 숨길 수 있는 도서관 수 (넘으면 실패, #55 리뷰)
 
     public LibraryCollector(SeoulOpenDataClient seoulClient, SeoulLibraryRowChecker checker,
             LibrarySyncService librarySyncService, SyncLogService syncLogService, Clock clock,
-            @Value("${sync.retry-wait-ms:5000}") long retryWaitMillis) {
+            @Value("${sync.retry-wait-ms:5000}") long retryWaitMillis,
+            @Value("${sync.library.max-hide:10}") int maxHide) {
         this.seoulClient = seoulClient;
         this.checker = checker;
         this.librarySyncService = librarySyncService;
         this.syncLogService = syncLogService;
         this.clock = clock;
         this.retryWaitMillis = retryWaitMillis;
+        this.maxHide = maxHide;
     }
 
     /* 공공 → 작은 차례로 (스케줄러·관리자 버튼이 부름). 하나가 실패해도 다음 것은 해요 */
@@ -112,8 +115,8 @@ public class LibraryCollector {
                 data.add(checked.data());
             }
 
-            // 4) 반영 (R4·R7·R10). 한 트랜잭션
-            LibrarySyncResult result = librarySyncService.applySeoul(libraryTypeOf(type), data, LocalDateTime.now(clock));
+            // 4) 반영 (R4·R7·R10). 한 트랜잭션. 숨길 곳이 maxHide(기본 10)보다 많으면 예외 → 전부 되돌림
+            LibrarySyncResult result = librarySyncService.applySeoul(libraryTypeOf(type), data, maxHide, LocalDateTime.now(clock));
             for (LibrarySyncNote note : result.notes()) {
                 issues.add(new IssueData(IssueType.FIXED, note.ruleCode(), note.targetKey(), note.rawValue(), note.reason()));
             }

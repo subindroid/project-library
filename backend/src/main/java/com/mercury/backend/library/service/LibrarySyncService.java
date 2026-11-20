@@ -54,7 +54,7 @@ public class LibrarySyncService {
     private final JsonMapper jsonMapper;
 
     @Transactional
-    public LibrarySyncResult applySeoul(LibraryType type, List<CollectedLibrary> rows, LocalDateTime now) {
+    public LibrarySyncResult applySeoul(LibraryType type, List<CollectedLibrary> rows, int maxHide, LocalDateTime now) {
         // 1) 필요한 것 한 번에 읽기 (줄마다 DB에 묻지 않게)
         Map<String, LibraryCodeLink> links = new HashMap<>();
         for (LibraryCodeLink link : codeLinkRepository.findAllBySource(ExternalSource.SEOUL)) {
@@ -151,7 +151,9 @@ public class LibrarySyncService {
         }
 
         // R10: 지난번까지 연결돼 있었는데 이번에 안 나온 일련번호 → 도서관 숨김 (같은 종류만: 공공 수집이면 공공만)
-        int deactivated = 0;
+        // 먼저 숨길 곳을 다 모아서 세어 봐요. maxHide보다 많으면 서울 쪽 형식이 바뀌어 줄이 무더기로 빠졌을 수 있으니
+        // 숨기지 않고 예외 → 이 트랜잭션 전체가 되돌아가고 수집은 FAILED로 남아요 (#55 리뷰, 규칙 1-3 안전장치)
+        List<LibraryCodeLink> missing = new ArrayList<>();
         for (LibraryCodeLink link : links.values()) {
             Library library = link.getLibrary();
             if (link.getStatus() != LinkStatus.CONFIRMED || library == null || seen.contains(link.getSourceCode())) {
@@ -160,6 +162,15 @@ public class LibrarySyncService {
             if (library.getSource() != LibrarySource.SEOUL || library.getLibraryType() != type || !library.isActive()) {
                 continue;
             }
+            missing.add(link);
+        }
+        if (missing.size() > maxHide) {
+            throw new IllegalStateException("숨길 도서관이 " + missing.size() + "곳이라 반영 안 함 (한 번에 " + maxHide
+                    + "곳까지). 서울 응답 형식이 바뀌었는지 확인");
+        }
+        int deactivated = 0;
+        for (LibraryCodeLink link : missing) {
+            Library library = link.getLibrary();
             library.hideBySync();
             link.markMissing();
             deactivated++;

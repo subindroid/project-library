@@ -63,6 +63,15 @@ class SeoulLibraryRowCheckerTest {
     }
 
     @Test
+    void R1_서울_원본_오타_페관도_제외() {
+        SeoulLibraryRowChecker.Checked c = checker.check(row("[페관] 송중문화정보도서관", null, null, "평일 : 10:00~17:00",
+                null, "공공도서관", "37.5", "127.0"));
+
+        assertThat(c.excluded()).isTrue();
+        assertThat(c.issues()).singleElement().satisfies(i -> assertThat(i.ruleCode()).isEqualTo("R1"));
+    }
+
+    @Test
     void R2_좌표가_비면_제외() {
         SeoulLibraryRowChecker.Checked c = checker.check(row("이름", null, null, null, null, "작은도서관", "", "127.0"));
 
