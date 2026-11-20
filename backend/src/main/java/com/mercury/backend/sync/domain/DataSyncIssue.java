@@ -29,7 +29,7 @@ public class DataSyncIssue {
     @Enumerated(EnumType.STRING)
     private IssueType issueType;
 
-    private String ruleCode;           // "R1" ~ "R10" (DB CHECK: ^RDEPBHT$)
+    private String ruleCode;           // "R1" ~ "R10" (DB CHECK: ^[RDEPBHT]([1-9]|1[0-9])$)
 
     private String targetKey;          // 서울 일련번호 등 (50자)
 

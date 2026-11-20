@@ -23,7 +23,7 @@ import tools.jackson.databind.json.JsonMapper;
 
 /*
  * 서울 열린데이터 도서관 목록 받기 (WBS 5.2 일부, DATA-01·02)
- * 주소: <http://openapi.seoul.go.kr:8088/{키}/json/{서비스}/{시작}/{끝}/>  (한 번에 1,000줄까지)
+ * 주소: http://openapi.seoul.go.kr:8088/{키}/json/{서비스}/{시작}/{끝}/  (한 번에 1,000줄까지)
  * - 실패해도 HTTP 200이고, 키 오류 등은 json을 달라고 해도 XML로 와요 → JSON으로 못 읽으면 실패로 봄 (API 조사 v4 1장)
  * - 받은 줄 수가 list_total_count와 다르면 실패 (데이터 점검 규칙 1-3 안전장치)
  * - 60초 제한(10/29 결정). 재시도 2번은 수집(sync) 쪽에서 해요.
