@@ -1,0 +1,119 @@
+package com.mercury.backend.book.domain;
+
+import java.time.LocalDateTime;
+
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.type.SqlTypes;
+
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.Id;
+import lombok.AccessLevel;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+
+/*
+ * book: 책 (ERD v9 4-10). 기본 키 = ISBN 13자리
+ * 6.4에서는 인기·급상승에 처음 나온 책을 넣을 때만 써요. 책 상세(카카오·정보나루 보강)는 6.5에서 여기에 더해요
+ */
+@Getter
+@Entity
+@NoArgsConstructor(access = AccessLevel.PROTECTED)
+public class Book {
+
+    @Id
+    @Column(columnDefinition = "CHAR(13)")
+    private String isbn13;
+
+    private String title;
+
+    private String author;            // 여러 명이면 "A, B" (규칙 B2)
+
+    private String publisher;
+
+    @JdbcTypeCode(SqlTypes.SMALLINT)
+    private Integer pubYear;          // 출판연도는 정보나루 값만 (규칙 B3)
+
+    private String coverUrl;          // 표지는 카카오만
+
+    @Column(columnDefinition = "TEXT")
+    private String description;
+
+    @Enumerated(EnumType.STRING)
+    private BookSource descriptionSource;
+
+    private String classNo;           // KDC "813.7"
+
+    @Column(columnDefinition = "CHAR(1)")
+    private String kdcMain;           // KDC 첫 글자 "8" (규칙 B7)
+
+    @Enumerated(EnumType.STRING)
+    private BookSource infoSource;
+
+    private LocalDateTime kakaoFetchedAt;
+
+    private LocalDateTime d4lFetchedAt;
+
+    private LocalDateTime editionsFetchedAt;
+
+    private LocalDateTime createdAt;
+
+    /* 카카오에서 찾은 책 (P4). 출판연도·KDC는 정보나루 순위 응답 값 */
+    public static Book fromKakao(String isbn13, String title, String author, String publisher, String coverUrl,
+            String description, Integer pubYear, String classNo, LocalDateTime now) {
+        Book b = base(isbn13, title, author, publisher, pubYear, classNo, now);
+        b.coverUrl = cut(coverUrl, 500);
+        b.description = description;
+        b.descriptionSource = description == null ? null : BookSource.KAKAO;
+        b.infoSource = BookSource.KAKAO;
+        b.kakaoFetchedAt = now;
+        return b;
+    }
+
+    /* 카카오에서 못 찾은 책: 정보나루 값으로 (P4). 표지는 비움 */
+    public static Book fromD4l(String isbn13, String title, String author, String publisher, Integer pubYear,
+            String classNo, LocalDateTime now) {
+        Book b = base(isbn13, title, author, publisher, pubYear, classNo, now);
+        b.infoSource = BookSource.D4L;
+        return b;
+    }
+
+    private static Book base(String isbn13, String title, String author, String publisher, Integer pubYear,
+            String classNo, LocalDateTime now) {
+        Book b = new Book();
+        b.isbn13 = isbn13;
+        b.title = cut(title, 300);
+        b.author = cut(author, 300);
+        b.publisher = cut(publisher, 100);
+        b.pubYear = pubYear;
+        b.setClassNo(classNo);
+        b.createdAt = now;
+        return b;
+    }
+
+    /* P5: 이미 있는 책은 비어 있는 칸만 채움 (KDC·출판연도). 바뀌었으면 true */
+    public boolean fillMissing(Integer pubYear, String classNo) {
+        boolean changed = false;
+        if (this.pubYear == null && pubYear != null) {
+            this.pubYear = pubYear;
+            changed = true;
+        }
+        if (this.classNo == null && classNo != null) {
+            setClassNo(classNo);
+            changed = true;
+        }
+        return changed;
+    }
+
+    private void setClassNo(String classNo) {
+        this.classNo = cut(classNo, 20);
+        char first = classNo == null || classNo.isEmpty() ? ' ' : classNo.charAt(0);
+        this.kdcMain = Character.isDigit(first) ? String.valueOf(first) : null;   // "813.7" → "8"
+    }
+
+    private static String cut(String s, int max) {
+        return s == null || s.length() <= max ? s : s.substring(0, max);
+    }
+}

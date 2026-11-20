@@ -21,7 +21,7 @@ import tools.jackson.core.JacksonException;
 import tools.jackson.databind.json.JsonMapper;
 
 /*
- * 카카오 책 검색 (GET <https://dapi.kakao.com/v3/search/book>, 헤더 Authorization: KakaoAK 키)
+ * 카카오 책 검색 (GET https://dapi.kakao.com/v3/search/book, 헤더 Authorization: KakaoAK 키)
  * 지금은 ISBN 한 권 찾기만 (인기 도서 수집의 P4). 제목 검색·다른 판은 6.5에서 더해요
  * 키 = 카카오 로그인과 같은 REST API 키 (external.kakao.rest-api-key ← .env의 KAKAO_REST_API_KEY)
  * 오류는 HTTP 상태 코드로 와요(401 등, 규칙 0-3) → RestClientException
@@ -36,7 +36,7 @@ public class KakaoBookClient {
 
     public KakaoBookClient(JsonMapper jsonMapper,
             @Value("${external.kakao.rest-api-key:}") String restApiKey,
-            @Value("${external.kakao.dapi-base-url:<https://dapi.kakao.com>}") String baseUrl) {
+            @Value("${external.kakao.dapi-base-url:https://dapi.kakao.com}") String baseUrl) {
         SimpleClientHttpRequestFactory factory = new SimpleClientHttpRequestFactory();
         factory.setConnectTimeout(Duration.ofSeconds(5));
         factory.setReadTimeout(Duration.ofSeconds(5));
