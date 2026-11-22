@@ -93,6 +93,14 @@ class EventRowCheckerTest {
     }
 
     @Test
+    void 끝난_옛_행사는_날짜가_거꾸로여도_기록_안_한다() {
+        // [11/22] 실제 수집 E2 예: "2024-04-01 ~ 2024-03-29" → 끝난 행사라 E2 이슈 없이 건너뜀
+        Checked c = EventRowChecker.check(row("그림책 교실", "2024-04-01 00:00:00.0", "2024-03-29 00:00:00.0", "어린이", "무료", "", HOME, "", ""), TODAY);
+        assertThat(c.kind()).isEqualTo(Kind.ENDED);
+        assertThat(c.issues()).isEmpty();
+    }
+
+    @Test
     void 서울_밖_좌표는_비우고_알린다() {
         Checked c = EventRowChecker.check(row("그림책 교실", "2026-11-20 00:00:00.0", "2026-12-24 00:00:00.0", "어린이", "무료",
                 "", HOME, "127.0574235", "37.4787364"), TODAY);                   // 위도·경도를 거꾸로 넣은 경우
@@ -108,13 +116,13 @@ class EventRowCheckerTest {
 
     @Test
     void 요금을_모르면_null로_두고_대상_규칙에_없으면_알린다() {
-        Checked c = EventRowChecker.check(row("그림책 교실", "2026-11-20 00:00:00.0", "2026-12-24 00:00:00.0", "제한없음", "기타",
+        Checked c = EventRowChecker.check(row("그림책 교실", "2026-11-20 00:00:00.0", "2026-12-24 00:00:00.0", "가족", "기타",   // [11/22] 제한없음은 이제 규칙에 있어서 '가족'으로 바꿈
                 "https://lib.example.com/event/1", HOME, "", ""), TODAY);
         assertThat(c.event().values().free()).isNull();                   // E9: 무료로 가정하지 않음
         assertThat(c.event().values().linkUrl()).isEqualTo("https://lib.example.com/event/1");   // E12 ORG_LINK 먼저
         assertThat(c.issues()).singleElement().satisfies(i -> {
             assertThat(i.ruleCode()).isEqualTo("E14");
-            assertThat(i.reason()).contains("제한없음");
+            assertThat(i.reason()).contains("가족");
         });
         assertThat(c.fixed()).isEqualTo(2);                               // E9 + E14
     }

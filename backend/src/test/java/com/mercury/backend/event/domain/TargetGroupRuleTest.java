@@ -20,7 +20,9 @@ class TargetGroupRuleTest {
             "누구나                    | BOTH",     // ⑥
             "누구나 (만 13세(중학생)이상) | BOTH",     // 괄호 때문에 ⑤ 모양이 아님 → ⑥
             "서울 시민                 | BOTH",     // ⑥
-            "제한없음                  | ''",       // 안 맞음 → E14 알림
+            "제한없음                  | BOTH",     // ⑥ [11/22 추가]
+            "제한 없음                 | BOTH",     // ⑥ [11/22 추가] 첫 실제 수집에서 E14로 나온 값
+            "가족                      | ''",       // 안 맞음 → E14 알림
     })
     void 규칙_순서대로_나눈다(String target, String expected) {
         if (expected.isEmpty()) {

@@ -17,8 +17,9 @@ import com.mercury.backend.sync.dto.IssueData;
 
 /*
  * [6.1] 문화행사 한 줄 점검 (데이터 점검 규칙 v6 6-1, E1~E14)
- * 순서 (규칙 6-1 첫 문단): E4·E5로 책 행사만 고름 → E1·E2·E7 (빠지면 제외 기록) → E3 (끝난 행사는 조용히 건너뜀)
+ * 순서 (규칙 6-1 첫 문단): E4·E5로 책 행사만 고름 → E1 → E3 (끝난 행사는 조용히 건너뜀) → E2·E7 (빠지면 제외 기록)
  *                        → E9~E13 값 정리 → E14 대상 규칙 확인
+ *   [11/22] E3을 E2·E7 앞으로 옮김 (옛 행사의 날짜 오류가 매일 이슈로 쌓이지 않게)
  * 줄마다 결과는 4가지: NOT_BOOK(책 행사 아님, 기록 없음) / EXCLUDED(제외, 기록) / ENDED(이미 끝남, 기록 없음) / OK
  */
 public final class EventRowChecker {
@@ -57,6 +58,12 @@ public final class EventRowChecker {
             return excluded("E1", keyForLog, row.title() + " / " + row.startDate() + " / " + row.endDate(),
                     "제목·시작일·종료일 중 빈 값(또는 날짜 모양이 아님)");
         }
+        // E3: 이미 끝난 행사는 새로 넣지 않음 (이미 있는 행은 그대로 둠 → 90일 뒤 정리 작업이 지움)
+        // [11/22] E2·E7보다 먼저 봐요. 첫 실제 수집에서 E2 13건이 전부 2022~2024년에 끝난 옛 행사였음
+        //         (끝난 행사는 어차피 안 넣으니, 매일 같은 13건을 관리자 이슈로 쌓을 필요가 없어요)
+        if (end.isBefore(today)) {
+            return new Checked(Kind.ENDED, null, List.of(), 0);
+        }
         // E2: 종료일이 시작일보다 앞
         if (end.isBefore(start)) {
             return excluded("E2", keyForLog, row.startDate() + " ~ " + row.endDate(), "날짜 오류: " + cut(title, 100));
@@ -64,10 +71,6 @@ public final class EventRowChecker {
         // E7: 중복 키(cultcode)가 없으면 같은 행사인지 알 수 없어서 제외 (9장 ⑤ 제안)
         if (sourceKey == null) {
             return excluded("E7", keyForLog, row.homepage(), "HMPG_ADDR에 cultcode 없음: " + cut(title, 100));
-        }
-        // E3: 이미 끝난 행사는 새로 넣지 않음 (이미 있는 행은 그대로 둠 → 90일 뒤 정리 작업이 지움)
-        if (end.isBefore(today)) {
-            return new Checked(Kind.ENDED, null, List.of(), 0);
         }
 
         List<IssueData> issues = new ArrayList<>();

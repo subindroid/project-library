@@ -16,7 +16,8 @@ public final class TargetGroupRule {
 
     static final List<String> CHILD_WORDS = List.of("어린이", "초등", "유아", "아동", "영유아");
     static final List<String> ADULT_WORDS = List.of("성인", "일반", "50대", "학부모", "양육자", "청소년", "14세");
-    static final List<String> ANYONE_WORDS = List.of("누구나", "시민", "주민", "이용자", "관람객", "회원", "상이");
+    static final List<String> ANYONE_WORDS = List.of("누구나", "시민", "주민", "이용자", "관람객", "회원", "상이",
+            "제한없음", "제한 없음"); // [11/22] 띄어쓰기 있는 것·없는 것 둘 다
     private static final Pattern AGE_OVER = Pattern.compile("(\\d+)\\s*세\\s*이상");
 
     private TargetGroupRule() {
@@ -26,25 +27,25 @@ public final class TargetGroupRule {
         if (target == null || target.isBlank()) {
             return Optional.empty();
         }
-        if (target.contains("학부모")) {                                   // ①
+        if (target.contains("학부모")) { // ①
             return Optional.of(TargetGroup.ADULT);
         }
         boolean child = CHILD_WORDS.stream().anyMatch(target::contains);
         boolean adult = ADULT_WORDS.stream().anyMatch(target::contains);
-        if (child && adult) {                                              // ②
+        if (child && adult) { // ②
             return Optional.of(TargetGroup.BOTH);
         }
-        if (child) {                                                       // ③
+        if (child) { // ③
             return Optional.of(TargetGroup.CHILD);
         }
-        if (adult) {                                                       // ④
+        if (adult) { // ④
             return Optional.of(TargetGroup.ADULT);
         }
-        Matcher m = AGE_OVER.matcher(target);                              // ⑤
+        Matcher m = AGE_OVER.matcher(target); // ⑤
         if (m.find()) {
             return Optional.of(Integer.parseInt(m.group(1)) <= 7 ? TargetGroup.BOTH : TargetGroup.ADULT);
         }
-        if (ANYONE_WORDS.stream().anyMatch(target::contains)) {            // ⑥
+        if (ANYONE_WORDS.stream().anyMatch(target::contains)) { // ⑥
             return Optional.of(TargetGroup.BOTH);
         }
         return Optional.empty();
