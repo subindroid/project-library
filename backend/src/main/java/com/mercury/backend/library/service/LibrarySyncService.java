@@ -8,6 +8,7 @@ import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.stream.Collectors;
 
@@ -93,9 +94,10 @@ public class LibrarySyncService {
                 continue;
             }
 
-            String prevDistrict = readDistrictCode(link.getExtDetail());
+            // 지키는 칸 중 ext_detail에 든 것(구·전화·홈페이지)은 지난번 JSON과 비교 (11/20)
+            List<String> detailChanges = changedDetailFields(readDetail(link.getExtDetail()), row);
             List<String> changedFields = link.recordSeen(row.name(), row.address(), row.lat(), row.lng(),
-                    extDetail, prevDistrict, row.districtCode(), now);
+                    extDetail, detailChanges, now);
 
             // 아직 후보(SUGGESTED)면 ext_*만 갱신하고 끝 (관리자 승인 대기)
             Library library = link.getLibrary();
@@ -125,10 +127,10 @@ public class LibrarySyncService {
                 }
             }
 
-            // 덮어쓰는 칸 (규칙 1-1)
-            boolean rowUpdated = library.applySeoulValues(row.phone(), row.homepageUrl(), row.hoursRaw(),
-                    row.closedRaw(), row.status(), row.libraryType());
-
+            // 덮어쓰는 칸 (규칙 1-1). 전화·홈페이지는 11/20부터 지키는 칸이라 안 넘김
+            boolean rowUpdated = library.applySeoulValues(row.hoursRaw(), row.closedRaw(), row.status(),
+                    row.libraryType());
+            
             // 파싱 결과 칸: 관리자가 직접 넣은 도서관(hours_manual)은 안 건드림 (규칙 1-1 조건부)
             if (!library.isHoursManual()) {
                 rowUpdated |= library.applyParsedHours(row.hoursParseOk(), row.closedWeekdays(),
@@ -224,12 +226,41 @@ public class LibrarySyncService {
         return jsonMapper.writeValueAsString(detail);
     }
 
-    private String readDistrictCode(String extDetail) {
+        /* 지난번 ext_detail JSON → Map. 없으면(처음 수집) 빈 Map */
+    @SuppressWarnings("unchecked")
+    private Map<String, Object> readDetail(String extDetail) {
         if (extDetail == null || extDetail.isBlank()) {
-            return null;
+            return Map.of();
         }
-        Object code = jsonMapper.readValue(extDetail, Map.class).get("districtCode");
-        return code == null ? null : code.toString();
+        return jsonMapper.readValue(extDetail, Map.class);
+    }
+
+    /*
+     * ext_detail 안의 지키는 칸(구·전화·홈페이지)이 지난번과 달라졌나 (11/20)
+     * 비교 대상 = 지난번에 받은 서울 원본(ext_detail). 우리가 고친 library 값과 비교하지 않아요
+     *  → 서울이 같은 (틀린) 값을 계속 보내면 알림 없음, 서울 값이 바뀔 때만 한 번 CHANGED
+     * 지난번 JSON에 그 키가 없으면(처음 수집·옛 형식) 비교하지 않아요
+     */
+    static List<String> changedDetailFields(Map<String, Object> prev, CollectedLibrary row) {
+        List<String> changed = new ArrayList<>();
+        if (differs(prev, "districtCode", row.districtCode())) {
+            changed.add("구");
+        }
+        if (differs(prev, "phone", row.phone())) {
+            changed.add("전화");
+        }
+        if (differs(prev, "homepage", row.homepageUrl())) {
+            changed.add("홈페이지");
+        }
+        return changed;
+    }
+
+    private static boolean differs(Map<String, Object> prev, String key, String now) {
+        if (!prev.containsKey(key)) {
+            return false;
+        }
+        Object before = prev.get(key);
+        return !Objects.equals(before == null ? null : before.toString(), now);
     }
 
     /*

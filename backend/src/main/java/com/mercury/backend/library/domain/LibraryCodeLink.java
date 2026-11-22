@@ -99,9 +99,10 @@ public class LibraryCodeLink extends BaseTimeEntity { // 외부 코드 하나 = 
      * [5.2b] R4: 이번 수집 값을 ext_*에 적고, 지난번과 달라진 칸 이름을 돌려줘요
      * 지난번 값이 없으면(처음 수집) 비교하지 않아요 → 첫 수집 때 1,316곳이 전부 CHANGED가 되지 않게
      * 바뀐 게 있으면 review_reason = CHANGED (연결은 그대로)
+     * detailChanges = ext_detail 안에서 바뀐 칸 이름(구·전화·홈페이지). 서비스가 지난번 JSON과 비교해서 넘겨줘요 (11/20)
      */
     public List<String> recordSeen(String extName, String extAddress, BigDecimal extLat, BigDecimal extLng,
-            String extDetail, String prevDistrictCode, String districtCode, LocalDateTime now) {
+            String extDetail, List<String> detailChanges, LocalDateTime now) {
         List<String> changed = new ArrayList<>();
         if (this.extName != null && !Objects.equals(this.extName, extName)) {
             changed.add("이름");
@@ -112,9 +113,7 @@ public class LibraryCodeLink extends BaseTimeEntity { // 외부 코드 하나 = 
         if ((this.extLat != null || this.extLng != null) && !(sameNumber(this.extLat, extLat) && sameNumber(this.extLng, extLng))) {
             changed.add("좌표");
         }
-        if (prevDistrictCode != null && !Objects.equals(prevDistrictCode, districtCode)) {
-            changed.add("구");
-        }
+        changed.addAll(detailChanges);
         this.extName = extName;
         this.extAddress = extAddress;
         this.extLat = extLat;
