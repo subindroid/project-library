@@ -54,10 +54,12 @@ public class EventSyncService {
         for (CollectedEvent c : events) {
             Event event = existing.get(c.sourceKey());
             if (event != null && event.isManualOverride()) {
-                skippedManual++;                                   // E8
+                skippedManual++; // E8
                 continue;
             }
-            EventLibraryMatcher.Match m = matcher.match(c.values().placeRaw(), c.values().lat(), c.values().lng());
+            // (후) 맨 앞에 제목을 넘겨요. EventValues 레코드에 title()이 원래 있어요
+            EventLibraryMatcher.Match m = matcher.match(c.values().title(), c.values().placeRaw(), c.values().lat(),
+                    c.values().lng());
             switch (m.status()) {
                 case MATCHED -> matched++;
                 case UNMATCHED -> unmatched++;
@@ -67,7 +69,7 @@ public class EventSyncService {
                 eventRepository.save(Event.create(c.sourceKey(), c.values(), m.library(), m.status(), firstRun, now));
                 inserted++;
             } else if (event.updateBySync(c.values(), m.library(), m.status(), now)) {
-                updated++;                                         // 바뀐 칸은 트랜잭션 끝에 UPDATE (dirty checking)
+                updated++; // 바뀐 칸은 트랜잭션 끝에 UPDATE (dirty checking)
             } else {
                 unchanged++;
             }

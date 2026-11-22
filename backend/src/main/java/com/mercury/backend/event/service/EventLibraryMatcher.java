@@ -13,7 +13,9 @@ import com.mercury.backend.library.service.GeoDistance;
  * [6.1] 행사 ↔ 도서관 연결 (규칙 E6). 위에서부터 보고 처음 맞는 줄에서 멈춰요
  *  ① 장소(PLACE)에 우리 도서관 이름이 들어 있음 → 그 도서관 (여러 개면 가장 긴 이름)  → MATCHED
  *  ② 아니면 행사 좌표 100m 안 가장 가까운 도서관                                   → MATCHED
- *  ③ 둘 다 실패했는데 장소에 '도서관'이 있음 → 관리자가 연결해 줘야 함               → UNMATCHED
+ *     [11/22 수정] 장소나 제목에 '도서관'이 있을 때만 ②를 써요
+ *     (첫 실제 수집에서 서울책보고·마포아트센터 행사가 바로 옆 도서관에 잘못 붙었음)
+ *  ③ 둘 다 실패했는데 장소나 제목에 '도서관'이 있음 → 관리자가 연결해 줘야 함       → UNMATCHED
  *  ④ '도서관'도 없음 (서점·문화센터 행사 등)                                         → NOT_NEEDED
  * 띄어쓰기는 지우고 비교 ("강남 도서관" = "강남도서관")
  * [제안] 이름이 4글자보다 짧은 곳(예: 책쉼터)은 ①에서 안 씀 → 다른 낱말 속에 우연히 들어가는 것 막기
@@ -51,8 +53,16 @@ public class EventLibraryMatcher {
                 .thenComparing(n -> n.library().getId()));
     }
 
-    public Match match(String placeRaw, BigDecimal lat, BigDecimal lng) {
+    /*
+     * title: 행사 제목. 이름 찾기(①)에는 안 쓰고 '도서관'이 들어 있는지만 봐요
+     *   예) 제목 "[역삼푸른솔도서관] 작가와의 만남", 장소 "강남구 1인가구 커뮤니티센터"
+     *       → 장소엔 도서관 이름이 없지만 제목에 '도서관'이 있어서 ②(좌표)로 연결
+     *   예) 제목 "[서울책보고] 큐레이션 토크", 장소 "서울책보고 라운지"
+     *       → 어디에도 '도서관'이 없으니 ②를 건너뛰고 ④ NOT_NEEDED
+     */
+    public Match match(String title, String placeRaw, BigDecimal lat, BigDecimal lng) {
         String place = squash(placeRaw);
+        boolean saysLibrary = place.contains("도서관") || squash(title).contains("도서관");
 
         // ① 이름
         if (!place.isEmpty()) {
@@ -73,8 +83,8 @@ public class EventLibraryMatcher {
             }
         }
 
-        // ② 100m 안 가장 가까운 도서관
-        if (lat != null && lng != null) {
+        // ② 100m 안 가장 가까운 도서관 ('도서관'이라는 말이 있을 때만)
+        if (saysLibrary && lat != null && lng != null) {
             Library nearest = null;
             double best = NEAR_KM;
             for (Library library : withCoords) {
@@ -91,7 +101,7 @@ public class EventLibraryMatcher {
         }
 
         // ③ / ④
-        return new Match(null, place.contains("도서관") ? MatchStatus.UNMATCHED : MatchStatus.NOT_NEEDED);
+        return new Match(null, saysLibrary ? MatchStatus.UNMATCHED : MatchStatus.NOT_NEEDED);
     }
 
     /*
