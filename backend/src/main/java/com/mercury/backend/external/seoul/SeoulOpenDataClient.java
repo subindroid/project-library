@@ -122,6 +122,49 @@ public class SeoulOpenDataClient {
         return page;
     }
 
+    // ===== [6.1] 문화행사 (culturalEventInfo, 약 19,580줄 → 1,000줄씩 약 20번) =====
+
+    static final String EVENT_SERVICE = "culturalEventInfo";
+    public static final int EVENT_PAGE_SIZE = PAGE_SIZE;
+
+    /*
+     * 문화행사 한 쪽(start~end번째 줄). 전부 받기는 수집(EventCollector)이 쪽마다 재시도하면서 해요
+     * (20번 중 한 번이 실패했을 때 처음부터 다시 받지 않으려고)
+     */
+    public SeoulEventPage fetchEventPage(int start, int end) {
+        if (apiKey == null || apiKey.isBlank()) {
+            throw new IllegalStateException("서울 API 키(external.seoul.api-key ← .env의 SEOUL_API_KEY)가 비어 있어요.");
+        }
+        byte[] bytes;
+        try {
+            bytes = restClient.get()
+                    .uri("/{key}/json/{service}/{start}/{end}/", apiKey, EVENT_SERVICE, start, end)
+                    .retrieve()
+                    .body(byte[].class);
+        } catch (RestClientException e) {
+            log.warn("서울 문화행사 요청 실패 ({}~{}): {}", start, end, e.getClass().getSimpleName());
+            throw new BusinessException(ErrorCode.EXTERNAL_API_ERROR);
+        }
+        return parseEventPage(bytes == null ? "" : new String(bytes, StandardCharsets.UTF_8));
+    }
+
+    /* 응답 글자 → SeoulEventPage. 네트워크 없이 테스트하려고 따로 뺐어요 */
+    SeoulEventPage parseEventPage(String body) {
+        Map<String, SeoulEventPage> wrapper;
+        try {
+            wrapper = jsonMapper.readValue(body, new TypeReference<Map<String, SeoulEventPage>>() {});
+        } catch (JacksonException e) {
+            log.warn("서울 문화행사 응답을 JSON으로 못 읽음(키 오류면 XML로 옴): {}", abbreviate(body));
+            throw new BusinessException(ErrorCode.EXTERNAL_API_ERROR);
+        }
+        SeoulEventPage page = wrapper.get(EVENT_SERVICE);
+        if (page == null || page.result() == null || !OK_CODE.equals(page.result().code())) {
+            log.warn("서울 문화행사 오류 응답: {}", abbreviate(body));
+            throw new BusinessException(ErrorCode.EXTERNAL_API_ERROR);
+        }
+        return page;
+    }
+
     /* 로그에 찍을 응답 본문 짧게 */
     private static String abbreviate(String body) {
         if (body == null) {
