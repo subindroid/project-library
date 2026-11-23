@@ -24,7 +24,8 @@ export default function LoginPage() {
     setSearchParams({}, { replace: true }) // 주소에서 ?error 지움 (새로고침해도 또 안 뜨게)
   }, [kakaoError, showToast, setSearchParams])
 
-  // 이미 회원이면 로그인 화면 안 보여 줌 (확인 중 undefined일 땐 기다림, 퀴즈 5)
+  // 확인 중이면 아무것도 안 그림, 이미 회원이면 홈으로 (뒤로 가기로 와도 로그인 화면이 안 보임)
+  if (me === undefined) return null
   if (me) return <Navigate to="/" replace />
 
   // ③ 카카오: 페이지를 통째로 이동 (axios 아님, 퀴즈 1). 원래 주소는 탭에 맡김

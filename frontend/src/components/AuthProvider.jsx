@@ -16,6 +16,15 @@ export default function AuthProvider({ children }) {
   useEffect(() => {
     refresh()
   }, [refresh])
+    // 카카오에 갔다가 뒤로 오면 브라우저가 가기 전 화면(비회원 상태)을 통째로 되살림(bfcache)
+  // → 되살아난 거면(persisted) 로그인 상태를 다시 물어봄
+  useEffect(() => {
+    const onPageShow = (e) => {
+      if (e.persisted) refresh()
+    }
+    window.addEventListener('pageshow', onPageShow)
+    return () => window.removeEventListener('pageshow', onPageShow)
+  }, [refresh])
 
   return <AuthContext.Provider value={{ me, setMe, refresh }}>{children}</AuthContext.Provider>
 }
