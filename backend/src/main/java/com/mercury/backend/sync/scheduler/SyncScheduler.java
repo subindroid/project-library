@@ -8,6 +8,7 @@ import com.mercury.backend.sync.collector.LibraryCollector;
 import com.mercury.backend.sync.collector.PopularCollector;
 import com.mercury.backend.sync.collector.TrendingCollector;
 import com.mercury.backend.sync.domain.TriggerType;
+import com.mercury.backend.sync.collector.EventCollector;
 
 import lombok.RequiredArgsConstructor;
 
@@ -24,6 +25,7 @@ public class SyncScheduler {
     private final PopularCollector popularCollector;
     private final TrendingCollector trendingCollector;
     private final HolidayCollector holidayCollector;
+    private final EventCollector eventCollector;
 
     /* [5.2b] 도서관: 매주 월 04:00 */
     @Scheduled(cron = "${sync.library.cron:0 0 4 * * MON}", zone = "Asia/Seoul")
@@ -47,5 +49,11 @@ public class SyncScheduler {
     @Scheduled(cron = "${sync.holiday.cron:0 10 3 1 * *}", zone = "Asia/Seoul")
     public void collectHolidays() {
         holidayCollector.collect(TriggerType.SCHEDULED, null);
+    }
+
+    /* [6.1] 문화행사: 매일 05:00 (확정, DATA-01) */
+    @Scheduled(cron = "${sync.event.cron:0 0 5 * * *}", zone = "Asia/Seoul")
+    public void collectEvents() {
+        eventCollector.collect(TriggerType.SCHEDULED, null);
     }
 }
