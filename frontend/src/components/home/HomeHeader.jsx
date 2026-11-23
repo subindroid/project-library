@@ -1,7 +1,8 @@
 import { Link } from 'react-router-dom'
 import { useAuth } from '../../context/AuthContext'
+import ProfileAvatar from '../ProfileAvatar'
 
-// S1 홈 맨 위 줄: 앱 이름 + 로그인 / 회원이면 "○○님" → 마이페이지
+// S1 홈 맨 위 줄: 앱 이름 + 로그인 / 회원이면 [작은 프로필] "○○님" → 마이페이지 (프로필은 #56 리뷰 2)
 export default function HomeHeader() {
   const { me } = useAuth()
 
@@ -14,8 +15,11 @@ export default function HomeHeader() {
       <h1 className="text-xl font-bold text-[#212121]">서로(書路)</h1>
       {/* 확인 중(undefined)엔 비워 둠 → '로그인'이 깜빡 보였다 바뀌지 않게 */}
       {me && (
-        <Link to="/me" className="text-sm text-[#616161]">
-          <span className="font-bold text-[#212121]">{me.nickname}</span>님
+        <Link to="/me" className="flex items-center gap-1.5 text-sm text-[#616161]">
+          <ProfileAvatar profile={me.profile} size={28} />
+          <span>
+            <span className="font-bold text-[#212121]">{me.nickname}</span>님
+          </span>
         </Link>
       )}
       {me === null && (
