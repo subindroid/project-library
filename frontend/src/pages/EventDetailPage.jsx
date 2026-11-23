@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useState } from 'react'
+import { useState } from 'react'
 import { useEffect } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { getEvent } from '../api/eventApi'
@@ -6,6 +6,7 @@ import EmptyState from '../components/EmptyState'
 import PageHeader from '../components/PageHeader'
 import Skeleton from '../components/Skeleton'
 import { ExternalLink } from 'lucide-react'
+import ExpandableText from '../components/ExpandableText'
 
 const TARGET_LABEL = { CHILD: '어린이', ADULT: '성인', BOTH: '누구나' }
 const WEEKDAY_KO = ['일', '월', '화', '수', '목', '금', '토']
@@ -73,36 +74,6 @@ function InfoRow({ label, value }) {
       <dt className="shrink-0 text-[#9E9E9E]">{label}</dt>
       <dd className="text-right text-[#212121]">{value}</dd>
     </div>
-  )
-}
-
-// ⑤ 행사 안내: 처음엔 3줄까지, 실제로 넘칠 때만 [더보기] (퀴즈 4·5)
-function ProgramText({ text }) {
-  const boxRef = useRef(null)
-  const [expanded, setExpanded] = useState(false)
-  const [overflow, setOverflow] = useState(false)
-
-  // 그린 직후(화면에 보이기 전) 한 번 잼: 전체 높이 > 보이는 높이면 3줄을 넘친 것
-  useLayoutEffect(() => {
-    const box = boxRef.current
-    if (box) setOverflow(box.scrollHeight > box.clientHeight + 1)
-  }, [text])
-
-  return (
-    <section>
-      <h3 className="text-base font-bold text-[#212121]">행사 안내</h3>
-      <p
-        ref={boxRef}
-        className={`mt-2 whitespace-pre-line text-sm text-[#616161] ${expanded ? '' : 'line-clamp-3'}`}
-      >
-        {text}
-      </p>
-      {overflow && !expanded && (
-        <button type="button" onClick={() => setExpanded(true)} className="mt-1 text-sm text-[#616161] underline">
-          더보기
-        </button>
-      )}
-    </section>
   )
 }
 
@@ -195,7 +166,7 @@ export default function EventDetailPage() {
         </dl>
 
         {/* ⑤ 행사 안내: 없으면 섹션 숨김 */}
-        {event.programText && <ProgramText text={event.programText} />}
+        {event.programText && <ExpandableText title="행사 안내" text={event.programText} />}
 
         {/* ⑥ 신청·안내: 바깥 주소라 <a> + 새 창 (퀴즈 6·7). 주소가 없으면 숨김, 끝난 행사면 비활성 */}
         {event.linkUrl && (
