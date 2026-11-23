@@ -31,8 +31,8 @@ const risingBooks = [
 const bookSourceText = '도서관 정보나루 · 서울 · 2026.10.04 기준 최근 30일'
 // TODO(API): 리뷰 API 생기면 진짜 최근 리뷰로 바꾸기
 const recentReviews = [
-  { id: 1, isbn: '9791100000001', nickname: '책읽는곰', rating: 4, bookTitle: '책 제목 A', content: '감정을 배우는 과정이 잔잔하게 남아요' },
-  { id: 2, isbn: '9791100000008', nickname: '밤도서관', rating: 5, bookTitle: '책 제목 B', content: '따뜻해서 하루 만에 읽었어요' },
+  { id: 1, isbn: '9791100000001', nickname: '책읽는곰', rating: 4, bookTitle: '책 제목 A', content: '감정을 배우는 과정이 잔잔하게 남아요', authorProfile: { type: 'HORONGI', color: '#8BC34A', imageUrl: null } },
+  { id: 2, isbn: '9791100000008', nickname: '밤도서관', rating: 5, bookTitle: '책 제목 B', content: '따뜻해서 하루 만에 읽었어요', authorProfile: { type: 'NONE', color: '#64B5F6', imageUrl: null } },
 ]
 // S1 홈 (첫 버전: 비회원 화면 기준, 가짜 데이터)
 export default function HomePage() {
