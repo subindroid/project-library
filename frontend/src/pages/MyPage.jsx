@@ -67,7 +67,11 @@ export default function MyPage() {
       })
       .finally(() => setLoggingOut(false))
   }
-
+    // 숨김 도서관 [해제] 성공 → 목록에서 그 줄만 빼기 (다시 안 불러도 됨)
+  const removeFromList = (libraryId) => {
+    setFavResult((prev) => ({ ...prev, items: prev.items.filter((l) => l.libraryId !== libraryId) }))
+  }
+  
   // ⑤⑥⑦ 즐겨찾기 자리: 로딩 → 오류 → 0곳 → 앞 3곳
   const renderFavorites = () => {
     if (favLoading) {
@@ -98,7 +102,7 @@ export default function MyPage() {
     return (
       <ul className="mt-1">
         {favResult.items.slice(0, PREVIEW_COUNT).map((library) => (
-          <FavoriteLibraryRow key={library.libraryId} library={library} />
+          <FavoriteLibraryRow key={library.libraryId} library={library} onRemoved={removeFromList} />
         ))}
       </ul>
     )

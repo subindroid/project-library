@@ -27,6 +27,10 @@ export default function FavoriteLibrariesPage() {
     }
   }, [reloadKey])
 
+    const removeFromList = (libraryId) => {
+    setResult((prev) => ({ ...prev, items: prev.items.filter((l) => l.libraryId !== libraryId) }))
+  }
+  
   const renderList = () => {
     if (loading) {
       return (
@@ -55,7 +59,7 @@ export default function FavoriteLibrariesPage() {
         <p className="text-sm font-medium text-[#212121]">{result.items.length}곳 · 해제는 도서관 상세에서</p>
         <ul className="mt-2">
           {result.items.map((library) => (
-            <FavoriteLibraryRow key={library.libraryId} library={library} />
+            <FavoriteLibraryRow key={library.libraryId} library={library} onRemoved={removeFromList} />
           ))}
         </ul>
       </>
