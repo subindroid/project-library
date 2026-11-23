@@ -10,6 +10,7 @@ import HoldingSheet from '../components/HoldingSheet'
 import LoginRequiredPopup from '../components/LoginRequiredPopup'
 import PageHeader from '../components/PageHeader'
 import Popup from '../components/Popup'
+import ReviewItem from '../components/ReviewItem'
 import Skeleton from '../components/Skeleton'
 import { useAuth } from '../context/AuthContext'
 import { useToast } from '../context/ToastContext'
@@ -18,56 +19,6 @@ const NO_INFO = '정보 없음'
 // 다시 시도해도 소용없는 오류 → [뒤로 가기] (S5와 같은 방식, 퀴즈 7)
 const BACK_CODES = ['BOOK_NOT_FOUND', 'INVALID_INPUT']
 const LATEST_SIZE = 3
-
-const pad = (n) => String(n).padStart(2, '0')
-
-// "2026-11-12T20:11:00+09:00" → "2026.11.12"
-function formatDate(iso) {
-  const d = new Date(iso)
-  return `${d.getFullYear()}.${pad(d.getMonth() + 1)}.${pad(d.getDate())}`
-}
-
-// 별 5개 중 rating개 채움
-function Stars({ rating }) {
-  return (
-    <span className="flex" aria-label={`별점 ${rating}점`}>
-      {[1, 2, 3, 4, 5].map((n) => (
-        <Star
-          key={n}
-          size={14}
-          aria-hidden="true"
-          className={n <= rating ? 'fill-[#212121] text-[#212121]' : 'text-[#D9D9D9]'}
-        />
-      ))}
-    </span>
-  )
-}
-
-// 리뷰 한 줄. 내 리뷰는 배경 + [삭제]. 탈퇴 회원은 서버가 이름을 "탈퇴한 회원"으로 바꿔서 줌 (퀴즈 6)
-function ReviewItem({ review, mine, onDelete, deleting }) {
-  return (
-    <li className={`py-3 ${mine ? 'rounded-lg bg-tint px-3' : 'border-b border-[#EEEEEE] last:border-b-0'}`}>
-      <div className="flex items-center justify-between gap-2">
-        <div className="flex min-w-0 items-center gap-2">
-          <span className="truncate text-sm font-medium text-[#212121]">{mine ? '내 리뷰' : review.authorName}</span>
-          <Stars rating={review.rating} />
-        </div>
-        <span className="shrink-0 text-xs text-[#9E9E9E]">{formatDate(review.createdAt)}</span>
-      </div>
-      <p className="mt-1 whitespace-pre-line text-sm text-[#616161]">{review.review}</p>
-      {mine && (
-        <button
-          type="button"
-          onClick={onDelete}
-          disabled={deleting}
-          className="mt-1 text-xs text-[#9E9E9E] underline disabled:opacity-40"
-        >
-          삭제
-        </button>
-      )}
-    </li>
-  )
-}
 
 // 로딩 중 자리
 function DetailSkeleton() {
@@ -208,7 +159,12 @@ export default function BookDetailPage() {
         ) : (
           <ul className="mt-2 flex flex-col">
             {mine && (
-              <ReviewItem review={mine} mine onDelete={() => setDeletePopupOpen(true)} deleting={deleting} />
+              <ReviewItem
+                review={{ ...mine, authorProfile: me.profile }}
+                mine
+                onDelete={() => setDeletePopupOpen(true)}
+                deleting={deleting}
+              />
             )}
             {others.map((r) => (
               <ReviewItem key={r.id} review={r} />

@@ -7,6 +7,7 @@ import {
 } from '../mocks/popularBooks'
 import { findBookDetail } from '../mocks/bookDetails'
 import { makeHoldings } from '../mocks/bookHoldings'
+import { makeReviewPage } from '../mocks/bookReviews'
 
 // API-BOOK-01 인기 도서. 응답 data = { listType, ageGroup, gender, periodStart, baseDate, items, page, size, totalCount }
 // TODO(API BOOK-01): 서버가 나오면 아래 가짜를 지우고 이 한 줄로 (+ client import)
@@ -55,4 +56,11 @@ export function getBookLibraries(isbn13, { lat, lng } = {}) {
   const location = lat != null ? { lat, lng } : null
   // 1.2초 기다림: "찾는 중…"이 보이는지 확인용
   return new Promise((resolve) => setTimeout(() => resolve(makeHoldings(isbn13, location)), 1200))
+}
+// API-BOOK-04 리뷰 전체 (회원만). 응답 data = { items, page, size, totalCount }
+// 정렬·나누기·내 리뷰 맨 위는 서버가 함 → 화면은 받은 대로 그림 (퀴즈 2·3·4)
+// TODO(API BOOK-04): 서버가 나오면 아래 가짜를 지우고 이 한 줄로
+//   export const getBookReviews = (isbn13, params) => client.get(`/books/${isbn13}/reviews`, { params })
+export function getBookReviews(isbn13, { sort = 'LATEST', page = 0, size = 20 } = {}) {
+  return new Promise((resolve) => setTimeout(() => resolve(makeReviewPage(isbn13, sort, page, size)), 300))
 }

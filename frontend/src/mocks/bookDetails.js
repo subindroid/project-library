@@ -21,7 +21,7 @@ const details = {
       '1980년 5월의 광주를 배경으로 한 장편소설이에요.\n한 소년의 죽음을 가운데 두고, 그를 기억하는 여러 사람의 목소리가 장마다 이어져요.\n살아남은 사람들이 그날 이후를 어떻게 견뎌 왔는지 조용한 문장으로 따라가요.\n(가짜 데이터: 3줄을 넘겨서 [더보기]가 보이는지 확인용)',
     descriptionSource: 'D4L',
     ratingAverage: 4.6,
-    reviewCount: 5,
+    reviewCount: 45,
     myReadingLog: { id: 77, rating: 5, review: '마지막 장에서 오래 멈췄어요.', createdAt: '2026-11-12T20:11:00+09:00' },
     // 서버는 최신 3개를 줌. 내 리뷰가 섞여 있을 수 있음 → 화면이 빼고 보여 줌 (퀴즈 8)
     latestReviews: [
