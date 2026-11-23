@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { getDistricts } from '../api/districtApi'
 import { searchLibraries } from '../api/libraryApi'
 import Chip from '../components/Chip'
+import Dropdown from '../components/Dropdown'
 import EmptyState from '../components/EmptyState'
 import LibraryName from '../components/LibraryName'
 import LibraryResultMap from '../components/LibraryResultMap'
@@ -156,24 +157,6 @@ function buildSearchParams({ keyword, nowOpen, nearMe, publicOnly, day, time, di
     params.radiusKm = NEAR_ME_RADIUS_KM
   }
   return params
-}
-
-// 드롭다운 (S2 ④). options = [{ value, label }] (구는 value=코드, label=이름)
-function Dropdown({ label, value, options, onChange }) {
-  return (
-    <select
-      aria-label={label}
-      value={value}
-      onChange={(e) => onChange(e.target.value)}
-      className="h-10 flex-1 rounded-lg border border-[#D9D9D9] bg-white px-2 text-sm text-[#212121]"
-    >
-      {options.map((option) => (
-        <option key={option.value} value={option.value}>
-          {option.label}
-        </option>
-      ))}
-    </select>
-  )
 }
 
 // 글자 목록 → 드롭다운 모양 (글자가 값이자 이름)
