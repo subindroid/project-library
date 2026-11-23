@@ -6,6 +6,7 @@ import {
   trendingBooks,
 } from '../mocks/popularBooks'
 import { findBookDetail } from '../mocks/bookDetails'
+import { makeHoldings } from '../mocks/bookHoldings'
 
 // API-BOOK-01 인기 도서. 응답 data = { listType, ageGroup, gender, periodStart, baseDate, items, page, size, totalCount }
 // TODO(API BOOK-01): 서버가 나오면 아래 가짜를 지우고 이 한 줄로 (+ client import)
@@ -45,4 +46,13 @@ export function getBook(isbn13) {
       else reject({ code: 'BOOK_NOT_FOUND', message: '책을 찾을 수 없어요.', detail: null, status: 404 })
     }, 300)
   })
+}
+// API-BOOK-05 소장 도서관. 8초 넘음·정보나루 몫 다 씀은 오류가 아니라 200 + data.status (퀴즈 5)
+// lat·lng는 위치를 허용했을 때만 보냄 (없으면 서버가 구 이름순, 퀴즈 3)
+// TODO(API BOOK-05): 서버가 나오면 아래 가짜를 지우고 이 한 줄로
+//   export const getBookLibraries = (isbn13, params) => client.get(`/books/${isbn13}/libraries`, { params })
+export function getBookLibraries(isbn13, { lat, lng } = {}) {
+  const location = lat != null ? { lat, lng } : null
+  // 1.2초 기다림: "찾는 중…"이 보이는지 확인용
+  return new Promise((resolve) => setTimeout(() => resolve(makeHoldings(isbn13, location)), 1200))
 }

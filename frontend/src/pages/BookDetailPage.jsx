@@ -6,6 +6,7 @@ import { deleteMyReview } from '../api/readingLogApi'
 import BookCover from '../components/BookCover'
 import EmptyState from '../components/EmptyState'
 import ExpandableText from '../components/ExpandableText'
+import HoldingSheet from '../components/HoldingSheet'
 import LoginRequiredPopup from '../components/LoginRequiredPopup'
 import PageHeader from '../components/PageHeader'
 import Popup from '../components/Popup'
@@ -101,6 +102,9 @@ export default function BookDetailPage() {
   const [loginPopupOpen, setLoginPopupOpen] = useState(false)
   const [deletePopupOpen, setDeletePopupOpen] = useState(false)
   const [deleting, setDeleting] = useState(false)
+    // 소장 시트: mounted = 한 번이라도 열었나 (처음 열 때 부품을 붙여서 그때 한 번 부름), open = 지금 보이나
+  const [holdingMounted, setHoldingMounted] = useState(false)
+  const [holdingOpen, setHoldingOpen] = useState(false)
 
   // 회원·비회원이 바뀌면 다시 받음 (서버가 회원에게만 내 기록·리뷰를 줌). me 확인 중(undefined)이면 기다림
   const who = me === undefined ? null : me ? `member-${me.id}` : 'guest'
@@ -276,10 +280,12 @@ export default function BookDetailPage() {
               읽었어요
             </button>
           )}
-          {/* TODO(S12-2): 2단계에서 소장 도서관 시트 */}
           <button
             type="button"
-            onClick={() => showToast('준비 중이에요')}
+            onClick={() => {
+              setHoldingMounted(true)
+              setHoldingOpen(true)
+            }}
             className="h-12 flex-1 rounded-lg border border-[#D9D9D9] bg-white text-sm font-bold text-[#212121]"
           >
             소장 도서관 보기
@@ -306,6 +312,14 @@ export default function BookDetailPage() {
     <div className="flex flex-col">
       <PageHeader title="책 상세" />
       {renderContent()}
+      {holdingMounted && result?.book && (
+        <HoldingSheet
+          open={holdingOpen}
+          isbn13={isbn}
+          title={result.book.title}
+          onClose={() => setHoldingOpen(false)}
+        />
+      )}
       <LoginRequiredPopup open={loginPopupOpen} subject="내 서재 기록은" onClose={() => setLoginPopupOpen(false)} />
       <Popup
         open={deletePopupOpen}

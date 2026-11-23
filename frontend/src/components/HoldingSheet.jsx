@@ -1,0 +1,175 @@
+import { useEffect, useState } from 'react'
+import { Link } from 'react-router-dom'
+import { ExternalLink } from 'lucide-react'
+import { getBookLibraries } from '../api/bookApi'
+import { getMyLocation, isInSeoul } from '../utils/location'
+import BottomSheet from './BottomSheet'
+import LibraryName from './LibraryName'
+
+const PAGE_SIZE = 5
+const toDot = (dateText) => dateText.replaceAll('-', '.') // "2026-11-23" → "2026.11.23"
+
+// 소장 도서관 한 줄: 줄 = S3(Link), 홈페이지 = 새 창(<a>) (퀴즈 7)
+function HoldingRow({ library }) {
+  return (
+    <li className="flex items-center justify-between gap-2 border-b border-[#EEEEEE] py-3">
+      <Link to={`/libraries/${library.id}`} className="min-w-0 flex-1">
+        <p className="text-sm font-medium text-[#212121]">
+          <LibraryName name={library.name} />
+        </p>
+        <p className="mt-1 text-xs text-[#616161]">
+          {library.districtName}
+          {/* 위치를 모르면 거리 칸 자체를 숨김 (퀴즈 8) */}
+          {library.distanceKm != null && ` · ${library.distanceKm}km`}
+          {library.openNow && ' · 지금 열림'}
+        </p>
+        {/* 국립중앙: 대출 불가 (퀴즈 6, 문구표) */}
+        {library.lendingType === 'IN_LIBRARY_ONLY' && (
+          <p className="mt-1 text-xs text-[#9E9E9E]">관내 열람 전용(대출 불가)</p>
+        )}
+      </Link>
+      {library.homepageUrl && (
+        <a
+          href={library.homepageUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="flex h-8 shrink-0 items-center gap-1 rounded-full border border-[#D9D9D9] bg-white px-3 text-xs text-[#616161]"
+        >
+          홈페이지 <ExternalLink size={12} aria-hidden="true" />
+        </a>
+      )}
+    </li>
+  )
+}
+
+// 가운데 안내 글 + (있으면) [다시 시도]
+function Message({ text, onRetry }) {
+  return (
+    <div className="flex flex-col items-center gap-3 py-8 text-center">
+      <p className="text-sm text-[#616161]">{text}</p>
+      {onRetry && (
+        <button
+          type="button"
+          onClick={onRetry}
+          className="rounded-lg border border-[#D9D9D9] bg-white px-4 py-2 text-sm font-medium text-[#212121]"
+        >
+          다시 시도
+        </button>
+      )}
+    </div>
+  )
+}
+
+// 목록 아래 안내 (문구표 · API 문서)
+function Notes({ checkedAt }) {
+  return (
+    <div className="mt-3 flex flex-col gap-1 text-xs text-[#9E9E9E]">
+      <p>{toDot(checkedAt)} 조회 기준</p>
+      <p>대출 가능 여부는 도서관마다 달라요. 방문 전 꼭 확인하세요</p>
+      <p>정보나루에 참여하지 않는 작은도서관은 확인할 수 없어요</p>
+    </div>
+  )
+}
+
+// S12-2 소장 도서관 시트 (API-BOOK-05). S12 · 나중에 S10-2 추천 카드 · AI 책찾기 카드 공통 (퀴즈 2)
+// 부모가 [소장 도서관 보기]를 처음 누를 때 이 부품을 붙임 → 붙을 때 한 번만 부름 (퀴즈 1)
+// 닫아도 부품은 남아 있어서, 다시 열면 받아 둔 결과를 그대로 보여 줌 (다시 안 부름)
+export default function HoldingSheet({ open, isbn13, title, onClose }) {
+  const [attempt, setAttempt] = useState(0) // [다시 시도]마다 +1
+  const [result, setResult] = useState(null) // { key, data, denied, error }
+  const [shownCount, setShownCount] = useState(PAGE_SIZE)
+
+  // 이름표 방식 (S4·S5와 같음)
+  const requestKey = `${isbn13}|${attempt}`
+  const loading = result?.key !== requestKey
+
+  useEffect(() => {
+    let ignore = false
+    // ① 위치 받기: 서울 안이면 보냄, 서울 밖이면 안 보냄, 거부·실패면 안 보냄 + 안내 (퀴즈 3)
+    getMyLocation()
+      .then((loc) => ({ location: isInSeoul(loc) ? loc : null, denied: false }))
+      .catch(() => ({ location: null, denied: true }))
+      // ② 소장 조회
+      .then(({ location, denied }) => getBookLibraries(isbn13, location ?? {}).then((data) => ({ data, denied })))
+      .then(({ data, denied }) => {
+        if (!ignore) setResult({ key: requestKey, data, denied, error: null })
+      })
+      // 실패 상자·인터넷 끊김만 여기로 옴 (TIMEOUT 등은 위 data.status, 퀴즈 5)
+      .catch((err) => {
+        if (!ignore) setResult({ key: requestKey, data: null, denied: false, error: err })
+      })
+    return () => {
+      ignore = true
+    }
+  }, [requestKey, isbn13])
+
+  const retry = () => {
+    setShownCount(PAGE_SIZE)
+    setAttempt((n) => n + 1)
+  }
+
+  // 받은 목록에서 보여 줄 만큼만 자름. [더 보기]는 개수만 늘림 (퀴즈 4)
+  const renderList = (libraries) => (
+    <>
+      <ul>
+        {libraries.slice(0, shownCount).map((library) => (
+          <HoldingRow key={library.id} library={library} />
+        ))}
+      </ul>
+      {libraries.length > shownCount && (
+        <button
+          type="button"
+          onClick={() => setShownCount((n) => n + PAGE_SIZE)}
+          className="mt-3 h-10 w-full rounded-lg border border-[#D9D9D9] bg-white text-sm text-[#212121]"
+        >
+          더 보기 ({libraries.length - shownCount}곳)
+        </button>
+      )}
+    </>
+  )
+
+  const renderBody = () => {
+    if (loading) return <Message text="찾는 중…" />
+    if (result.error) return <Message text={result.error.message} onRetry={retry} />
+
+    const { status, checkedAt, libraries } = result.data
+    if (status === 'OK') {
+      if (libraries.length === 0) return <Message text="서울 정보나루 참여 도서관에는 이 책이 없어요" />
+      return (
+        <>
+          {renderList(libraries)}
+          <Notes checkedAt={checkedAt} />
+        </>
+      )
+    }
+    if (status === 'TIMEOUT') {
+      // 8초 넘음: 안내 + [다시 시도], 예전 결과가 있으면 그 날짜와 목록 (문구표)
+      return (
+        <>
+          <Message text="소장 정보를 불러오지 못했어요" onRetry={retry} />
+          {libraries.length > 0 && (
+            <>
+              {renderList(libraries)}
+              <Notes checkedAt={checkedAt} />
+            </>
+          )}
+        </>
+      )
+    }
+    // SERVICE_LIMIT · ERROR
+    // TODO(수빈 확인): 문구표의 "홈페이지 버튼"은 어느 홈페이지인지 (이때 서버가 도서관 목록을 주는지)
+    return <Message text="도서관 홈페이지에서 확인해 주세요" />
+  }
+
+  return (
+    <BottomSheet open={open} title={`소장 도서관 · ${title}`} onClose={onClose}>
+      {/* 위치 거부: 구 이름순이라는 안내 (문구표 '위치 권한 거부') */}
+      {!loading && result.denied && (
+        <p className="mb-2 rounded-lg bg-tint px-3 py-2 text-xs text-[#616161]">
+          위치를 허용하면 내 주변 순으로 보여 드려요
+        </p>
+      )}
+      {renderBody()}
+    </BottomSheet>
+  )
+}
