@@ -54,6 +54,24 @@
   to { transform: rotate(35deg); }
 }
 
+/* 그림 위 글자: 왼쪽 아래 창턱(어두운 나무) 맨 아래에 한 줄, 고운돋움 (11/24 승은) */
+.hero-line {
+  position: absolute;
+  left: 4%;
+  bottom: 3.5%;
+  font-family: 'Gowun Dodum', sans-serif;
+  color: #fff8ee;
+  font-size: 15px;
+  text-shadow: 0 1px 3px rgba(20, 8, 0, 0.6);
+  white-space: nowrap;
+}
+.hero-line em {
+  font-style: normal;
+  font-weight: 700;
+  font-size: 20px;
+  margin-left: 2px;
+}
+
 /* 폰에서 '움직임 줄이기'를 켠 사람은 멈춤 (스플래시와 같음) */
 @media (prefers-reduced-motion: reduce) {
   .hero-cloud,

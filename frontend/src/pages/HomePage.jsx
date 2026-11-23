@@ -11,9 +11,8 @@ import { MapPin, Search } from 'lucide-react'
 
 // TODO(API): 공지 API 생기면 진짜 최신 공지 제목으로 바꾸기
 const notice = '서로 서비스 오픈 안내'
-// TODO(API): 도서관 API 생기면 지금 열려 있는 수 · 운영시간 기준일로 바꾸기
+// TODO(API): 도서관 API 생기면 지금 열려 있는 수로 바꾸기 (홈엔 기준 날짜 안 보임, 11/24)
 const openLibraryCount = 12
-const hoursBaseDate = '2026.11.09'
 // TODO(API): 행사 API 생기면 이번 주 행사 수로 바꾸기
 const weeklyEventCount = 6
 // TODO(API): 책 API 생기면 진짜 인기 · 급상승 목록으로 바꾸기
@@ -44,10 +43,10 @@ export default function HomePage() {
       <div className="flex flex-col gap-4 p-4">
         {/* 여기에 칸을 위에서부터 하나씩 추가 */}
         <NoticeBanner title={notice} />
-                <HeroCard openCount={openLibraryCount} baseDate={hoursBaseDate} />
+        <HeroCard openCount={openLibraryCount} />
         <Link
           to="/libraries"
-                    className="flex items-center justify-center gap-1.5 rounded-xl bg-[#212121] py-4 text-center text-sm font-medium text-white"
+          className="flex items-center justify-center gap-1.5 rounded-xl bg-[#212121] py-4 text-center text-sm font-medium text-white"
         >
           <MapPin size={16} aria-hidden="true" />도서관 찾기 · 책으로 가는 길
         </Link>
@@ -56,7 +55,7 @@ export default function HomePage() {
         <BookSection popularBooks={popularBooks} risingBooks={risingBooks} sourceText={bookSourceText} />
         <Link
           to="/books/search"
-                    className="flex items-center justify-center gap-1.5 rounded-xl border border-[#d9d9d9] bg-white py-4 text-center text-sm font-medium text-[#212121]"
+          className="flex items-center justify-center gap-1.5 rounded-xl border border-[#d9d9d9] bg-white py-4 text-center text-sm font-medium text-[#212121]"
         >
           <Search size={16} aria-hidden="true" />책 찾기 (제목·저자·기억나는 내용) ›
         </Link>

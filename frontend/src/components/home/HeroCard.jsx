@@ -1,7 +1,6 @@
 import './HeroCard.css'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { MapPin } from 'lucide-react'
 import { getTimeSlot } from '../../utils/timeSlot'
 
 const CANVAS_W = 832 // 그림판 폭 (승은 그림 832×480)
@@ -37,7 +36,7 @@ const rand = (min, max) => min + Math.random() * (max - min)
 // 잎: 떨어지는 속도·시작 시각·도는 속도·옆으로 가는 거리를 섞음. 가끔 반대쪽으로도 날림
 function makeMotion() {
   return {
-    clouds: CLOUDS.map((c) => ({ ...c, duration: c.duration * rand(0.8, 1.2), startAt: Math.random() })),
+    clouds: CLOUDS.map((c) => ({ ...c, duration: c.duration * rand(0.8, 1.2) })),
     leaves: LEAVES.map((leaf) => ({
       ...leaf,
       duration: leaf.duration * rand(0.8, 1.25),
@@ -70,8 +69,8 @@ function HeroArt() {
       {motion.clouds.map((c, i) => {
         const from = WINDOW_RIGHT - c.left // 창 오른쪽 끝에서 시작
         const to = -(c.left + c.width) // 왼쪽 밖으로 완전히 나갈 때까지
-        // 한 바퀴 중 아무 지점에서 시작 → 새로고침할 때마다 구름 자리가 다름
-        const delay = -c.startAt * c.duration
+        // 처음 화면에선 그림에 그린 자리에서 시작하도록, 한 바퀴 중 그만큼 앞당김
+        const delay = -(from / (from - to)) * c.duration
         return (
           <img
             key={i}
@@ -118,17 +117,22 @@ function HeroArt() {
 }
 
 // S1 홈 큰 상자: 창밖 그림(시간대별) + 지금 열려 있는 도서관 수. 누르면 S2
-// TODO(디자인): 글자 자리(그림 위 / 아래), 호롱이 + '오늘의 책' 말풍선은 호롱이 그림 나오면
-export default function HeroCard({ openCount, baseDate }) {
+// 글자는 그림 왼쪽 아래 창턱 위에 한 줄 (11/24 승은: '내 주변' 뺌, 아래 기준 날짜 줄 뺌)
+// TODO(디자인): 호롱이 + '오늘의 책' 말풍선은 호롱이 그림 나오면 (그때 그림은 안 눌리고 글자 줄만 S2로, SB S1)
+export default function HeroCard({ openCount }) {
   return (
-    <Link to="/libraries" className="block overflow-hidden rounded-2xl bg-tint">
+    <Link to="/libraries" className="relative block overflow-hidden rounded-2xl">
       <HeroArt />
-      <div className="flex flex-col items-center gap-1 px-4 py-3 text-center">
-        <p className="flex items-center gap-1 text-lg font-bold text-[#212121]">
-          <MapPin size={18} aria-hidden="true" />내 주변 지금 열려 있는 도서관 {openCount ?? '-'}곳 ›
-        </p>
-        <p className="text-xs text-[#9e9e9e]">내 위치 기준 (거부하면 서울 전체) · 운영시간 {baseDate} 기준</p>
-      </div>
+      <p className="hero-line">
+        {/* 0곳이면 문구표 "지금은 열린 도서관이 없어요 ›" */}
+        {openCount === 0 ? (
+          '지금은 열린 도서관이 없어요 ›'
+        ) : (
+          <>
+            지금 열려 있는 도서관 <em>{openCount ?? '-'}곳</em> ›
+          </>
+        )}
+      </p>
     </Link>
   )
 }
