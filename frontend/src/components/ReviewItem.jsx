@@ -28,7 +28,7 @@ function Stars({ rating }) {
 // 리뷰 한 줄 (S12 · S12-3 공통). 내 리뷰는 배경 + [삭제]
 // 탈퇴 회원은 서버가 이름을 "탈퇴한 회원"으로 바꿔서 줌
 // authorProfile = { type, color, imageUrl } (ME-01 profile과 같은 모양, 수빈께 요청 중 11/23)
-export default function ReviewItem({ review, mine, onDelete, deleting }) {
+export default function ReviewItem({ review, mine, onEdit, onDelete, deleting }) {
   return (
     <li className={`py-3 ${mine ? 'rounded-lg bg-tint px-3' : 'border-b border-[#EEEEEE] last:border-b-0'}`}>
       <div className="flex items-center justify-between gap-2">
@@ -42,14 +42,19 @@ export default function ReviewItem({ review, mine, onDelete, deleting }) {
       </div>
       <p className="mt-1 whitespace-pre-line text-sm text-[#616161]">{review.review}</p>
       {mine && (
-        <button
-          type="button"
-          onClick={onDelete}
-          disabled={deleting}
-          className="mt-1 text-xs text-[#9E9E9E] underline disabled:opacity-40"
-        >
-          삭제
-        </button>
+        <div className="mt-1 flex gap-3">
+          <button type="button" onClick={onEdit} className="text-xs text-[#9E9E9E] underline">
+            수정
+          </button>
+          <button
+            type="button"
+            onClick={onDelete}
+            disabled={deleting}
+            className="text-xs text-[#9E9E9E] underline disabled:opacity-40"
+          >
+            삭제
+          </button>
+        </div>
       )}
     </li>
   )

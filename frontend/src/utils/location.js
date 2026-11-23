@@ -18,3 +18,22 @@ export function getMyLocation() {
     )
   })
 }
+// 위치 거부일 때 쓸 "마지막으로 고른 구" (탭을 닫아도 남게 localStorage, 결정 로그 11/4)
+// S2 구 드롭다운 · S12-2 소장 시트 공통 → 한 곳에서 고르면 다른 곳도 그 구로 시작
+const LAST_DISTRICT_KEY = 'lastDistrict'
+
+export function loadLastDistrict() {
+  try {
+    return localStorage.getItem(LAST_DISTRICT_KEY) ?? ''
+  } catch {
+    return ''
+  }
+}
+
+export function saveLastDistrict(code) {
+  try {
+    localStorage.setItem(LAST_DISTRICT_KEY, code)
+  } catch {
+    // 저장 못 하는 브라우저면 넘어감
+  }
+}

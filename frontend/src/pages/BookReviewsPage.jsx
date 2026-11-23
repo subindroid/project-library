@@ -196,6 +196,7 @@ export default function BookReviewsPage() {
                 key={r.id}
                 review={r.id === myLogId ? { ...r, authorProfile: me.profile } : r}
                 mine={r.id === myLogId}
+                onEdit={() => showToast('준비 중이에요')} // TODO(S13-1): 별점·리뷰 쓰기(수정)로
                 onDelete={() => setDeletePopupOpen(true)}
                 deleting={deleting}
               />

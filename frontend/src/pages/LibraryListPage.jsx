@@ -12,7 +12,7 @@ import Skeleton from '../components/Skeleton'
 import { useToast } from '../context/ToastContext'
 import { getStatusText } from '../utils/libraryStatus'
 import { MapPin, RotateCcw } from 'lucide-react'
-import { getMyLocation, isInSeoul } from '../utils/location'
+import { getMyLocation, isInSeoul, loadLastDistrict, saveLastDistrict } from '../utils/location'
 
 // 드롭다운 글자 → API 값 (결정 로그 11/12). 객체 순서 = 드롭다운 순서
 const DAY_PARAMS = {
@@ -74,25 +74,6 @@ function saveSearch(data) {
     sessionStorage.setItem(SAVED_SEARCH_KEY, JSON.stringify(data))
   } catch {
     // 저장 못 하는 브라우저(사파리 개인정보 보호 모드 등)면 그냥 넘어감. 돌아왔을 때 처음 화면이 될 뿐
-  }
-}
-
-// 위치 거부일 때 쓸 "마지막으로 고른 구" (탭을 닫아도 남게 localStorage, 결정 로그 11/4)
-const LAST_DISTRICT_KEY = 'lastDistrict'
-
-function loadLastDistrict() {
-  try {
-    return localStorage.getItem(LAST_DISTRICT_KEY) ?? ''
-  } catch {
-    return ''
-  }
-}
-
-function saveLastDistrict(code) {
-  try {
-    localStorage.setItem(LAST_DISTRICT_KEY, code)
-  } catch {
-    // 저장 못 하는 브라우저면 넘어감
   }
 }
 

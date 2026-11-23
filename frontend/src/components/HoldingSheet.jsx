@@ -2,8 +2,10 @@ import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { ExternalLink } from 'lucide-react'
 import { getBookLibraries } from '../api/bookApi'
-import { getMyLocation, isInSeoul } from '../utils/location'
+import { getDistricts } from '../api/districtApi'
+import { getMyLocation, isInSeoul, loadLastDistrict, saveLastDistrict } from '../utils/location'
 import BottomSheet from './BottomSheet'
+import Dropdown from './Dropdown'
 import LibraryName from './LibraryName'
 
 const PAGE_SIZE = 5
@@ -43,7 +45,7 @@ function HoldingRow({ library }) {
 }
 
 // 가운데 안내 글 + (있으면) [다시 시도]
-function Message({ text, onRetry }) {
+function Message({ text, onRetry, actionLabel = '다시 시도' }) {
   return (
     <div className="flex flex-col items-center gap-3 py-8 text-center">
       <p className="text-sm text-[#616161]">{text}</p>
@@ -53,7 +55,7 @@ function Message({ text, onRetry }) {
           onClick={onRetry}
           className="rounded-lg border border-[#D9D9D9] bg-white px-4 py-2 text-sm font-medium text-[#212121]"
         >
-          다시 시도
+          {actionLabel}
         </button>
       )}
     </div>
@@ -79,6 +81,10 @@ export default function HoldingSheet({ open, isbn13, title, onClose }) {
   const [result, setResult] = useState(null) // { key, data, denied, error }
   const [shownCount, setShownCount] = useState(PAGE_SIZE)
 
+    // 위치 거부한 사람만 쓰는 구 고르기 ('' = 서울 전체). S2에서 마지막으로 고른 구로 시작 (퀴즈 2)
+  const [district, setDistrict] = useState(loadLastDistrict)
+  const [districts, setDistricts] = useState([])
+
   // 이름표 방식 (S4·S5와 같음)
   const requestKey = `${isbn13}|${attempt}`
   const loading = result?.key !== requestKey
@@ -103,31 +109,75 @@ export default function HoldingSheet({ open, isbn13, title, onClose }) {
     }
   }, [requestKey, isbn13])
 
+    // 구 이름 목록 (COMMON-02). 실패하면 '서울 전체'만 보임 (S2와 같음)
+  useEffect(() => {
+    getDistricts()
+      .then(setDistricts)
+      .catch(() => {})
+  }, [])
+
+  const districtOptions = [
+    { value: '', label: '서울 전체' },
+    ...districts.map((d) => ({ value: d.code, label: d.name })),
+  ]
+
+  // 구를 바꾸면 5곳부터 다시 (퀴즈 4) + S2와 같이 기억
+  const changeDistrict = (code) => {
+    setDistrict(code)
+    setShownCount(PAGE_SIZE)
+    saveLastDistrict(code)
+  }
+
   const retry = () => {
     setShownCount(PAGE_SIZE)
     setAttempt((n) => n + 1)
   }
 
-  // 받은 목록에서 보여 줄 만큼만 자름. [더 보기]는 개수만 늘림 (퀴즈 4)
-  const renderList = (libraries) => (
-    <>
-      <ul>
-        {libraries.slice(0, shownCount).map((library) => (
-          <HoldingRow key={library.id} library={library} />
-        ))}
-      </ul>
-      {libraries.length > shownCount && (
-        <button
-          type="button"
-          onClick={() => setShownCount((n) => n + PAGE_SIZE)}
-          className="mt-3 h-10 w-full rounded-lg border border-[#D9D9D9] bg-white text-sm text-[#212121]"
-        >
-          더 보기 ({libraries.length - shownCount}곳)
-        </button>
-      )}
-    </>
-  )
+  // 받은 목록에서 (위치 거부면 구로 거르고) 보여 줄 만큼만 자름
+  // 구를 바꿔도·[더 보기]를 눌러도 다시 안 부름 (퀴즈 1)
+  const renderList = (libraries) => {
+    // 구 고르기는 위치를 거부한 사람에게만 (허용한 사람은 가까운 순이 곧 내 주변, 퀴즈 5)
+    const filtering = result.denied && district !== ''
+    const visible = filtering ? libraries.filter((l) => l.districtCode === district) : libraries
+    const districtName = districts.find((d) => d.code === district)?.name ?? '고른 구'
 
+    return (
+      <>
+        {result.denied && (
+          <div className="mb-2 flex">
+            <Dropdown label="구" value={district} options={districtOptions} onChange={changeDistrict} />
+          </div>
+        )}
+        {visible.length === 0 ? (
+          // 그 구에만 없음 → 서울 전체로 넓히기 (퀴즈 3)
+          // TODO(COMMON-02 adjacent): 옆 구 목록이 생기면 [옆 구도 보기] 추가
+          <Message
+            text={`${districtName}엔 이 책이 없어요`}
+            onRetry={() => changeDistrict('')}
+            actionLabel="서울 전체에서 보기"
+          />
+        ) : (
+          <>
+            <ul>
+              {visible.slice(0, shownCount).map((library) => (
+                <HoldingRow key={library.id} library={library} />
+              ))}
+            </ul>
+            {visible.length > shownCount && (
+              <button
+                type="button"
+                onClick={() => setShownCount((n) => n + PAGE_SIZE)}
+                className="mt-3 h-10 w-full rounded-lg border border-[#D9D9D9] bg-white text-sm text-[#212121]"
+              >
+                더 보기 ({visible.length - shownCount}곳)
+              </button>
+            )}
+          </>
+        )}
+      </>
+    )
+  }
+  
   const renderBody = () => {
     if (loading) return <Message text="찾는 중…" />
     if (result.error) return <Message text={result.error.message} onRetry={retry} />
