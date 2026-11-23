@@ -7,7 +7,7 @@ import RecommendCard from '../components/home/RecommendCard'
 import BookSection from '../components/home/BookSection'
 import RecentReviews from '../components/home/RecentReviews'
 import { useAuth } from '../context/AuthContext'
-import { MapPin, Search } from 'lucide-react'
+import { Search } from 'lucide-react'
 
 // TODO(API): 공지 API 생기면 진짜 최신 공지 제목으로 바꾸기
 const notice = '서로 서비스 오픈 안내'
@@ -34,6 +34,7 @@ const recentReviews = [
   { id: 2, isbn: '9791100000008', nickname: '밤도서관', rating: 5, bookTitle: '책 제목 B', content: '따뜻해서 하루 만에 읽었어요', authorProfile: { type: 'NONE', color: '#64B5F6', imageUrl: null } },
 ]
 // S1 홈 (첫 버전: 비회원 화면 기준, 가짜 데이터)
+// 11/24: [도서관 찾기] 버튼 뺌 → 히어로 카드 글자 줄이 도서관 입구 ('책으로 가는 길'도 히어로 안으로)
 export default function HomePage() {
   const { me } = useAuth()
   const isLoggedIn = Boolean(me) // 회원이면 '방금 올라온 리뷰' 보임
@@ -44,12 +45,6 @@ export default function HomePage() {
         {/* 여기에 칸을 위에서부터 하나씩 추가 */}
         <NoticeBanner title={notice} />
         <HeroCard openCount={openLibraryCount} />
-        <Link
-          to="/libraries"
-          className="flex items-center justify-center gap-1.5 rounded-xl bg-[#212121] py-4 text-center text-sm font-medium text-white"
-        >
-          <MapPin size={16} aria-hidden="true" />도서관 찾기 · 책으로 가는 길
-        </Link>
         <EventSummaryCard count={weeklyEventCount} />
         <RecommendCard />
         <BookSection popularBooks={popularBooks} risingBooks={risingBooks} sourceText={bookSourceText} />

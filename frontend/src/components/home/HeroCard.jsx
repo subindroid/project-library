@@ -1,5 +1,5 @@
 import './HeroCard.css'
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { getTimeSlot } from '../../utils/timeSlot'
 
@@ -27,6 +27,12 @@ const LEAVES = [
 ]
 
 const SLOTS = ['dawn', 'morning', 'day', 'dusk', 'night']
+// 호롱이 자리: 왼쪽 위(반전) · 오른쪽 위 · 오른쪽 아래 중 하나 (11/24 승은: 왼쪽 아래는 글자와 겹쳐서 뺌)
+const CORNERS = ['TL', 'TR', 'BR']
+const BUBBLE_MS = 5000 // 말풍선은 5초 뒤 저절로 닫힘 (SB S1)
+
+// TODO(API BOOK-06): 오늘의 책 API가 나오면 서버 값으로. 지금은 가짜 (S12 mocks와 같은 번호)
+const TODAY_BOOK = { isbn13: '9791100000001', title: '소년이 온다' }
 
 // 범위 안 아무 숫자 (min 이상 max 미만)
 const rand = (min, max) => min + Math.random() * (max - min)
@@ -54,10 +60,11 @@ function pickSlot() {
   return getTimeSlot(new Date().getHours())
 }
 
+const pickCorner = () => CORNERS[Math.floor(Math.random() * CORNERS.length)]
+
 // 창밖 그림: 하늘 → 구름 → 산 → 덤불 → 나뭇가지 → 잎 → 방(창틀·책장). 방 그림이 창 밖을 가려 줌
 // 구름·산·덤불·가지·잎은 시간대마다 색을 맞춘 그림 (스플래시와 같은 값), 방은 하나로 같이 씀
-function HeroArt() {
-  const [slot] = useState(pickSlot) // 처음 뜰 때 한 번만 정함
+function HeroArt({ slot }) {
   // Math.random은 그릴 때마다 부르면 안 돼서(lint purity) 처음 한 번만 useState로 정함
   const [motion] = useState(makeMotion)
   const img = (name) => `/hero/${slot}/${name}.webp`
@@ -116,23 +123,77 @@ function HeroArt() {
   )
 }
 
-// S1 홈 큰 상자: 창밖 그림(시간대별) + 지금 열려 있는 도서관 수. 누르면 S2
-// 글자는 그림 왼쪽 아래 창턱 위에 한 줄 (11/24 승은: '내 주변' 뺌, 아래 기준 날짜 줄 뺌)
-// TODO(디자인): 호롱이 + '오늘의 책' 말풍선은 호롱이 그림 나오면 (그때 그림은 안 눌리고 글자 줄만 S2로, SB S1)
-export default function HeroCard({ openCount }) {
+// 호롱이: 탭 → 말풍선 "오늘은 『○○』 어때요? ›" → 말풍선 탭 → S12 (SB S1)
+// 닫힘: 호롱이 다시 탭 · 다른 곳 탭 · 5초
+function Horongi({ corner }) {
+  const [open, setOpen] = useState(false)
+  const boxRef = useRef(null)
+
+  // 열려 있는 동안만: 5초 타이머 + 바깥을 누르면 닫기
+  useEffect(() => {
+    if (!open) return
+    const timer = setTimeout(() => setOpen(false), BUBBLE_MS)
+    const onDown = (e) => {
+      if (!boxRef.current?.contains(e.target)) setOpen(false)
+    }
+    document.addEventListener('pointerdown', onDown)
+    return () => {
+      clearTimeout(timer)
+      document.removeEventListener('pointerdown', onDown)
+    }
+  }, [open])
+
   return (
-    <Link to="/libraries" className="relative block overflow-hidden rounded-2xl">
-      <HeroArt />
-      <p className="hero-line">
-        {/* 0곳이면 문구표 "지금은 열린 도서관이 없어요 ›" */}
-        {openCount === 0 ? (
-          '지금은 열린 도서관이 없어요 ›'
-        ) : (
-          <>
-            지금 열려 있는 도서관 <em>{openCount ?? '-'}곳</em> ›
-          </>
-        )}
-      </p>
-    </Link>
+    <div ref={boxRef}>
+      <button
+        type="button"
+        onClick={() => setOpen((v) => !v)}
+        aria-label="호롱이: 오늘의 책 보기"
+        aria-expanded={open}
+        className={`horongi ${corner}`}
+      >
+        <span className="glow" />
+        <span className="body">
+          <img src="/hero/horongi/out.webp" alt="" className="flame-out" />
+          <img src="/hero/horongi/inn.webp" alt="" className="flame-in" />
+          <img src="/hero/horongi/face.webp" alt="" />
+          <img src="/hero/horongi/eye.webp" alt="" className="eye" />
+        </span>
+      </button>
+      {open && (
+        <Link to={`/books/${TODAY_BOOK.isbn13}`} className={`horongi-bubble ${corner}`}>
+          오늘은 『{TODAY_BOOK.title}』 어때요? ›
+        </Link>
+      )}
+    </div>
+  )
+}
+
+// S1 홈 큰 상자: 창밖 그림(시간대별) + 호롱이 + 지금 열려 있는 도서관 수 (11/24 승은)
+// - 그림 자체는 안 눌림. 글자 줄만 S2로 (호롱이 탭과 안 겹치게, SB S1)
+// - [도서관 찾기] 버튼을 빼고 '책으로 가는 길'을 그림 안으로 (둘 다 S2로 가서 겹쳐서)
+// - 호롱이는 카드 밖으로 살짝 빠져나와서, 위 공지·아래 행사 칸 모서리를 조금 걸침
+export default function HeroCard({ openCount }) {
+  const [slot] = useState(pickSlot) // 처음 뜰 때 한 번만 정함
+  const [corner] = useState(pickCorner) // 홈을 열 때마다 세 자리 중 하나
+
+  return (
+    <div className={`hero-card relative z-10 ${slot === 'night' ? 'night' : ''}`}>
+      <div className="relative overflow-hidden rounded-2xl">
+        <HeroArt slot={slot} />
+        <Link to="/libraries" className="hero-line">
+          <small>책으로 가는 길</small>
+          {/* 0곳이면 문구표 "지금은 열린 도서관이 없어요 ›" */}
+          {openCount === 0 ? (
+            '지금은 열린 도서관이 없어요 ›'
+          ) : (
+            <>
+              지금 열려 있는 도서관 <em>{openCount ?? '-'}곳</em> ›
+            </>
+          )}
+        </Link>
+      </div>
+      <Horongi corner={corner} />
+    </div>
   )
 }
