@@ -2,14 +2,16 @@ import { useNavigate } from 'react-router-dom'
 import { ChevronLeft } from 'lucide-react'
 
 // 공통 상단: ← 뒤로 + 가운데 제목 (SB 각 화면 ①)
-export default function PageHeader({ title }) {
+// onBack(선택): ←를 눌렀을 때 할 일 (예: S13-1 "나갈까요?" 팝업). 없으면 그냥 뒤로
+// 휴대폰·브라우저 자체 뒤로 가기는 웹에서 막기 어려워서 이 ←에만 붙음
+export default function PageHeader({ title, onBack }) {
   const navigate = useNavigate()
 
   return (
     <header className="relative flex h-14 items-center justify-center border-b border-[#EEEEEE]">
       <button
         type="button"
-        onClick={() => navigate(-1)}
+        onClick={onBack ?? (() => navigate(-1))}
         aria-label="뒤로"
         className="absolute left-2 flex h-11 w-11 items-center justify-center text-[#212121]"
       >

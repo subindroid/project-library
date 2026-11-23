@@ -86,8 +86,7 @@ export default function BookDetailPage() {
       setLoginPopupOpen(true)
       return
     }
-    // TODO(S13-1): 별점·리뷰 쓰기 화면이 생기면 그리로 (기록이 있으면 수정)
-    showToast('준비 중이에요')
+    navigate(`/books/${isbn}/log`) // S13-1 (기록이 있으면 수정 화면으로 열림)
   }
 
   // 내 리뷰 삭제 (API-LOG-03 review: null). 성공하면 화면에서만 고침 (다시 안 불러도 됨)
@@ -162,7 +161,7 @@ export default function BookDetailPage() {
               <ReviewItem
                 review={{ ...mine, authorProfile: me.profile }}
                 mine
-                onEdit={() => showToast('준비 중이에요')} // TODO(S13-1): 별점·리뷰 쓰기(수정)로
+                onEdit={() => navigate(`/books/${isbn}/log`)}
                 onDelete={() => setDeletePopupOpen(true)}
                 deleting={deleting}
               />
