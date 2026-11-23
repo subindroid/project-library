@@ -88,3 +88,48 @@ export function findBookDetail(isbn13) {
   const book = details[isbn13] ?? basicBook(isbn13)
   return book ? structuredClone(book) : null
 }
+// ── 내 기록 저장 흉내 (LOG-02·03 가짜용). 새로고침하면 처음 데이터로 돌아감 ──
+// 진짜는 서버 DB에 저장 → S12로 돌아가면 BOOK-03을 다시 불러서 버튼이 바뀜
+
+function findByLogId(logId) {
+  return Object.values(details).find((b) => b.myReadingLog?.id === logId) ?? null
+}
+
+// 내 기록을 책 상세에 반영 (리뷰 수·최신 리뷰도 같이)
+function applyMyLog(book, rating, review) {
+  const prev = book.myReadingLog
+  const log = {
+    id: prev?.id ?? Date.now(),
+    rating,
+    review,
+    createdAt: prev?.createdAt ?? new Date().toISOString(), // 읽은 날짜 = 처음 저장한 날
+  }
+  book.myReadingLog = log
+  book.reviewCount += (review ? 1 : 0) - (prev?.review ? 1 : 0)
+  if (book.ratingAverage == null) book.ratingAverage = rating
+  book.latestReviews = book.latestReviews.filter((r) => r.id !== log.id)
+  if (review) book.latestReviews.unshift({ id: log.id, authorName: '나', rating, review, createdAt: log.createdAt })
+  return structuredClone(log)
+}
+
+// 새로 (LOG-02). 상세가 없는 인기 도서면 기본 책을 만들어서 거기에 저장. 없는 책이면 null
+export function createMyLog(isbn13, rating, review) {
+  if (!details[isbn13]) {
+    const basic = basicBook(isbn13)
+    if (!basic) return null
+    details[isbn13] = basic
+  }
+  return applyMyLog(details[isbn13], rating, review)
+}
+
+// 고치기 (LOG-03)
+export function updateMyLog(logId, rating, review) {
+  const book = findByLogId(logId)
+  return book ? applyMyLog(book, rating, review) : null
+}
+
+// 리뷰 글만 지우기 (LOG-03 review: null). 별점·내 서재는 그대로
+export function removeMyReview(logId) {
+  const book = findByLogId(logId)
+  if (book) applyMyLog(book, book.myReadingLog.rating, null)
+}

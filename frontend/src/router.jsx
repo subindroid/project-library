@@ -29,6 +29,7 @@ import PopularBookPage from './pages/PopularBookPage'
 import BookSearchPage from './pages/BookSearchPage'
 import BookDetailPage from './pages/BookDetailPage'
 import BookReviewsPage from './pages/BookReviewsPage'
+import ReadingLogWritePage from './pages/ReadingLogWritePage'
 
 // 마이페이지
 import MyPage from './pages/MyPage'
@@ -80,6 +81,7 @@ const router = createBrowserRouter([
           { path: 'recommend/loading', element: <RecommendLoadingPage /> }, // S10
           { path: 'recommend/result', element: <RecommendResultPage /> },   // S10-2
           { path: 'books/:isbn/reviews', element: <BookReviewsPage /> },    // S12-3
+                    { path: 'books/:isbn/log', element: <ReadingLogWritePage /> },     // S13-1
           { path: 'me', element: <MyPage /> },
           { path: 'me/favorites', element: <FavoriteLibrariesPage /> },     // S8-4                              // S8
           { path: 'me/reading-logs', element: <ReadingLogPage /> },         // S13
