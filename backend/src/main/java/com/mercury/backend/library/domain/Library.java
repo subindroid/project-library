@@ -89,20 +89,15 @@ public class Library extends BaseTimeEntity {
 
     /*
      * [5.2b] 서울 수집이 덮어쓰는 칸 (데이터 점검 규칙 1-1 "덮어쓰는 칸")
-     * 이름·주소·좌표·구는 안 건드려요(지키는 칸). 값이 하나라도 바뀌면 true, 그때만 updated_by = null
+     * 이름·주소·좌표·구·전화·홈페이지는 안 건드려요(지키는 칸, 11/20 전화·홈페이지 추가). 값이 하나라도 바뀌면 true, 그때만 updated_by = null
      * 같은 값을 다시 넣으면 JPA가 "안 바뀜"으로 보고 UPDATE를 안 해서 updated_at도 그대로예요
      */
-    public boolean applySeoulValues(String phone, String homepageUrl, String hoursRaw, String closedRaw,
-            LibraryStatus status, LibraryType libraryType) {
-        boolean changed = !Objects.equals(this.phone, phone)
-                || !Objects.equals(this.homepageUrl, homepageUrl)
-                || !Objects.equals(this.hoursRaw, hoursRaw)
+    public boolean applySeoulValues(String hoursRaw, String closedRaw, LibraryStatus status, LibraryType libraryType) {
+        boolean changed = !Objects.equals(this.hoursRaw, hoursRaw)
                 || !Objects.equals(this.closedRaw, closedRaw)
                 || this.status != status
                 || this.libraryType != libraryType;
         if (changed) {
-            this.phone = phone;
-            this.homepageUrl = homepageUrl;
             this.hoursRaw = hoursRaw;
             this.closedRaw = closedRaw;
             this.status = status;
