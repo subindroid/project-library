@@ -1,14 +1,6 @@
 import './Splash.css'
 import { useState } from 'react'
-
-// 시각 → 시간대 (동틀 녘 05시 · 아침 06~11시 · 낮 12~17시 · 노을 18시 · 밤 19~04시)
-function getTimeSlot(hour) {
-  if (hour >= 19 || hour < 5) return 'night'
-  if (hour < 6) return 'dawn'
-  if (hour < 12) return 'morning'
-  if (hour < 18) return 'day'
-  return 'dusk'
-}
+import { getTimeSlot } from '../utils/timeSlot'
 
 // 시간대별 화면 바탕색
 const BG_COLORS = {
