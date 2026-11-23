@@ -31,7 +31,11 @@ export default function BookSection({ popularBooks, risingBooks, sourceText }) {
         >
           대출 급상승
         </button>
-        <Link to="/books/popular" className="ml-auto text-sm text-[#616161]">
+        {/* 홈에서 고른 탭으로 S11 열기 (SB S11 ②) */}
+        <Link
+          to={tab === 'rising' ? '/books/popular?list=TRENDING' : '/books/popular'}
+          className="ml-auto text-sm text-[#616161]"
+        >
           전체 보기
         </Link>
       </div>
