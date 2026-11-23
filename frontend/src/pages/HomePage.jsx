@@ -17,21 +17,22 @@ const hoursBaseDate = '2026.11.09'
 // TODO(API): 행사 API 생기면 이번 주 행사 수로 바꾸기
 const weeklyEventCount = 6
 // TODO(API): 책 API 생기면 진짜 인기 · 급상승 목록으로 바꾸기
+// 번호는 mocks/popularBooks.js와 같게 (누르면 S12 가짜 상세가 열림)
 const popularBooks = [
-  { isbn: 'test-p1', title: '인기 책 제목 1', author: '저자 1' },
-  { isbn: 'test-p2', title: '인기 책 제목 2', author: '저자 2' },
-  { isbn: 'test-p3', title: '인기 책 제목 3', author: '저자 3' },
+  { isbn: '9791100000001', title: '소년이 온다', author: '한강' },
+  { isbn: '9791100000002', title: '불편한 편의점', author: '김호연' },
+  { isbn: '9791100000003', title: '아몬드', author: '손원평' },
 ]
 const risingBooks = [
-  { isbn: 'test-r1', title: '급상승 책 제목 1', author: '저자 A' },
-  { isbn: 'test-r2', title: '급상승 책 제목 2', author: '저자 B' },
-  { isbn: 'test-r3', title: '급상승 책 제목 3', author: '저자 C' },
+  { isbn: '9791100000007', title: '모순', author: '양귀자' },
+  { isbn: '9791100000008', title: '급류', author: '정대건' },
+  { isbn: '9791100000009', title: '이처럼 사소한 것들', author: '클레어 키건' },
 ]
 const bookSourceText = '도서관 정보나루 · 서울 · 2026.10.04 기준 최근 30일'
 // TODO(API): 리뷰 API 생기면 진짜 최근 리뷰로 바꾸기
 const recentReviews = [
-  { id: 1, isbn: 'test-p1', nickname: '책읽는곰', rating: 4, bookTitle: '책 제목 A', content: '감정을 배우는 과정이 잔잔하게 남아요' },
-  { id: 2, isbn: 'test-r2', nickname: '밤도서관', rating: 5, bookTitle: '책 제목 B', content: '따뜻해서 하루 만에 읽었어요' },
+  { id: 1, isbn: '9791100000001', nickname: '책읽는곰', rating: 4, bookTitle: '책 제목 A', content: '감정을 배우는 과정이 잔잔하게 남아요', authorProfile: { type: 'HORONGI', color: '#8BC34A', imageUrl: null } },
+  { id: 2, isbn: '9791100000008', nickname: '밤도서관', rating: 5, bookTitle: '책 제목 B', content: '따뜻해서 하루 만에 읽었어요', authorProfile: { type: 'NONE', color: '#64B5F6', imageUrl: null } },
 ]
 // S1 홈 (첫 버전: 비회원 화면 기준, 가짜 데이터)
 export default function HomePage() {

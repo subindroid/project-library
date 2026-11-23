@@ -18,7 +18,8 @@ const baseBooks = [
   { title: '트렌드 코리아 2026', author: '김난도 외' },
   { title: '흔한남매', author: '흔한남매' },
 ]
-
+// 가짜 ISBN은 책마다 하나 (순위가 바뀌어도 같은 책 = 같은 번호, S12 상세와 맞음)
+const bookIsbn = (index) => `979110${String(index + 1).padStart(7, '0')}`
 const AGE_ORDER = ['ALL', 'TEENS', 'TWENTIES', 'THIRTIES', 'FORTIES', 'FIFTIES_PLUS']
 const GENDER_ORDER = ['ALL', 'FEMALE', 'MALE']
 
@@ -26,10 +27,12 @@ const GENDER_ORDER = ['ALL', 'FEMALE', 'MALE']
 export function makePopularList(ageGroup, gender) {
   const shift = AGE_ORDER.indexOf(ageGroup) * 3 + GENDER_ORDER.indexOf(gender)
   return Array.from({ length: 100 }, (_, i) => {
-    const book = baseBooks[(i + shift) % baseBooks.length]
+    const bookIndex = (i + shift) % baseBooks.length
+    const book = baseBooks[bookIndex]
     return {
       ranking: i + 1,
-      isbn13: `979110${String(i + 1).padStart(7, '0')}`,
+      // 앞 12권은 진짜 책 → 책 번호, 나머지 '예시 도서 n'은 순위 번호(979119…)
+      isbn13: i < baseBooks.length ? bookIsbn(bookIndex) : `979119${String(i + 1).padStart(7, '0')}`,
       title: i < baseBooks.length ? book.title : `예시 도서 ${i + 1}`,
       author: i < baseBooks.length ? book.author : '예시 저자',
       coverUrl: null,
@@ -40,7 +43,7 @@ export function makePopularList(ageGroup, gender) {
 // 대출 급상승 5권 (전국, 필터 없음)
 export const trendingBooks = baseBooks.slice(6, 11).map((book, i) => ({
   ranking: i + 1,
-  isbn13: `979120${String(i + 1).padStart(7, '0')}`,
+  isbn13: bookIsbn(i + 6), // slice(6, 11)이라 6번째 책부터
   title: book.title,
   author: book.author,
   coverUrl: null,
