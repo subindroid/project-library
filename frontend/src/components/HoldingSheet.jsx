@@ -91,14 +91,19 @@ export default function HoldingSheet({ open, isbn13, title, onClose }) {
 
   useEffect(() => {
     let ignore = false
-    // ① 위치 받기: 서울 안이면 보냄, 서울 밖이면 안 보냄, 거부·실패면 안 보냄 + 안내 (퀴즈 3)
+    // ① 위치 받기: 서울 안이면 보냄. 거부·실패·서울 밖이면 안 보냄 → 구 고르기 + 안내 (#65 리뷰: 서울 밖도 거부처럼)
+    //   denied = 내 위치를 못 씀(구 고르기 보임), outside = 그중 서울 밖이라서 (안내 문구만 다름)
     getMyLocation()
-      .then((loc) => ({ location: isInSeoul(loc) ? loc : null, denied: false }))
-      .catch(() => ({ location: null, denied: true }))
+      .then((loc) =>
+        isInSeoul(loc) ? { location: loc, denied: false, outside: false } : { location: null, denied: true, outside: true },
+      )
+      .catch(() => ({ location: null, denied: true, outside: false }))
       // ② 소장 조회
-      .then(({ location, denied }) => getBookLibraries(isbn13, location ?? {}).then((data) => ({ data, denied })))
-      .then(({ data, denied }) => {
-        if (!ignore) setResult({ key: requestKey, data, denied, error: null })
+      .then(({ location, denied, outside }) =>
+        getBookLibraries(isbn13, location ?? {}).then((data) => ({ data, denied, outside })),
+      )
+      .then(({ data, denied, outside }) => {
+        if (!ignore) setResult({ key: requestKey, data, denied, outside, error: null })
       })
       // 실패 상자·인터넷 끊김만 여기로 옴 (TIMEOUT 등은 위 data.status, 퀴즈 5)
       .catch((err) => {
@@ -192,31 +197,31 @@ export default function HoldingSheet({ open, isbn13, title, onClose }) {
         </>
       )
     }
-    if (status === 'TIMEOUT') {
-      // 8초 넘음: 안내 + [다시 시도], 예전 결과가 있으면 그 날짜와 목록 (문구표)
-      return (
-        <>
-          <Message text="소장 정보를 불러오지 못했어요" onRetry={retry} />
-          {libraries.length > 0 && (
-            <>
-              {renderList(libraries)}
-              <Notes checkedAt={checkedAt} />
-            </>
-          )}
-        </>
-      )
-    }
-    // SERVICE_LIMIT · ERROR
-    // TODO(수빈 확인): 문구표의 "홈페이지 버튼"은 어느 홈페이지인지 (이때 서버가 도서관 목록을 주는지)
-    return <Message text="도서관 홈페이지에서 확인해 주세요" />
+    // 정보나루를 못 부름: 8초 넘음(TIMEOUT) · 오늘 몫 다 씀(SERVICE_LIMIT) · 정보나루 오류(ERROR)
+    // 예전 결과가 있으면 서버가 그 날짜와 목록을 같이 줌 → 줄마다 [홈페이지] (#65 리뷰)
+    const message = status === 'TIMEOUT' ? '소장 정보를 불러오지 못했어요' : '도서관 홈페이지에서 확인해 주세요'
+    // 오늘 몫을 다 쓴 건 다시 해도 똑같아서 [다시 시도] 없음
+    const canRetry = status !== 'SERVICE_LIMIT'
+    return (
+      <>
+        <Message text={message} onRetry={canRetry ? retry : undefined} />
+        {libraries.length > 0 && (
+          <>
+            {renderList(libraries)}
+            <Notes checkedAt={checkedAt} />
+          </>
+        )}
+      </>
+    )
   }
 
   return (
     <BottomSheet open={open} title={`소장 도서관 · ${title}`} onClose={onClose}>
-      {/* 위치 거부: 구 이름순이라는 안내 (문구표 '위치 권한 거부') */}
-      {!loading && result.denied && (
+      {/* 내 위치를 못 씀: 구 이름순이라는 안내 (거부 = 문구표 '위치 권한 거부' / 서울 밖) */}
+      {/* 보여 줄 목록이 있을 때만 (목록이 없으면 순서 안내가 의미 없음) */}
+      {!loading && result.denied && result.data?.libraries.length > 0 && (
         <p className="mb-2 rounded-lg bg-tint px-3 py-2 text-xs text-[#616161]">
-          위치를 허용하면 내 주변 순으로 보여 드려요
+          {result.outside ? '지금 위치가 서울 밖이라 구 이름순으로 보여 드려요' : '위치를 허용하면 내 주변 순으로 보여 드려요'}
         </p>
       )}
       {renderBody()}

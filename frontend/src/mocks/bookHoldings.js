@@ -6,7 +6,9 @@ import { toDateText } from './events'
 //   9791100000001 소년이 온다: OK, 9곳 (국립중앙 포함) → 5곳 + [더 보기]
 //   9791100000002 불편한 편의점: OK, 0곳
 //   9791100000003 아몬드: TIMEOUT + 3일 전 결과 2곳
-//   그 밖의 책: SERVICE_LIMIT (정보나루 오늘 몫 다 씀)
+//   9791100000007 모순: SERVICE_LIMIT + 이틀 전 결과 3곳 (#65 리뷰)
+//   9791100000008 급류: ERROR, 예전 결과 없음 → [다시 시도]
+//   그 밖의 책: SERVICE_LIMIT, 예전 결과 없음 → 문구만
 
 const LIBRARIES = [
   { id: 2, name: '서울특별시교육청정독도서관', districtCode: '0017', districtName: '종로구', lat: 37.58103147, lng: 126.983694, lendingType: 'LENDABLE', openNow: true, homepageUrl: 'http://jdlib.sen.go.kr' },
@@ -52,6 +54,13 @@ export function makeHoldings(isbn13, location) {
   if (isbn13 === '9791100000003') {
     const old = LIBRARIES.filter((l) => l.id === 2 || l.id === 791)
     return { status: 'TIMEOUT', checkedAt: toDateText(-3), editions: [isbn13], libraries: toResponse(old, location) }
+  }
+    if (isbn13 === '9791100000007') {
+    const old = LIBRARIES.filter((l) => [4, 20, 1337].includes(l.id))
+    return { status: 'SERVICE_LIMIT', checkedAt: toDateText(-2), editions: [isbn13], libraries: toResponse(old, location) }
+  }
+  if (isbn13 === '9791100000008') {
+    return { status: 'ERROR', checkedAt: null, editions: [isbn13], libraries: [] }
   }
   return { status: 'SERVICE_LIMIT', checkedAt: null, editions: [isbn13], libraries: [] }
 }

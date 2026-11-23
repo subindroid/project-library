@@ -114,6 +114,7 @@ export default function BookReviewsPage() {
   const myLogId = bookResult?.book?.myReadingLog?.id
 
   // 내 리뷰 삭제: 목록에서 그 줄만 빼고 수 -1 (다시 안 부름, 퀴즈 7)
+    // TODO(API BOOK-04 연결 때, #65 리뷰): 서버에선 한 줄씩 당겨져서 [더 보기]가 1개를 건너뜀 → 지운 뒤 page 0부터 다시 받기
   const handleDeleteReview = () => {
     setDeletePopupOpen(false)
     setDeleting(true)
