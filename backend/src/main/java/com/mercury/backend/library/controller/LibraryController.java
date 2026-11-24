@@ -6,6 +6,7 @@ import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.mercury.backend.event.dto.EventItemResponse;
 import com.mercury.backend.event.service.EventQueryService;
 import com.mercury.backend.global.common.ApiResponse;
 import com.mercury.backend.global.common.PageResponse;
@@ -54,12 +55,13 @@ public class LibraryController {
         boolean favorite = favoriteService.isFavorite(memberId, id);
         LibraryDetailResponse detail = libraryQueryService.getLibrary(id, favorite);   // 없거나 숨김이면 여기서 404
 
-        // [6.3] 예정 행사 3개 (S3 상세. [더보기]는 화면이 /api/events?libraryId=로)
-        List<LibraryDetailResponse.UpcomingEvent> events = eventQueryService.getUpcomingAtLibrary(id, UPCOMING_LIMIT)
-                .stream()
+        // [6.3] 예정 행사 앞 3개 + 전체 수 (S3 상세. 전체 수 > 3이면 화면이 [더보기] → /api/events?libraryId=)
+        List<EventItemResponse> all = eventQueryService.getUpcomingAtLibrary(id);
+        List<LibraryDetailResponse.UpcomingEvent> events = all.stream()
+                .limit(UPCOMING_LIMIT)
                 .map(e -> new LibraryDetailResponse.UpcomingEvent(e.id(), e.title(), e.startDate(), e.endDate(),
                         e.timeText()))
                 .toList();
-        return ApiResponse.ok(detail.withUpcomingEvents(events));
+        return ApiResponse.ok(detail.withUpcomingEvents(events, all.size()));
     }
 }

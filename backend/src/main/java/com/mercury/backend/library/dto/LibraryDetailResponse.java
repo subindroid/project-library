@@ -42,6 +42,7 @@ public record LibraryDetailResponse(
         boolean holdingsAvailable,  // 소장 조회 가능 (D4L·NLK CONFIRMED 연결 있음)
         boolean favorite,           // 로그인한 회원이 즐겨찾기했나. 비로그인이면 false (5.7)
         List<UpcomingEvent> upcomingEvents,  // [6.3] 안 끝난 행사 최대 3개. 컨트롤러가 withUpcomingEvents로 채움
+        int upcomingEventCount,     // [6.3] 안 끝난 행사 전체 수. 3보다 크면 화면이 [더보기] (11/24 승은 리뷰)
         OffsetDateTime updatedAt    // 정보 기준 시각 (NFR-06), +09:00
 ) {
 
@@ -81,6 +82,7 @@ public record LibraryDetailResponse(
                 holdingsAvailable,
                 favorite,
                 List.of(),
+                0,
                 library.getUpdatedAt().atZone(TimeConfig.SEOUL).toOffsetDateTime());
     }
 
@@ -89,10 +91,10 @@ public record LibraryDetailResponse(
      * 행사는 event 패키지 일이라 LibraryQueryService가 아니라 컨트롤러가 EventQueryService에 물어보고 여기로 넣어요
      * (event → library 방향만 있게 해서 두 패키지가 서로 부르는 고리를 안 만듦)
      */
-    public LibraryDetailResponse withUpcomingEvents(List<UpcomingEvent> events) {
+    public LibraryDetailResponse withUpcomingEvents(List<UpcomingEvent> events, int totalCount) {
         return new LibraryDetailResponse(id, name, districtName, address, phone, homepageUrl, searchUrl, lat, lng,
                 libraryType, source, status, openNow, lendingType, notice, hoursParseOk, hours, hoursRaw, closedText,
-                holdingsAvailable, favorite, events, updatedAt);
+                holdingsAvailable, favorite, events, totalCount, updatedAt);
     }
 
     // 줄 목록(요일·구간마다 한 줄) → 요일별 묶음. hours는 이미 요일 → 구간 순으로 정렬돼서 옴

@@ -78,16 +78,16 @@ public class EventQueryService {
     }
 
     /*
-     * LIB-03 도서관 상세의 "예정 행사" limit개 (S3, [더보기]는 EVT-01 ?libraryId=)
+     * LIB-03 도서관 상세의 "예정 행사" 전부 (S3, [더보기]는 EVT-01 ?libraryId=)
      * 안 끝난 행사(진행 중 + 진행 예정), 행사·프로그램 둘 다, 시작일 빠른 순 [제안]
+     * 앞 3개만 보여 주는 건 컨트롤러가 함. 전부 돌려주는 이유 = 전체 수(upcomingEventCount)도 같이 주려고 [11/24 승은 리뷰]
      */
-    public List<EventItemResponse> getUpcomingAtLibrary(Long libraryId, int limit) {
+    public List<EventItemResponse> getUpcomingAtLibrary(Long libraryId) {
         LocalDate today = LocalDate.now(clock);
         return eventRepository.findByHiddenFalseAndEndDateGreaterThanEqual(today).stream()
                 .filter(e -> e.getLibrary() != null && libraryId.equals(e.getLibrary().getId()))
                 .sorted(Comparator.comparing(Event::getStartDate).thenComparing(Event::getEndDate)
                         .thenComparing(Event::getId))
-                .limit(limit)
                 .map(EventItemResponse::from)
                 .toList();
     }
