@@ -39,7 +39,7 @@ public class Event {
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "library_id")
-    private Library library;              // 연결 안 됐으면 null
+    private Library library; // 연결 안 됐으면 null
 
     @Enumerated(EnumType.STRING)
     private MatchStatus matchStatus;
@@ -54,9 +54,9 @@ public class Event {
     private String target;
 
     @Enumerated(EnumType.STRING)
-    private TargetGroup targetGroup;      // 관리자가 고친 대상 (null = 규칙으로 계산)
+    private TargetGroup targetGroup; // 관리자가 고친 대상 (null = 규칙으로 계산)
 
-    private Boolean free;                 // null = 확인 필요
+    private Boolean free; // null = 확인 필요
     private String feeRaw;
     private String category;
 
@@ -71,6 +71,22 @@ public class Event {
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
     private Long updatedBy;
+
+    /* [6.3] 행사·프로그램 구분 (기간으로 계산) */
+    public EventKind kind() {
+        return EventKind.of(startDate, endDate);
+    }
+
+    /*
+     * [6.3] 화면에 쓸 대상: 관리자가 고친 값(target_group)이 있으면 그 값, 없으면 대상 나누기 규칙(ERD 4-9)
+     * 규칙에도 안 맞으면 BOTH (TargetGroupRule 주석 "화면은 '둘 다'로 보고" [제안])
+     */
+    public TargetGroup effectiveTargetGroup() {
+        if (targetGroup != null) {
+            return targetGroup;
+        }
+        return TargetGroupRule.classify(target).orElse(TargetGroup.BOTH);
+    }
 
     /* 수집이 처음 넣는 행사. firstRun이면 알림 보낸 것으로 쳐 둠 (ERD 4-9 "첫 수집 주의") */
     public static Event create(String sourceKey, EventValues v, Library library, MatchStatus status,
