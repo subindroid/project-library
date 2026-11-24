@@ -10,7 +10,7 @@ import java.time.temporal.ChronoUnit;
 public enum EventKind {
     EVENT, PROGRAM;
 
-    static final int EVENT_MAX_DAYS = 14; // 14일보다 길면 프로그램, 짧으면 행사
+    static final int EVENT_MAX_DAYS = 14; // 14일까지 행사, 15일부터 프로그램
 
     /* 시작일·끝나는 날을 둘 다 셈 (11/1~11/1 = 1일, 11/1~11/14 = 14일 → EVENT) [제안] */
     public static EventKind of(LocalDate start, LocalDate end) {

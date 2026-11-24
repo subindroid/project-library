@@ -41,7 +41,7 @@ public record LibraryDetailResponse(
         String closedText,          // 휴관일 원문
         boolean holdingsAvailable,  // 소장 조회 가능 (D4L·NLK CONFIRMED 연결 있음)
         boolean favorite,           // 로그인한 회원이 즐겨찾기했나. 비로그인이면 false (5.7)
-        List<UpcomingEvent> upcomingEvents,  // TODO(5.6 행사): 지금은 항상 []
+        List<UpcomingEvent> upcomingEvents,  // [6.3] 안 끝난 행사 최대 3개. 컨트롤러가 withUpcomingEvents로 채움
         OffsetDateTime updatedAt    // 정보 기준 시각 (NFR-06), +09:00
 ) {
 
@@ -53,7 +53,7 @@ public record LibraryDetailResponse(
 
     public record Period(String open, String close) {}
 
-    // 예정 행사 한 줄 (5.6에서 채움)
+    // 예정 행사 한 줄 [6.3]
     public record UpcomingEvent(Long id, String title, LocalDate startDate, LocalDate endDate, String timeText) {}
 
     public static LibraryDetailResponse of(Library library, List<LibraryHours> hours, Boolean openNow,
