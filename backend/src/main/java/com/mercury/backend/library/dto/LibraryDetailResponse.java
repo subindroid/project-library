@@ -84,6 +84,17 @@ public record LibraryDetailResponse(
                 library.getUpdatedAt().atZone(TimeConfig.SEOUL).toOffsetDateTime());
     }
 
+    /*
+     * [6.3] 예정 행사만 바꾼 새 응답 (record는 칸을 못 바꿔서 새로 만들어요)
+     * 행사는 event 패키지 일이라 LibraryQueryService가 아니라 컨트롤러가 EventQueryService에 물어보고 여기로 넣어요
+     * (event → library 방향만 있게 해서 두 패키지가 서로 부르는 고리를 안 만듦)
+     */
+    public LibraryDetailResponse withUpcomingEvents(List<UpcomingEvent> events) {
+        return new LibraryDetailResponse(id, name, districtName, address, phone, homepageUrl, searchUrl, lat, lng,
+                libraryType, source, status, openNow, lendingType, notice, hoursParseOk, hours, hoursRaw, closedText,
+                holdingsAvailable, favorite, events, updatedAt);
+    }
+
     // 줄 목록(요일·구간마다 한 줄) → 요일별 묶음. hours는 이미 요일 → 구간 순으로 정렬돼서 옴
     private static List<DayHours> toDayHours(List<LibraryHours> hours) {
         List<DayHours> result = new ArrayList<>();

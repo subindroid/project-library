@@ -6,6 +6,7 @@ import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.mercury.backend.event.service.EventQueryService;
 import com.mercury.backend.global.common.ApiResponse;
 import com.mercury.backend.global.common.PageResponse;
 import com.mercury.backend.library.dto.LibraryDetailResponse;
@@ -24,8 +25,11 @@ import com.mercury.backend.library.dto.LibraryMarkerResponse;
 @RequiredArgsConstructor
 public class LibraryController {
 
+    private static final int UPCOMING_LIMIT = 3;     // 6.3: 도서관 상세에 보이는 예정 행사 수 (API 목록 LIB-03)
+
     private final LibraryQueryService libraryQueryService;
     private final FavoriteService favoriteService;      // 5.7: 상세의 favorite 값
+    private final EventQueryService eventQueryService;  // 6.3: 상세의 예정 행사
 
     /* API-LIB-01 GET /api/libraries?keyword=&district=&days=&from=&to=&quick=&type=&lat=&lng=&radiusKm=&sort=&page=&size= */
     @GetMapping("/api/libraries")
@@ -48,6 +52,14 @@ public class LibraryController {
     public ApiResponse<LibraryDetailResponse> getLibrary(@PathVariable Long id,
             @AuthenticationPrincipal Long memberId) {
         boolean favorite = favoriteService.isFavorite(memberId, id);
-        return ApiResponse.ok(libraryQueryService.getLibrary(id, favorite));
+        LibraryDetailResponse detail = libraryQueryService.getLibrary(id, favorite);   // 없거나 숨김이면 여기서 404
+
+        // [6.3] 예정 행사 3개 (S3 상세. [더보기]는 화면이 /api/events?libraryId=로)
+        List<LibraryDetailResponse.UpcomingEvent> events = eventQueryService.getUpcomingAtLibrary(id, UPCOMING_LIMIT)
+                .stream()
+                .map(e -> new LibraryDetailResponse.UpcomingEvent(e.id(), e.title(), e.startDate(), e.endDate(),
+                        e.timeText()))
+                .toList();
+        return ApiResponse.ok(detail.withUpcomingEvents(events));
     }
 }
