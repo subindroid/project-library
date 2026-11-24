@@ -7,13 +7,12 @@ import RecommendCard from '../components/home/RecommendCard'
 import BookSection from '../components/home/BookSection'
 import RecentReviews from '../components/home/RecentReviews'
 import { useAuth } from '../context/AuthContext'
-import { MapPin, Search } from 'lucide-react'
+import { Search } from 'lucide-react'
 
 // TODO(API): 공지 API 생기면 진짜 최신 공지 제목으로 바꾸기
 const notice = '서로 서비스 오픈 안내'
-// TODO(API): 도서관 API 생기면 지금 열려 있는 수 · 운영시간 기준일로 바꾸기
+// TODO(API): 도서관 API 생기면 지금 열려 있는 수로 바꾸기 (홈엔 기준 날짜 안 보임, 11/24)
 const openLibraryCount = 12
-const hoursBaseDate = '2026.11.09'
 // TODO(API): 행사 API 생기면 이번 주 행사 수로 바꾸기
 const weeklyEventCount = 6
 // TODO(API): 책 API 생기면 진짜 인기 · 급상승 목록으로 바꾸기
@@ -35,6 +34,7 @@ const recentReviews = [
   { id: 2, isbn: '9791100000008', nickname: '밤도서관', rating: 5, bookTitle: '책 제목 B', content: '따뜻해서 하루 만에 읽었어요', authorProfile: { type: 'NONE', color: '#64B5F6', imageUrl: null } },
 ]
 // S1 홈 (첫 버전: 비회원 화면 기준, 가짜 데이터)
+// 11/24: [도서관 찾기] 버튼 뺌 → 히어로 카드 글자 줄이 도서관 입구 ('책으로 가는 길'도 히어로 안으로)
 export default function HomePage() {
   const { me } = useAuth()
   const isLoggedIn = Boolean(me) // 회원이면 '방금 올라온 리뷰' 보임
@@ -44,19 +44,13 @@ export default function HomePage() {
       <div className="flex flex-col gap-4 p-4">
         {/* 여기에 칸을 위에서부터 하나씩 추가 */}
         <NoticeBanner title={notice} />
-                <HeroCard openCount={openLibraryCount} baseDate={hoursBaseDate} />
-        <Link
-          to="/libraries"
-                    className="flex items-center justify-center gap-1.5 rounded-xl bg-[#212121] py-4 text-center text-sm font-medium text-white"
-        >
-          <MapPin size={16} aria-hidden="true" />도서관 찾기 · 책으로 가는 길
-        </Link>
+        <HeroCard openCount={openLibraryCount} />
         <EventSummaryCard count={weeklyEventCount} />
         <RecommendCard />
         <BookSection popularBooks={popularBooks} risingBooks={risingBooks} sourceText={bookSourceText} />
         <Link
           to="/books/search"
-                    className="flex items-center justify-center gap-1.5 rounded-xl border border-[#d9d9d9] bg-white py-4 text-center text-sm font-medium text-[#212121]"
+          className="flex items-center justify-center gap-1.5 rounded-xl border border-[#d9d9d9] bg-white py-4 text-center text-sm font-medium text-[#212121]"
         >
           <Search size={16} aria-hidden="true" />책 찾기 (제목·저자·기억나는 내용) ›
         </Link>
