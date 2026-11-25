@@ -37,7 +37,12 @@ const recentReviews = [
 // 11/24: [도서관 찾기] 버튼 뺌 → 히어로 카드 글자 줄이 도서관 입구 ('책으로 가는 길'도 히어로 안으로)
 export default function HomePage() {
   const { me } = useAuth()
-  const isLoggedIn = Boolean(me) // 회원이면 '방금 올라온 리뷰' 보임
+  const isLoggedIn = Boolean(me)
+  // TODO(API BOOK-07, 6.6): 서버가 나오면 진짜 최근 리뷰로. 비회원이면 서버가 글·작성자를 null로 줌 (11/25 결정 로그)
+  // 그전까지 가짜도 같은 모양: 비회원이면 content·nickname·authorProfile을 null로
+  const reviews = isLoggedIn
+    ? recentReviews
+    : recentReviews.map((review) => ({ ...review, content: null, nickname: null, authorProfile: null }))
   return (
     <div>
       <HomeHeader />
@@ -54,7 +59,8 @@ export default function HomePage() {
         >
           <Search size={16} aria-hidden="true" />책 찾기 (제목·저자·기억나는 내용) ›
         </Link>
-        {isLoggedIn && <RecentReviews reviews={recentReviews} />}
+        {/* 누구에게나 보임. 가릴지는 카드가 content로 정함 (퀴즈 5) */}
+        <RecentReviews reviews={reviews} />
       </div>
     </div>
   )
