@@ -1,8 +1,8 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Lock } from 'lucide-react'
-import ProfileAvatar from '../ProfileAvatar'
-import LoginRequiredPopup from '../LoginRequiredPopup'
+import ProfileAvatar from '../common/ProfileAvatar'
+import LoginRequiredPopup from '../auth/LoginRequiredPopup'
 
 // 별점 숫자 → 별 글자 (4 → ★★★★☆)
 function toStars(rating) {
