@@ -25,4 +25,10 @@ public interface ReadingLogRepository extends JpaRepository<ReadingLog, Long> {
     // [6.5] 최신 리뷰 3개 + 쓴 회원(@EntityGraph로 같이 읽음 → 줄마다 회원 쿼리가 또 안 나감)
     @EntityGraph(attributePaths = "member")
     List<ReadingLog> findTop3ByIsbn13AndReviewIsNotNullOrderByCreatedAtDescIdDesc(String isbn13);
+
+    // [6.6] 같은 책이 이미 내 서재에 있나 (LOG-02 중복 409를 카카오 부르기 전에 먼저 확인)
+    boolean existsByMemberIdAndIsbn13(Long memberId, String isbn13);
+
+    // [6.6] 내 기록 하나 (LOG-03·04). 번호가 맞아도 남의 기록이면 비어 있음 → 404
+    Optional<ReadingLog> findByIdAndMemberId(Long id, Long memberId);
 }
