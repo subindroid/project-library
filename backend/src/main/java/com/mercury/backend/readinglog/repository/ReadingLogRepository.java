@@ -43,4 +43,41 @@ public interface ReadingLogRepository extends JpaRepository<ReadingLog, Long> {
     // [6.6] 내가 준 별점 평균 (/api/me의 library.ratingAverage). 기록이 없으면 null
     @Query("select avg(r.rating) from ReadingLog r where r.member.id = :memberId")
     Double averageRatingByMember(@Param("memberId") Long memberId);
+
+    /*
+     * [6.6] BOOK-04 리뷰 전체 3가지 정렬. 리뷰 글이 있는 기록만 + 쓴 회원을 같이 읽음(@EntityGraph)
+     * "내 리뷰를 맨 위에": order by 맨 앞의 case 식이 내 것은 0, 남의 것은 1을 줘서 내 것이 먼저 와요
+     *   → 페이지를 나눠도 내 리뷰는 0쪽 맨 위에 딱 한 번만 나와요
+     *   (비교) 내 리뷰를 따로 읽어 목록 앞에 붙이면, 1쪽부터는 한 칸씩 밀려서 계산이 복잡해져요
+     * countQuery: 전체 개수 세는 쿼리를 따로 적어 줌 (정렬은 개수와 상관없어서 뺌)
+     */
+    String REVIEWS_OF_BOOK = "select r from ReadingLog r where r.isbn13 = :isbn13 and r.review is not null ";
+    String COUNT_REVIEWS_OF_BOOK =
+            "select count(r) from ReadingLog r where r.isbn13 = :isbn13 and r.review is not null";
+    String MINE_FIRST = "order by case when r.member.id = :memberId then 0 else 1 end, ";
+
+    @EntityGraph(attributePaths = "member")
+    @Query(value = REVIEWS_OF_BOOK + MINE_FIRST + "r.createdAt desc, r.id desc",
+            countQuery = COUNT_REVIEWS_OF_BOOK)
+    Page<ReadingLog> findReviewsLatest(@Param("isbn13") String isbn13, @Param("memberId") Long memberId,
+            Pageable pageable);
+
+    @EntityGraph(attributePaths = "member")
+    @Query(value = REVIEWS_OF_BOOK + MINE_FIRST + "r.rating desc, r.createdAt desc, r.id desc",
+            countQuery = COUNT_REVIEWS_OF_BOOK)
+    Page<ReadingLog> findReviewsRatingHigh(@Param("isbn13") String isbn13, @Param("memberId") Long memberId,
+            Pageable pageable);
+
+    @EntityGraph(attributePaths = "member")
+    @Query(value = REVIEWS_OF_BOOK + MINE_FIRST + "r.rating asc, r.createdAt desc, r.id desc",
+            countQuery = COUNT_REVIEWS_OF_BOOK)
+    Page<ReadingLog> findReviewsRatingLow(@Param("isbn13") String isbn13, @Param("memberId") Long memberId,
+            Pageable pageable);
+
+    // [6.6] BOOK-07 서비스 전체에서 리뷰 글이 있는 기록 수 (3개 미만이면 홈에서 숨김)
+    long countByReviewIsNotNull();
+
+    // [6.6] BOOK-07 방금 올라온 리뷰: 리뷰 글이 있는 기록 최신 N개 (N = Pageable 크기) + 쓴 회원
+    @EntityGraph(attributePaths = "member")
+    List<ReadingLog> findByReviewIsNotNullOrderByCreatedAtDescIdDesc(Pageable pageable);
 }
