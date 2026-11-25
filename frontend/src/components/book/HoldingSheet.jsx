@@ -84,6 +84,7 @@ export default function HoldingSheet({ open, isbn13, title, onClose }) {
     // 위치 거부한 사람만 쓰는 구 고르기 ('' = 서울 전체). S2에서 마지막으로 고른 구로 시작 (퀴즈 2)
   const [district, setDistrict] = useState(loadLastDistrict)
   const [districts, setDistricts] = useState([])
+  const [withAdjacent, setWithAdjacent] = useState(false) // [옆 구도 보기]로 넓혔는지
 
   // 이름표 방식 (S4·S5와 같음)
   const requestKey = `${isbn13}|${attempt}`
@@ -126,25 +127,71 @@ export default function HoldingSheet({ open, isbn13, title, onClose }) {
     ...districts.map((d) => ({ value: d.code, label: d.name })),
   ]
 
-  // 구를 바꾸면 5곳부터 다시 (퀴즈 4) + S2와 같이 기억
+  // 다른 구를 고르면 옆 구 넓히기는 끔 (그 구엔 있을 수도 있어서, 퀴즈 3)
   const changeDistrict = (code) => {
     setDistrict(code)
     setShownCount(PAGE_SIZE)
+    setWithAdjacent(false)
     saveLastDistrict(code)
+  }
+
+  // [옆 구도 보기]: 다시 부르지 않고 받아 둔 목록에서 고른 구 + 옆 구로 거름 (퀴즈 1)
+  const showAdjacent = () => {
+    setWithAdjacent(true)
+    setShownCount(PAGE_SIZE)
   }
 
   const retry = () => {
     setShownCount(PAGE_SIZE)
     setAttempt((n) => n + 1)
   }
-
+  
   // 받은 목록에서 (위치 거부면 구로 거르고) 보여 줄 만큼만 자름
-  // 구를 바꿔도·[더 보기]를 눌러도 다시 안 부름 (퀴즈 1)
+  // 구를 바꿔도·[더 보기]를 눌러도·[옆 구도 보기]를 눌러도 다시 안 부름 (퀴즈 1)
   const renderList = (libraries) => {
-    // 구 고르기는 위치를 거부한 사람에게만 (허용한 사람은 가까운 순이 곧 내 주변, 퀴즈 5)
+    // 구 고르기는 위치를 거부한 사람에게만 (허용한 사람은 가까운 순이 곧 내 주변)
     const filtering = result.denied && district !== ''
-    const visible = filtering ? libraries.filter((l) => l.districtCode === district) : libraries
-    const districtName = districts.find((d) => d.code === district)?.name ?? '고른 구'
+    const chosen = districts.find((d) => d.code === district)
+    const districtName = chosen?.name ?? '고른 구'
+    // 옆 구 = 구 목록(COMMON-02)의 adjacent (퀴즈 2). 못 받았으면 빈 목록 → 버튼 안 보임
+    const adjacentCodes = chosen?.adjacent ?? []
+    const adjacentNames = districts
+      .filter((d) => adjacentCodes.includes(d.code))
+      .map((d) => d.name)
+      .join('·')
+    const codes = withAdjacent ? [district, ...adjacentCodes] : [district]
+    const visible = filtering ? libraries.filter((l) => codes.includes(l.districtCode)) : libraries
+
+    let emptyMessage = null
+    if (visible.length === 0) {
+      if (!withAdjacent && adjacentCodes.length > 0) {
+        // 그 구에만 없음 → 옆 구부터 넓혀 보기 (COMMON-02 adjacent, 11/25)
+        emptyMessage = (
+          <div className="flex flex-col items-center gap-2 py-8 text-center">
+            <p className="text-sm text-[#616161]">{districtName}엔 이 책이 없어요</p>
+            <button
+              type="button"
+              onClick={showAdjacent}
+              className="rounded-lg border border-[#D9D9D9] bg-white px-4 py-2 text-sm font-medium text-[#212121]"
+            >
+              옆 구도 보기
+            </button>
+            <button type="button" onClick={() => changeDistrict('')} className="text-sm text-[#616161] underline">
+              서울 전체에서 보기
+            </button>
+          </div>
+        )
+      } else {
+        // 옆 구까지 없음(또는 옆 구 정보가 없음) → 서울 전체로
+        emptyMessage = (
+          <Message
+            text={withAdjacent ? `${districtName}와 옆 구에도 이 책이 없어요` : `${districtName}엔 이 책이 없어요`}
+            onRetry={() => changeDistrict('')}
+            actionLabel="서울 전체에서 보기"
+          />
+        )
+      }
+    }
 
     return (
       <>
@@ -153,16 +200,14 @@ export default function HoldingSheet({ open, isbn13, title, onClose }) {
             <Dropdown label="구" value={district} options={districtOptions} onChange={changeDistrict} />
           </div>
         )}
-        {visible.length === 0 ? (
-          // 그 구에만 없음 → 서울 전체로 넓히기 (퀴즈 3)
-          // TODO(COMMON-02 adjacent): 옆 구 목록이 생기면 [옆 구도 보기] 추가
-          <Message
-            text={`${districtName}엔 이 책이 없어요`}
-            onRetry={() => changeDistrict('')}
-            actionLabel="서울 전체에서 보기"
-          />
-        ) : (
+        {emptyMessage ?? (
           <>
+            {/* 옆 구까지 넓혔으면 범위를 알려 줌 (퀴즈 4) */}
+            {filtering && withAdjacent && (
+              <p className="mb-1 text-xs text-[#616161]">
+                {districtName}와 옆 구({adjacentNames})에서 찾았어요
+              </p>
+            )}
             <ul>
               {visible.slice(0, shownCount).map((library) => (
                 <HoldingRow key={library.id} library={library} />

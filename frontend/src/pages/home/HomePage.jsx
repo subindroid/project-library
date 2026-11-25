@@ -10,12 +10,11 @@ import RecentReviews from '../../components/home/RecentReviews'
 import { useAuth } from '../../context/AuthContext'
 import { getEvents } from '../../api/eventApi'
 import { getPopularBooks } from '../../api/bookApi'
+import { searchLibraries } from '../../api/libraryApi'
 import { Search } from 'lucide-react'
 
 // TODO(API): 공지 API 생기면 진짜 최신 공지 제목으로 바꾸기
 const notice = '서로 서비스 오픈 안내'
-// TODO(API): 도서관 API 생기면 지금 열려 있는 수로 바꾸기 (홈엔 기준 날짜 안 보임, 11/24)
-const openLibraryCount = 12
 
 // TODO(API BOOK-07, 6.6): 서버가 나오면 진짜 최근 리뷰로
 // 칸 이름은 API 목록 v2 BOOK-07 그대로 (isbn13·title·coverUrl·authorName·rating·review·createdAt)
@@ -56,6 +55,22 @@ export default function HomePage() {
     ? recentReviews
     : recentReviews.map((item) => ({ ...item, review: null, authorName: null, authorProfile: null }))
   const [eventCount, setEventCount] = useState(null) // null = 받는 중·실패 → '-'
+  const [openCount, setOpenCount] = useState(null) // 지금 열린 도서관 수. null = 받는 중·실패 → '-곳' (퀴즈 6)
+
+  // 지금 열려 있는 도서관 수: S2 [지금 운영 중]과 같은 조건(quick=OPEN_NOW), size 0 → totalCount만 (퀴즈 5)
+  // 서울 전체 기준 (11/24: 홈 히어로에서 '내 주변' 뺌)
+  useEffect(() => {
+    let ignore = false
+    searchLibraries({ quick: 'OPEN_NOW', size: 0 })
+      .then((data) => {
+        if (!ignore) setOpenCount(data.totalCount)
+      })
+      .catch(() => {}) // 실패해도 홈은 조용히 '-곳'
+    return () => {
+      ignore = true
+    }
+  }, [])
+
   // 책 칸 (BOOK-01). books = { popular, rising } / null = 받는 중
   const [books, setBooks] = useState(null)
   const [booksFailed, setBooksFailed] = useState(false)
@@ -125,7 +140,7 @@ export default function HomePage() {
       <div className="flex flex-col gap-4 p-4">
         {/* 여기에 칸을 위에서부터 하나씩 추가 */}
         <NoticeBanner title={notice} />
-        <HeroCard openCount={openLibraryCount} todayBook={todayBook} />
+        <HeroCard openCount={openCount} todayBook={todayBook} />
         <EventSummaryCard count={eventCount} />
         <RecommendCard />
         <BookSection
