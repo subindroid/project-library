@@ -170,7 +170,10 @@ function Horongi({ corner }) {
 }
 
 // S1 홈 큰 상자: 창밖 그림(시간대별) + 호롱이 + 지금 열려 있는 도서관 수 (11/24 승은)
-// - 그림 자체는 안 눌림. 글자 줄만 S2로 (호롱이 탭과 안 겹치게, SB S1)
+// - 아래 띠(카드 아래 약 1/3) 전체가 S2로 (11/25 #67 A 리뷰 → A안)
+//   위쪽 그림은 안 눌림: 카드가 커서 화면 내리다 실수로 눌리거나, 호롱이를 빗나가 누르는 걸 막으려고
+// - 띠는 그림 상자 안에 둬서 아래 모서리도 카드처럼 둥글게 잘림 (퀴즈 1)
+// - 호롱이(z-index 20)는 띠보다 위라 BR 자리에서 겹쳐도 호롱이가 먼저 받음 (퀴즈 2)
 // - [도서관 찾기] 버튼을 빼고 '책으로 가는 길'을 그림 안으로 (둘 다 S2로 가서 겹쳐서)
 // - 호롱이는 카드 밖으로 살짝 빠져나와서, 위 공지·아래 행사 칸 모서리를 조금 걸침
 export default function HeroCard({ openCount }) {
@@ -181,16 +184,23 @@ export default function HeroCard({ openCount }) {
     <div className={`hero-card relative z-10 ${slot === 'night' ? 'night' : ''}`}>
       <div className="relative overflow-hidden rounded-2xl">
         <HeroArt slot={slot} />
-        <Link to="/libraries" className="hero-line">
-          <small>책으로 가는 길</small>
-          {/* 0곳이면 문구표 "지금은 열린 도서관이 없어요 ›" */}
-          {openCount === 0 ? (
-            '지금은 열린 도서관이 없어요 ›'
-          ) : (
-            <>
-              지금 열려 있는 도서관 <em>{openCount ?? '-'}곳</em> ›
-            </>
-          )}
+        <Link to="/libraries" className="hero-strip">
+          {/* 바깥 띠가 Link라 글자는 span (a 안에 a 금지, 퀴즈 4) */}
+          <span className="hero-line">
+            <small>책으로 가는 길</small>
+            {/* 0곳이면 문구표 "지금은 열린 도서관이 없어요 ›" */}
+            {openCount === 0 ? (
+              <>
+                지금은 열린 도서관이 없어요
+                <span className="hero-chevron" aria-hidden="true">›</span>
+              </>
+            ) : (
+              <>
+                지금 열려 있는 도서관 <em>{openCount ?? '-'}곳</em>
+                <span className="hero-chevron" aria-hidden="true">›</span>
+              </>
+            )}
+          </span>
         </Link>
       </div>
       <Horongi corner={corner} />
