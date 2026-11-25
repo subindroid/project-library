@@ -42,7 +42,8 @@ export default function BookSection({ popularBooks, risingBooks, sourceText }) {
 
       <div className="grid grid-cols-3 gap-2">
         {books.map((book, i) => (
-          <BookCard key={book.isbn} rank={i + 1} book={book} />
+          // 순위는 서버 ranking (공동 순위 있음). 지금 홈 가짜 데이터엔 없어서 순서로 대신 (TODO(API BOOK-01))
+          <BookCard key={book.isbn} rank={book.ranking ?? i + 1} book={book} medal={tab === 'popular'} />
         ))}
       </div>
 

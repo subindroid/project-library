@@ -301,7 +301,7 @@ export default function LibraryDetailPage() {
           </p>
         )}
 
-        {/* ⑦ 예정 행사 (TODO(API 5.6): 지금 서버는 항상 [] → "예정된 행사가 없어요") */}
+        {/* ⑦ 예정 행사: 서버가 안 끝난 행사 시작일 순 최대 3개 + 전체 수 upcomingEventCount (#68) */}
         <h2 className="mt-6 text-base font-bold text-[#212121]">예정 행사</h2>
         {events.length === 0 ? (
           <p className="mt-3 text-sm text-[#9E9E9E]">예정된 행사가 없어요</p>
@@ -317,7 +317,7 @@ export default function LibraryDetailPage() {
                 </li>
               ))}
             </ul>
-            {events.length > 3 && (
+            {library.upcomingEventCount > 3 && (
               // 행사 목록(S4)에서 이 도서관 것만 (API: /api/events?libraryId={id})
               <Link to={`/events?libraryId=${id}`} className="mt-3 inline-block text-sm text-[#616161]">
                 이 도서관 행사 더보기 ›
