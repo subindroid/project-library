@@ -1,6 +1,7 @@
 import { createBrowserRouter } from 'react-router-dom'
 import App from './App'
 import RequireMember from './components/auth/RequireMember'
+import AdminLayout from './components/admin/AdminLayout'
 
 // 공통
 import HomePage from './pages/home/HomePage'
@@ -91,9 +92,10 @@ const router = createBrowserRouter([
     ],
   },
 
-  // 관리자 화면 (PC, App 밖 — 나중에 AdminLayout 넣을 자리)
+  // 관리자 화면 (PC, App 밖). AdminLayout = 사이드바 + 관리자만 들어오게 하는 문지기
   {
     path: '/admin',
+    element: <AdminLayout />,
     children: [
       { index: true, element: <AdminDashboardPage /> },         // A1
       { path: 'libraries', element: <AdminLibraryPage /> },     // A2
