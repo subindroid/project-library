@@ -28,7 +28,10 @@ export default function BookSection({ popular, rising, failed, onRetry }) {
         </div>
       )
     }
-    if (list.items.length === 0) return <EmptyState message="아직 인기 도서 정보가 없어요" />
+    // 탭마다 문구 나눔 (#75 리뷰 2)
+    if (list.items.length === 0) {
+      return <EmptyState message={tab === 'popular' ? '아직 인기 도서 정보가 없어요' : '아직 급상승 정보가 없어요'} />
+    }
     return (
       <div className="grid grid-cols-3 gap-2">
         {/* 인기: 서버 ranking (공동 순위 있음) + 메달 */}

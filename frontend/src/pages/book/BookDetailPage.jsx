@@ -248,7 +248,7 @@ export default function BookDetailPage() {
             />
           )}
           <div className="flex min-w-0 flex-col gap-1">
-            <h2 className="text-lg font-bold text-[#212121]">{book.title}</h2>
+            <h2 className="text-lg font-bold text-[#212121]">{book.title ?? NO_INFO}</h2>
             <p className="text-sm text-[#616161]">{book.author ?? NO_INFO}</p>
             <p className="text-xs text-[#9E9E9E]">{subInfo || NO_INFO}</p>
             {/* 주제 칩 (KDC 이름, 10/29 결정). 없으면 숨김 */}

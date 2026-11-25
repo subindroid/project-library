@@ -11,7 +11,8 @@ export default function BookCard({ rank, book, medal = false }) {
       <BookCover src={book.coverUrl} width="fill" />
       <p className="flex min-w-0 items-center gap-1.5 text-sm font-bold text-[#212121]">
         <RankBadge rank={rank} medal={medal} size={20} />
-        <span className="truncate">{book.title}</span>
+        {/* 카카오에서 못 찾은 책은 제목이 null로 옴 (#75 리뷰 3) */}
+        <span className="truncate">{book.title ?? '정보 없음'}</span>
       </p>
       <p className="truncate text-xs text-[#616161]">{book.author}</p>
     </Link>

@@ -93,10 +93,12 @@ export default function HomePage() {
     let ignore = false
     getPopularBooks({ listType: 'POPULAR', ageGroup: 'ALL', gender: 'ALL', size: 100 })
       .then((data) => {
-        if (ignore || data.items.length === 0) return
+        // 제목 없는 책(카카오 못 찾음)은 말풍선에 못 쓰니까 뺌 (#75 리뷰 3)
+        const candidates = data.items.filter((item) => item.title)
+        if (ignore || candidates.length === 0) return
         const now = new Date()
         const dayNumber = now.getFullYear() * 10000 + (now.getMonth() + 1) * 100 + now.getDate() // 예: 20261125
-        setTodayBook(data.items[dayNumber % data.items.length])
+        setTodayBook(candidates[dayNumber % candidates.length])
       })
       .catch(() => {}) // 못 받으면 말풍선만 안 열림
     return () => {

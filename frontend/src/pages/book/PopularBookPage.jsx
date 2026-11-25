@@ -44,7 +44,7 @@ function BookRow({ book, medal, rank }) {
         </span>
         <BookCover src={book.coverUrl} width={48} />
         <div className="min-w-0">
-          <p className="line-clamp-2 text-sm font-medium text-[#212121]">{book.title}</p>
+          <p className="line-clamp-2 text-sm font-medium text-[#212121]">{book.title ?? '정보 없음'}</p>
           <p className="mt-0.5 truncate text-xs text-[#616161]">{book.author}</p>
         </div>
       </Link>
