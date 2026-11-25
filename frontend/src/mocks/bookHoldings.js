@@ -1,4 +1,4 @@
-import { toDateText } from './events'
+import { toDateText } from './dateText'
 
 // TODO(API BOOK-05): 소장 도서관 API가 나오면 이 파일은 지움 (bookApi.js의 getBookLibraries만 바꾸면 됨)
 // 도서관은 우리 seed(02_library.sql)의 진짜 번호·이름·좌표 → 줄을 누르면 S3에 같은 도서관이 뜸

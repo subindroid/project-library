@@ -1,4 +1,4 @@
-import { toDateText } from './events'
+import { toDateText } from './dateText'
 
 // TODO(API BOOK-01): 인기 도서 조회 API가 나오면 이 파일은 지움 (bookApi.js의 getPopularBooks만 바꾸면 됨)
 // 칸 이름은 API 목록 v2 BOOK-01 응답과 같게. 표지(coverUrl)는 전부 null → 기본 표지로 보임

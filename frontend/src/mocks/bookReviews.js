@@ -1,4 +1,4 @@
-import { toDateText } from './events'
+import { toDateText } from './dateText'
 
 // TODO(API BOOK-04): 리뷰 전체 API가 나오면 이 파일은 지움 (bookApi.js의 getBookReviews만 바꾸면 됨)
 // 확인용: 9791100000001 소년이 온다 = 45개(내 리뷰 포함) → 20 + 20 + 5, [더 보기] 2번
