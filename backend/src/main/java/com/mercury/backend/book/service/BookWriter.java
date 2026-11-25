@@ -44,7 +44,7 @@ public class BookWriter {
         } else {
             D4lBookDetail d = detail.get();
             book.applyD4lDetail(D4lBookRules.toYear(d.publicationYear()), D4lBookRules.blankToNull(d.classNo()),
-                    D4lBookRules.blankToNull(d.className()), d.description(), now);
+                    D4lBookRules.cleanClassName(d.className()), d.description(), now);
         }
         return book;          // 트랜잭션 끝에 UPDATE (변경 감지)
     }

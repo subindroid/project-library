@@ -45,4 +45,18 @@ class D4lBookRulesTest {
         assertThat(D4lBookRules.cleanAuthors("지은이: 한강 ;옮긴이: 데버라 스미스")).isEqualTo("한강, 데버라 스미스");
         assertThat(D4lBookRules.cleanAuthors("")).isNull();
     }
+
+    @Test
+    void KDC_이름이_구분자뿐이면_null() {   // [6.6 6단계] 승은 #75: 세네카 등 " > "
+        assertThat(D4lBookRules.cleanClassName(" > ")).isNull();
+        assertThat(D4lBookRules.cleanClassName(" >  > ")).isNull();
+        assertThat(D4lBookRules.cleanClassName("")).isNull();
+        assertThat(D4lBookRules.cleanClassName(null)).isNull();
+    }
+
+    @Test
+    void KDC_이름_빈_조각만_뺀다() {
+        assertThat(D4lBookRules.cleanClassName("문학 > 한국문학 > 소설")).isEqualTo("문학 > 한국문학 > 소설");
+        assertThat(D4lBookRules.cleanClassName("문학 >  > ")).isEqualTo("문학");
+    }
 }
