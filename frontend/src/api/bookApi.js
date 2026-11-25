@@ -23,3 +23,10 @@ export const getBookLibraries = (isbn13, params) => client.get(`/books/${isbn13}
 export function getBookReviews(isbn13, { sort = 'LATEST', page = 0, size = 20 } = {}) {
   return new Promise((resolve) => setTimeout(() => resolve(makeReviewPage(isbn13, sort, page, size)), 300))
 }
+
+// API-BOOK-06 오늘의 책 (누구나, 모두 같은 책). data = { date, isbn13, title, author, coverUrl } 또는 null(뽑을 책 없음)
+export const getTodayBook = () => client.get('/books/today')
+
+// API-BOOK-07 방금 올라온 리뷰 (누구나). 비회원이면 review·authorName·authorProfile = null
+// 전체 리뷰가 3개 미만이면 [] → 홈은 칸을 안 그림
+export const getRecentReviews = (params) => client.get('/reviews/recent', { params })
