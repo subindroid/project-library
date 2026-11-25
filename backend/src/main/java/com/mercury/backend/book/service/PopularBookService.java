@@ -99,11 +99,24 @@ public class PopularBookService {
 
     /* 순위 줄 + 책. 책 줄은 FK라 꼭 있지만, 혹시 없으면 제목만 비워서 보냄 */
     private static PopularBookResponse.Item toItem(BookPopularity row, Book book) {
+        int ranking = displayRanking(row);
         if (book == null) {
-            return new PopularBookResponse.Item(row.getRanking(), row.getIsbn13(), null, null, null);
+            return new PopularBookResponse.Item(ranking, row.getIsbn13(), null, null, null);
         }
-        return new PopularBookResponse.Item(row.getRanking(), row.getIsbn13(), book.getTitle(), book.getAuthor(),
+        return new PopularBookResponse.Item(ranking, row.getIsbn13(), book.getTitle(), book.getAuthor(),
                 book.getCoverUrl());
+    }
+
+    /*
+     * [6.6 5단계] 화면에 보여 줄 순위 (승은 #75 리뷰)
+     * - 인기 대출: 정보나루 순위(ranking) 그대로. 대출 수가 같으면 같은 순위(공동 3위)가 맞아요
+     * - 급상승: 저장한 ranking은 정보나루 baseWeekRank = "이번 주 전체 대출 순위"(예: 67, 90, 54)라서
+     *   급상승 TOP5의 1~5위가 아니에요. 정보나루가 급상승 정도(difference) 큰 순으로 주니까
+     *   그날 받은 순서(seq 1~5)가 곧 급상승 순위예요 → seq를 돌려줘요
+     *   DB 값(ranking = baseWeekRank, 규칙 P8)은 그대로 둬요. 나중에 "이번 주 전체 67위" 같은 정보로 쓸 수 있게
+     */
+    static int displayRanking(BookPopularity row) {
+        return row.getListType() == ListType.TRENDING ? row.getSeq() : row.getRanking();
     }
 
     private static BusinessException invalid(String field) {
