@@ -138,7 +138,7 @@ public class PopularCollector {
                         candidates.putIfAbsent(isbn, new BookCandidate(isbn, D4lBookRules.cleanTitle(d.title()),
                                 D4lBookRules.cleanAuthors(d.authors()), D4lBookRules.blankToNull(d.publisher()),
                                 D4lBookRules.toYear(d.publicationYear()), D4lBookRules.blankToNull(d.classNo()),
-                                D4lBookRules.blankToNull(d.className())));
+                                D4lBookRules.cleanClassName(d.className())));
                     }
                     lists.add(new RankList(ListType.POPULAR, endDt, startDt, age, gender, ranks));
                 }
