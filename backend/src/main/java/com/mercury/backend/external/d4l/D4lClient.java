@@ -27,7 +27,7 @@ import tools.jackson.core.JacksonException;
 import tools.jackson.databind.json.JsonMapper;
 
 /*
- * 도서관 정보나루 (<http://data4library.kr/api/…?authKey=키&format=json>)
+ * 도서관 정보나루 (http://data4library.kr/api/…?authKey=키&format=json)
  * 인기대출(loanItemSrch)·급상승(hotTrend) = 새벽 수집 (60초)
  * [6.5] 책 상세(srchDtlList)·소장 도서관(libSrchByBook) = 사람이 기다리는 요청 → 짧은 제한 + 하루 몫 세기
  * - 오류도 HTTP 200으로 와요. 본문의 response.errCode / response.error가 있으면 실패 (규칙 0-3)
@@ -38,7 +38,7 @@ import tools.jackson.databind.json.JsonMapper;
 @Component
 public class D4lClient {
 
-    static final String DEFAULT_BASE_URL = "<http://data4library.kr/api>";
+    static final String DEFAULT_BASE_URL = "http://data4library.kr/api";
     private static final String SEOUL_REGION = "11";
     private static final int LOAN_PAGE_SIZE = 200;      // 규칙 P7: 200권 받아 상위 100권 저장
 

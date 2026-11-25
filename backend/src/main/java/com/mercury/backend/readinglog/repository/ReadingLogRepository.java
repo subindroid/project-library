@@ -1,0 +1,28 @@
+package com.mercury.backend.readinglog.repository;
+
+import java.util.List;
+import java.util.Optional;
+
+import org.springframework.data.jpa.repository.EntityGraph;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
+
+import com.mercury.backend.readinglog.domain.ReadingLog;
+
+public interface ReadingLogRepository extends JpaRepository<ReadingLog, Long> {
+
+    // [6.5] 이 책 평균 별점 (기록이 없으면 null). 별점은 리뷰 글이 없어도 셈
+    @Query("select avg(r.rating) from ReadingLog r where r.isbn13 = :isbn13")
+    Double averageRating(@Param("isbn13") String isbn13);
+
+    // [6.5] 이 책 리뷰 수 (리뷰 글이 있는 기록만, 화면 "리뷰 N개")
+    long countByIsbn13AndReviewIsNotNull(String isbn13);
+
+    // [6.5] 내 기록 (member.id로 찾음 = member_id 칸)
+    Optional<ReadingLog> findByMemberIdAndIsbn13(Long memberId, String isbn13);
+
+    // [6.5] 최신 리뷰 3개 + 쓴 회원(@EntityGraph로 같이 읽음 → 줄마다 회원 쿼리가 또 안 나감)
+    @EntityGraph(attributePaths = "member")
+    List<ReadingLog> findTop3ByIsbn13AndReviewIsNotNullOrderByCreatedAtDescIdDesc(String isbn13);
+}

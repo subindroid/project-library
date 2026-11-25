@@ -23,7 +23,7 @@ import tools.jackson.databind.json.JsonMapper;
 
 /*
  * [6.5] 국립중앙도서관 소장자료 검색 (규칙 C7, API 조사 v4 5-1)
- * GET <https://www.nl.go.kr/NL/search/openApi/search.do?key=키&detailSearch=true&isbnOp=isbn&isbnCode=ISBN&apiType=json&systemType=오프라인자료>
+ * GET https://www.nl.go.kr/NL/search/openApi/search.do?key=키&detailSearch=true&isbnOp=isbn&isbnCode=ISBN&apiType=json&systemType=오프라인자료
  * - systemType=오프라인자료 → 종이책만 (오디오북 등 온라인 자료 빠짐). total > 0 이면 소장
  * - 0건이면 result 키가 아예 없음. 오류도 HTTP 200 + 맨 위 errorCode (011 = 키 틀림)
  * - 키가 주소에 들어가서 실패 로그에 예외 전체를 안 찍어요 (NFR-01)
@@ -32,7 +32,7 @@ import tools.jackson.databind.json.JsonMapper;
 @Component
 public class NlkClient {
 
-    static final String DEFAULT_BASE_URL = "<https://www.nl.go.kr>";
+    static final String DEFAULT_BASE_URL = "https://www.nl.go.kr";
 
     private final RestClient restClient;
     private final JsonMapper jsonMapper;

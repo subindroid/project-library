@@ -115,6 +115,31 @@ public class Book {
         return changed;
     }
 
+    /*
+     * [6.5] 정보나루 책 상세(srchDtlList)로 보강 (규칙 B3·B5·B7). 한 번만 (d4l_fetched_at이 채워짐)
+     * - 출판연도·KDC·KDC 이름: 비어 있을 때만 채움 (인기 수집이 넣어 둔 값은 그대로)
+     * - 소개: 정보나루 소개가 있으면 그걸로 바꿔 끼움(D4L), 없으면 카카오 소개 그대로
+     */
+    public void applyD4lDetail(Integer pubYear, String classNo, String className, String description,
+            LocalDateTime now) {
+        fillMissing(pubYear, classNo, className);
+        if (description != null && !description.isBlank()) {
+            this.description = description.strip();
+            this.descriptionSource = BookSource.D4L;
+        }
+        this.d4lFetchedAt = now;
+    }
+
+    /* [6.5] 정보나루에 없는 책(isbnMpngErr): 다시 부르지 않게 시각만 남김 (규칙 B6) */
+    public void markD4lChecked(LocalDateTime now) {
+        this.d4lFetchedAt = now;
+    }
+
+    /* [6.5] 다른 판을 찾아봤음 (찾았든 못 찾았든, 규칙 B9) */
+    public void markEditionsFetched(LocalDateTime now) {
+        this.editionsFetchedAt = now;
+    }
+
     private void setClassNo(String classNo) {
         this.classNo = cut(classNo, 20);
         char first = classNo == null || classNo.isEmpty() ? ' ' : classNo.charAt(0);
