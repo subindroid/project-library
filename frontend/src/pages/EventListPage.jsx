@@ -226,7 +226,9 @@ export default function EventListPage() {
 
   // 목록 자리: 로딩 → 오류 → 0건(필터 때문? 원래 없음?) → 카드
   const renderList = () => {
-    if (loading) return <ListSkeleton />
+    // 처음(받아 둔 게 없음)이거나 이전 결과가 오류·0건이면 회색 칸
+    // 이전 목록이 있으면 그걸 흐리게 남겨 두고 바꿈 → 칩 바꿀 때마다 깜빡이지 않게 (11/25)
+    if (loading && (!result || result.error || result.items.length === 0)) return <ListSkeleton />
     if (result.error) {
       return (
         <EmptyState
@@ -250,12 +252,15 @@ export default function EventListPage() {
     const hasMore = result.items.length < result.totalCount
     return (
       <>
-        <ul className="flex flex-col gap-2">
+        <ul
+          className={`flex flex-col gap-2 transition-opacity ${loading ? 'pointer-events-none opacity-50' : ''}`}
+          aria-busy={loading}
+        >
           {result.items.map((event) => (
             <EventCard key={event.id} event={event} today={today} />
           ))}
         </ul>
-        {hasMore && (
+        {hasMore && !loading && (
           <button
             type="button"
             onClick={handleMore}
