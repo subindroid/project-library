@@ -5,7 +5,8 @@ import { getEvent } from '../../api/eventApi'
 import EmptyState from '../../components/common/EmptyState'
 import PageHeader from '../../components/common/PageHeader'
 import Skeleton from '../../components/common/Skeleton'
-import { ExternalLink, X, ZoomIn } from 'lucide-react'
+import { ExternalLink, ZoomIn } from 'lucide-react'
+import ImageZoom from '../../components/common/ImageZoom'
 import ExpandableText from '../../components/common/ExpandableText'
 
 const TARGET_LABEL = { CHILD: '어린이', ADULT: '성인', BOTH: '누구나' }
@@ -54,21 +55,6 @@ function EventImage({ src, title }) {
   const [failed, setFailed] = useState(false)
   const [zoomed, setZoomed] = useState(false) // 크게 보는 중인지
 
-  // 크게 보는 동안만: Esc로 닫기 + 뒤 화면 스크롤 막기
-  useEffect(() => {
-    if (!zoomed) return
-    const onKey = (e) => {
-      if (e.key === 'Escape') setZoomed(false)
-    }
-    document.addEventListener('keydown', onKey)
-    const prevOverflow = document.body.style.overflow
-    document.body.style.overflow = 'hidden'
-    return () => {
-      document.removeEventListener('keydown', onKey)
-      document.body.style.overflow = prevOverflow // 닫으면 원래대로
-    }
-  }, [zoomed])
-
   if (!src || failed) {
     return (
       <div className="flex aspect-[4/3] w-full items-center justify-center rounded-xl bg-[#EEEEEE] text-xs text-[#999999]">
@@ -98,26 +84,7 @@ function EventImage({ src, title }) {
         </span>
       </button>
 
-      {zoomed && (
-        // 어두운 바탕 아무 데나 누르면 닫힘
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-label={`${title} 대표 이미지`}
-          onClick={() => setZoomed(false)}
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/85 p-4"
-        >
-          <img src={src} alt={`${title} 대표 이미지`} className="max-h-full max-w-full object-contain" />
-          <button
-            type="button"
-            aria-label="닫기"
-            onClick={() => setZoomed(false)}
-            className="absolute right-3 top-3 flex h-11 w-11 items-center justify-center rounded-full bg-black/50 text-white"
-          >
-            <X size={22} aria-hidden="true" />
-          </button>
-        </div>
-      )}
+      {zoomed && <ImageZoom src={src} alt={`${title} 대표 이미지`} onClose={() => setZoomed(false)} />}
     </>
   )
 }
