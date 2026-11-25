@@ -12,6 +12,7 @@ import org.springframework.web.client.RestClientException;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonProperty;
+import com.mercury.backend.external.d4l.D4lClient;
 import com.mercury.backend.global.exception.BusinessException;
 import com.mercury.backend.global.exception.ErrorCode;
 import com.mercury.backend.usage.domain.ApiName;
@@ -77,7 +78,7 @@ public class NlkClient {
                     .body(byte[].class);
             body = bytes == null ? "" : new String(bytes, StandardCharsets.UTF_8);
         } catch (RestClientException e) {
-            log.warn("국립중앙 요청 실패 ({}): {}", isbn13, e.getClass().getSimpleName());
+            log.warn("국립중앙 요청 실패 ({}): {}", isbn13, D4lClient.causeOf(e));   // 원인 이름만 (키가 든 주소는 안 찍음)
             throw new BusinessException(ErrorCode.EXTERNAL_API_ERROR);
         }
         return parse(body);

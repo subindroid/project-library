@@ -179,9 +179,20 @@ public class D4lClient {
                     .body(byte[].class);
             return bytes == null ? "" : new String(bytes, StandardCharsets.UTF_8);
         } catch (RestClientException e) {
-            log.warn("정보나루 {} 요청 실패: {}", apiName, e.getClass().getSimpleName());   // e 전체에는 키가 든 주소가 있음
+            log.warn("정보나루 {} 요청 실패: {}", apiName, causeOf(e));   // e 전체에는 키가 든 주소가 있어서 원인 이름만
             throw new BusinessException(ErrorCode.EXTERNAL_API_ERROR);
         }
+    }
+
+    /*
+     * 실패 원인 이름 (키가 든 주소는 안 찍음). 예: "SocketTimeoutException: Connect timed out"(연결 못 함),
+     * "SocketTimeoutException: Read timed out"(연결은 됐는데 응답이 늦음), "UnknownHostException"(주소를 못 찾음),
+     * "ConnectException"(거절). 시간 초과 문장만 같이 찍어요(다른 예외 문장엔 주소가 들어갈 수 있어서)
+     */
+    public static String causeOf(RestClientException e) {
+        Throwable cause = e.getMostSpecificCause();
+        String name = e.getClass().getSimpleName() + " caused by " + cause.getClass().getSimpleName();
+        return cause instanceof java.net.SocketTimeoutException ? name + ": " + cause.getMessage() : name;
     }
 
     private <T> T read(String body, Class<T> type, String apiName) {
