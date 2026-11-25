@@ -10,16 +10,21 @@ import com.mercury.backend.book.domain.ListType;
 import com.mercury.backend.book.dto.BookDetailResponse;
 import com.mercury.backend.book.dto.HoldingResponse;
 import com.mercury.backend.book.dto.PopularBookResponse;
+import com.mercury.backend.book.dto.TodayBookResponse;
 import com.mercury.backend.book.service.BookDetailService;
 import com.mercury.backend.book.service.HoldingService;
 import com.mercury.backend.book.service.PopularBookService;
+import com.mercury.backend.book.service.TodayBookService;
 import com.mercury.backend.global.common.ApiResponse;
 import com.mercury.backend.member.domain.AgeGroup;
 import com.mercury.backend.member.domain.Gender;
 
 import lombok.RequiredArgsConstructor;
 
-/* [6.5] 책 API (누구나): 인기 도서(BOOK-01), 책 상세(BOOK-03), 소장 도서관(BOOK-05) */
+/*
+ * [6.5] 책 API (누구나): 인기 도서(BOOK-01), 책 상세(BOOK-03), 소장 도서관(BOOK-05)
+ * [6.6] 오늘의 책(BOOK-06) 더함. 리뷰 전체(BOOK-04)·방금 올라온 리뷰(BOOK-07)는 readinglog의 ReviewController
+ */
 @RestController
 @RequiredArgsConstructor
 public class BookController {
@@ -27,6 +32,7 @@ public class BookController {
     private final PopularBookService popularBookService;
     private final BookDetailService bookDetailService;
     private final HoldingService holdingService;
+    private final TodayBookService todayBookService;
 
     /*
      * API-BOOK-01 GET /api/books/popular?listType=POPULAR&ageGroup=TWENTIES&gender=FEMALE&page=0&size=20
@@ -40,6 +46,16 @@ public class BookController {
             @RequestParam(required = false) Integer page,
             @RequestParam(required = false) Integer size) {
         return ApiResponse.ok(popularBookService.getPopularBooks(listType, ageGroup, gender, page, size));
+    }
+
+    /*
+     * [6.6] API-BOOK-06 GET /api/books/today 오늘의 책 (누구나, 모두 같은 책)
+     * 뽑을 책이 없으면(인기 수집 전) data: null
+     * 주의: /api/books/{isbn13} 과 모양이 비슷하지만 스프링은 글자가 딱 맞는 today를 먼저 골라요
+     */
+    @GetMapping("/api/books/today")
+    public ApiResponse<TodayBookResponse> getTodayBook() {
+        return ApiResponse.ok(todayBookService.getToday());
     }
 
     /*
