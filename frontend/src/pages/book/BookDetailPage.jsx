@@ -16,6 +16,7 @@ import ReviewItem from '../../components/book/ReviewItem'
 import Skeleton from '../../components/common/Skeleton'
 import { useAuth } from '../../context/AuthContext'
 import { useToast } from '../../context/ToastContext'
+import { decodeHtmlText } from '../../utils/text'
 
 const NO_INFO = '정보 없음'
 // 다시 시도해도 소용없는 오류 → [뒤로 가기] (S5와 같은 방식, 퀴즈 7)
@@ -248,8 +249,8 @@ export default function BookDetailPage() {
             />
           )}
           <div className="flex min-w-0 flex-col gap-1">
-            <h2 className="text-lg font-bold text-[#212121]">{book.title ?? NO_INFO}</h2>
-            <p className="text-sm text-[#616161]">{book.author ?? NO_INFO}</p>
+            <h2 className="text-lg font-bold text-[#212121]">{decodeHtmlText(book.title) ?? NO_INFO}</h2>
+            <p className="text-sm text-[#616161]">{decodeHtmlText(book.author) ?? NO_INFO}</p>
             <p className="text-xs text-[#9E9E9E]">{subInfo || NO_INFO}</p>
             {/* 주제 칩 (KDC 이름, 10/29 결정). 없으면 숨김 */}
             {cleanKdcName(book.kdcName) && (
@@ -302,8 +303,9 @@ export default function BookDetailPage() {
         </div>
 
         {/* ④ 책 소개: 서버가 정보나루 → 카카오 순으로 채워 줌, 둘 다 없으면 '정보 없음' (퀴즈 4) */}
+        {/* 정보나루 소개는 &lt; 같은 HTML 기호가 섞여 와서 풀어서 보여 줌 (11/25) */}
         {book.description ? (
-          <ExpandableText title="책 소개" text={book.description} />
+          <ExpandableText title="책 소개" text={decodeHtmlText(book.description)} />
         ) : (
           <section>
             <h3 className="text-base font-bold text-[#212121]">책 소개</h3>
