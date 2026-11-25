@@ -190,8 +190,14 @@ export default function MyPage() {
           <Link to="/notices" className={menuClass}>
             공지사항 <ChevronRight size={18} className="text-[#9E9E9E]" aria-hidden="true" />
           </Link>
+          {/* 관리자만 보이는 입구 (관리자 화면은 PC용) */}
+          {me?.role === 'ADMIN' && (
+            <Link to="/admin" className={menuClass}>
+              관리자 페이지 <ChevronRight size={18} className="text-[#9E9E9E]" aria-hidden="true" />
+            </Link>
+          )}
         </nav>
-
+        
         {/* ⑪ 회원 탈퇴 (작은 회색 글씨, 탈퇴 API ME-03 전이라 토스트) */}
         <button
           type="button"
