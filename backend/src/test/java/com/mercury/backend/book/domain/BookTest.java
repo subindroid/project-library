@@ -80,6 +80,15 @@ class BookTest {
     }
 
     @Test
+    void nbsp는_보통_빈칸으로_바꾸고_앞뒤_공백도_지움() {
+        // 실제 정보나루 소개에 &nbsp;가 섞여 옴 (수빈 PC DB 2권, 11/25)
+        Book b = Book.fromD4l("9788936434120", "책&nbsp;제목", null, null, null, null, null, NOW);
+        b.applyD4lDetail(null, null, null, "&nbsp;소개&nbsp;", NOW);
+        assertThat(b.getTitle()).isEqualTo("책 제목");
+        assertThat(b.getDescription()).isEqualTo("소개");
+    }
+
+    @Test
     void 풀고_나서_자름() {
         // 기호 상태(&amp; = 5자)로 자르면 300자 안에 덜 들어감 → 푼 뒤 글자 수로 자름
         Book b = Book.fromD4l("9788936434120", "&amp;".repeat(300), null, null, null, null, null, NOW);

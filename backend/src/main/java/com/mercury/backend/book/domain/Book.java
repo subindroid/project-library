@@ -152,9 +152,10 @@ public class Book {
      * [11/25] HTML 기호 풀기: 카카오·정보나루가 "&lt;&lt;천년의 사랑&gt;&gt;"처럼 기호로 바꿔서 줌 → "<<천년의 사랑>>"
      * HtmlUtils.htmlUnescape = 스프링이 주는 도구 (&lt; &gt; &amp; &quot; &#39; &#40; 같은 숫자 기호까지 한 번 풂)
      * 태그(<br> 등)는 지우지 않음: 글자로만 저장하고, 화면도 글자로만 넣어서 실행될 일은 없음
+     * &nbsp;는 풀면 '줄바꿈 안 되는 빈칸'(\u00A0)이 됨 → 보통 빈칸으로 바꿈 (strip()이 못 지우고, 기존 줄 고치는 SQL과도 맞춤)
      */
     static String text(String s) {
-        return s == null ? null : HtmlUtils.htmlUnescape(s);
+        return s == null ? null : HtmlUtils.htmlUnescape(s).replace('\u00A0', ' ');
     }
 
     // 풀고 나서 자름 (기호 상태로 자르면 "&l"처럼 반쪽이 남을 수 있어서)
