@@ -11,6 +11,7 @@ import Skeleton from '../../components/common/Skeleton'
 import { useAuth } from '../../context/AuthContext'
 import { useToast } from '../../context/ToastContext'
 import RankBadge from '../../components/common/RankBadge'
+import { isTied } from '../../utils/rank'
 
 const AGE_OPTIONS = [
   { value: 'ALL', label: '연령 전체' },
@@ -35,12 +36,12 @@ const dotDate = (dateText) => dateText?.replaceAll('-', '.')
 // ⑤ 책 한 줄: 순위 · 표지 · 제목 · 저자 → S12
 // medal = 이달의 인기일 때만 1~3위 금·은·동 (11/25, 급상승은 안 씀)
 // rank = 보여 줄 순위 (인기는 서버 ranking, 급상승은 받은 순서 1~5)
-function BookRow({ book, medal, rank }) {
+function BookRow({ book, medal, rank, tied }) {
   return (
     <li className="border-b border-[#EEEEEE]">
       <Link to={`/books/${book.isbn13}`} className="flex items-center gap-3 py-3">
-        <span className="flex w-6 shrink-0 justify-center">
-          <RankBadge rank={rank} medal={medal} size={24} />
+        <span className="flex w-12 shrink-0 justify-end">
+          <RankBadge rank={rank} medal={medal} size={24} tied={tied} />
         </span>
         <BookCover src={book.coverUrl} width={48} />
         <div className="min-w-0">
@@ -164,6 +165,7 @@ export default function PopularBookPage() {
               book={book}
               medal={listType === 'POPULAR'}
               rank={book.ranking}
+              tied={isTied(items, book.ranking)}
             />
           ))}
         </ul>
