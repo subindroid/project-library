@@ -10,6 +10,7 @@ import PageHeader from '../components/PageHeader'
 import Skeleton from '../components/Skeleton'
 import { useAuth } from '../context/AuthContext'
 import { useToast } from '../context/ToastContext'
+import RankBadge from '../components/RankBadge'
 
 const AGE_OPTIONS = [
   { value: 'ALL', label: '연령 전체' },
@@ -32,11 +33,14 @@ const PAGE_SIZE = { POPULAR: 20, TRENDING: 5 } // 인기 20권씩 + 더보기(10
 const dotDate = (dateText) => dateText?.replaceAll('-', '.')
 
 // ⑤ 책 한 줄: 순위 · 표지 · 제목 · 저자 → S12
-function BookRow({ book }) {
+// medal = 이달의 인기일 때만 1~3위 금·은·동 (11/25, 급상승은 안 씀)
+function BookRow({ book, medal }) {
   return (
     <li className="border-b border-[#EEEEEE]">
       <Link to={`/books/${book.isbn13}`} className="flex items-center gap-3 py-3">
-        <span className="w-6 shrink-0 text-center text-base font-bold text-[#212121]">{book.ranking}</span>
+        <span className="flex w-6 shrink-0 justify-center">
+          <RankBadge rank={book.ranking} medal={medal} size={24} />
+        </span>
         <BookCover src={book.coverUrl} width={48} />
         <div className="min-w-0">
           <p className="line-clamp-2 text-sm font-medium text-[#212121]">{book.title}</p>
@@ -153,7 +157,7 @@ export default function PopularBookPage() {
       <>
         <ul>
           {items.map((book) => (
-            <BookRow key={book.isbn13} book={book} />
+            <BookRow key={book.isbn13} book={book} medal={listType === 'POPULAR'} />
           ))}
         </ul>
         {hasMore && (
