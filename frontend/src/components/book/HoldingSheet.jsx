@@ -68,7 +68,8 @@ function Notes({ checkedAt }) {
     <div className="mt-3 flex flex-col gap-1 text-xs text-[#9E9E9E]">
       <p>{toDot(checkedAt)} 조회 기준</p>
       <p>대출 가능 여부는 도서관마다 달라요. 방문 전 꼭 확인하세요</p>
-      <p>정보나루에 참여하지 않는 작은도서관은 확인할 수 없어요</p>
+      {/* 정보나루 서울 참여 도서관은 약 360곳 (우리 1,338곳 중, 10/15 결정 로그). #78 리뷰 1 */}
+      <p>정보나루에 참여한 도서관(서울 약 360곳)만 확인할 수 있어요</p>
     </div>
   )
 }
@@ -219,7 +220,7 @@ export default function HoldingSheet({ open, isbn13, title, onClose }) {
                 onClick={() => setShownCount((n) => n + PAGE_SIZE)}
                 className="mt-3 h-10 w-full rounded-lg border border-[#D9D9D9] bg-white text-sm text-[#212121]"
               >
-                더 보기 ({visible.length - shownCount}곳)
+                더 보기 ({shownCount}/{visible.length})
               </button>
             )}
           </>

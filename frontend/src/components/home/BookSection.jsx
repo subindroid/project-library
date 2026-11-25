@@ -26,15 +26,22 @@ export default function BookSection({ popular, rising, failed, onRetry }) {
   const tab = SLIDES[slide]
   const list = tab === 'popular' ? popular : rising
 
-  // 자동 넘김: 늘 다음 칸(왼쪽)으로. 받는 중·실패면 안 넘김. 홈을 떠나면 타이머 지움 (퀴즈 3)
+  // 자동 넘김: 지금 칸에서 6초 뒤 다음 칸(왼쪽)으로. 받는 중·실패면 안 넘김. 홈을 떠나면 타이머 지움 (퀴즈 3)
+  // 칸이 바뀔 때마다 타이머를 새로 걸어서 늘 '바뀐 뒤 6초'
+  // 복사본(마지막 칸)에 머물러 있으면(탭을 뒤에 둬서 transitionend가 안 온 경우) 여기서도 처음으로 (#78 리뷰 3)
   useEffect(() => {
     if (!autoplay || failed || popular == null || rising == null) return
-    const timer = setInterval(() => {
+    const timer = setTimeout(() => {
+      if (slide === SLIDES.length - 1) {
+        setAnimate(false)
+        setSlide(0)
+        return
+      }
       setAnimate(true)
-      setSlide((current) => Math.min(current + 1, SLIDES.length - 1))
+      setSlide(slide + 1)
     }, AUTO_MS)
-    return () => clearInterval(timer)
-  }, [autoplay, failed, popular, rising])
+    return () => clearTimeout(timer)
+  }, [autoplay, failed, popular, rising, slide])
 
   // 순간 이동이 화면에 그려진 다음 프레임에 움직임을 다시 켬 (두 프레임 기다려야 깜빡임 없음)
   useEffect(() => {
