@@ -1,50 +1,50 @@
 import { createBrowserRouter } from 'react-router-dom'
 import App from './App'
-import RequireMember from './components/RequireMember'
+import RequireMember from './components/auth/RequireMember'
 
 // 공통
-import HomePage from './pages/HomePage'
+import HomePage from './pages/home/HomePage'
 
 // 도서관 · 행사
-import LibraryListPage from './pages/LibraryListPage'
-import LibraryDetailPage from './pages/LibraryDetailPage'
-import EventListPage from './pages/EventListPage'
-import EventDetailPage from './pages/EventDetailPage'
+import LibraryListPage from './pages/library/LibraryListPage'
+import LibraryDetailPage from './pages/library/LibraryDetailPage'
+import EventListPage from './pages/event/EventListPage'
+import EventDetailPage from './pages/event/EventDetailPage'
 
 // 로그인 · 가입
-import LoginPage from './pages/LoginPage'
-import EmailLoginPage from './pages/EmailLoginPage'
-import EmailSignupPage from './pages/EmailSignupPage'
-import PasswordResetPage from './pages/PasswordResetPage'
-import SignupInfoPage from './pages/SignupInfoPage'
-import SignupWelcomePage from './pages/SignupWelcomePage'
+import LoginPage from './pages/auth/LoginPage'
+import EmailLoginPage from './pages/auth/EmailLoginPage'
+import EmailSignupPage from './pages/auth/EmailSignupPage'
+import PasswordResetPage from './pages/auth/PasswordResetPage'
+import SignupInfoPage from './pages/auth/SignupInfoPage'
+import SignupWelcomePage from './pages/auth/SignupWelcomePage'
 
 // 추천
-import RecommendPage from './pages/RecommendPage'
-import RecommendLoadingPage from './pages/RecommendLoadingPage'
-import RecommendResultPage from './pages/RecommendResultPage'
+import RecommendPage from './pages/recommend/RecommendPage'
+import RecommendLoadingPage from './pages/recommend/RecommendLoadingPage'
+import RecommendResultPage from './pages/recommend/RecommendResultPage'
 
 // 책
-import PopularBookPage from './pages/PopularBookPage'
-import BookSearchPage from './pages/BookSearchPage'
-import BookDetailPage from './pages/BookDetailPage'
-import BookReviewsPage from './pages/BookReviewsPage'
-import ReadingLogWritePage from './pages/ReadingLogWritePage'
+import PopularBookPage from './pages/book/PopularBookPage'
+import BookSearchPage from './pages/book/BookSearchPage'
+import BookDetailPage from './pages/book/BookDetailPage'
+import BookReviewsPage from './pages/book/BookReviewsPage'
+import ReadingLogWritePage from './pages/book/ReadingLogWritePage'
 
 // 마이페이지
-import MyPage from './pages/MyPage'
-import FavoriteLibrariesPage from './pages/FavoriteLibrariesPage'
-import ReadingLogPage from './pages/ReadingLogPage'
-import NotificationSettingPage from './pages/NotificationSettingPage'
-import NoticeListPage from './pages/NoticeListPage'
+import MyPage from './pages/my/MyPage'
+import FavoriteLibrariesPage from './pages/my/FavoriteLibrariesPage'
+import ReadingLogPage from './pages/book/ReadingLogPage'
+import NotificationSettingPage from './pages/my/NotificationSettingPage'
+import NoticeListPage from './pages/notice/NoticeListPage'
 
 // 관리자 (PC 화면, App 밖)
-import AdminDashboardPage from './pages/AdminDashboardPage'
-import AdminLibraryPage from './pages/AdminLibraryPage'
-import AdminEventPage from './pages/AdminEventPage'
-import AdminMemberPage from './pages/AdminMemberPage'
-import AdminContentPage from './pages/AdminContentPage'
-import AdminActionLogPage from './pages/AdminActionLogPage'
+import AdminDashboardPage from './pages/admin/AdminDashboardPage'
+import AdminLibraryPage from './pages/admin/AdminLibraryPage'
+import AdminEventPage from './pages/admin/AdminEventPage'
+import AdminMemberPage from './pages/admin/AdminMemberPage'
+import AdminContentPage from './pages/admin/AdminContentPage'
+import AdminActionLogPage from './pages/admin/AdminActionLogPage'
 
 const router = createBrowserRouter([
   // 사용자 화면 (휴대폰 폭, App 안)

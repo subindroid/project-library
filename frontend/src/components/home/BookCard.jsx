@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import RankBadge from '../RankBadge'
+import RankBadge from '../common/RankBadge'
 
 // 책 한 권: 표지 + 순위·제목 + 저자. 누르면 S12 책 상세
 // medal = 이달의 인기 탭일 때만 1~3위 금·은·동 (11/25)
