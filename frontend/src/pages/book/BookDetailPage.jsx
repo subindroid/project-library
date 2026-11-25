@@ -4,6 +4,8 @@ import { Check, Lamp, Star } from 'lucide-react'
 import { getBook } from '../../api/bookApi'
 import { deleteMyReview } from '../../api/readingLogApi'
 import BookCover from '../../components/common/BookCover'
+import ImageZoom from '../../components/common/ImageZoom'
+import { ZoomIn } from 'lucide-react'
 import EmptyState from '../../components/common/EmptyState'
 import ExpandableText from '../../components/common/ExpandableText'
 import HoldingSheet from '../../components/book/HoldingSheet'
@@ -18,6 +20,27 @@ import { useToast } from '../../context/ToastContext'
 const NO_INFO = '정보 없음'
 // 다시 시도해도 소용없는 오류 → [뒤로 가기] (S5와 같은 방식, 퀴즈 7)
 const BACK_CODES = ['BOOK_NOT_FOUND', 'INVALID_INPUT']
+// 카카오 표지는 작은 썸네일(…/thumb/R120x174…?fname=원본주소). 크게 볼 땐 원본 주소를 꺼내 씀 (11/25)
+// 못 꺼내면 받은 주소 그대로
+function largeCover(url) {
+  try {
+    const original = new URL(url).searchParams.get('fname')
+    return original || url
+  } catch {
+    return url
+  }
+}
+
+// 주제 이름 정리: "문학 > 한국문학 > 소설" 그대로, 빈 칸은 빼고. 남는 게 없으면 null → 칩 숨김
+// (정보나루에 분류 이름이 비어 " > "만 오는 책이 있음, 11/25)
+function cleanKdcName(name) {
+  const parts = (name ?? '')
+    .split('>')
+    .map((part) => part.trim())
+    .filter(Boolean)
+  return parts.length > 0 ? parts.join(' > ') : null
+}
+
 const LATEST_SIZE = 3
 
 // 로딩 중 자리
@@ -53,6 +76,7 @@ export default function BookDetailPage() {
   const [loginPopupOpen, setLoginPopupOpen] = useState(false)
   const [deletePopupOpen, setDeletePopupOpen] = useState(false)
   const [deleting, setDeleting] = useState(false)
+  const [coverZoomed, setCoverZoomed] = useState(false) // 표지 크게 보는 중
     // 소장 시트: mounted = 한 번이라도 열었나 (처음 열 때 부품을 붙여서 그때 한 번 부름), open = 지금 보이나
   const [holdingMounted, setHoldingMounted] = useState(false)
   const [holdingOpen, setHoldingOpen] = useState(false)
@@ -199,11 +223,40 @@ export default function BookDetailPage() {
       <div className="flex flex-col gap-6 p-4">
         {/* ① 표지 + 제목·저자·출판사 */}
         <div className="flex gap-4">
-          <BookCover src={book.coverUrl} width={100} />
+          {/* 표지가 있으면 누르면 크게 (S5 포스터와 같은 부품) */}
+          {book.coverUrl ? (
+            <button
+              type="button"
+              onClick={() => setCoverZoomed(true)}
+              aria-label={`『${book.title}』 표지 크게 보기`}
+              className="relative shrink-0"
+            >
+              <BookCover src={book.coverUrl} width={100} />
+              <span className="absolute bottom-1 right-1 flex h-6 w-6 items-center justify-center rounded-full bg-black/50 text-white">
+                <ZoomIn size={14} aria-hidden="true" />
+              </span>
+            </button>
+          ) : (
+            <BookCover src={book.coverUrl} width={100} />
+          )}
+          {coverZoomed && (
+            <ImageZoom
+              src={largeCover(book.coverUrl)}
+              fallbackSrc={book.coverUrl}
+              alt={`『${book.title}』 표지`}
+              onClose={() => setCoverZoomed(false)}
+            />
+          )}
           <div className="flex min-w-0 flex-col gap-1">
             <h2 className="text-lg font-bold text-[#212121]">{book.title}</h2>
             <p className="text-sm text-[#616161]">{book.author ?? NO_INFO}</p>
             <p className="text-xs text-[#9E9E9E]">{subInfo || NO_INFO}</p>
+            {/* 주제 칩 (KDC 이름, 10/29 결정). 없으면 숨김 */}
+            {cleanKdcName(book.kdcName) && (
+              <span className="mt-1 w-fit rounded-full bg-tint px-2 py-0.5 text-xs text-[#616161]">
+                {cleanKdcName(book.kdcName)}
+              </span>
+            )}
           </div>
         </div>
 
