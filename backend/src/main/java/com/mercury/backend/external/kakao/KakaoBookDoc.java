@@ -18,6 +18,39 @@ public record KakaoBookDoc(
         @JsonProperty("contents") String contents,        // 소개 일부 → book.description (KAKAO)
         @JsonProperty("isbn") String isbn
 ) {
+    /*
+     * [6.5] 이 책의 13자리 ISBN (규칙 B1). 없으면 null
+     * "8998441012 9788998441012" → 13자리. 13자리가 없고 10자리만 있으면 978 + 앞 9자리 + 검사 숫자로 바꿈
+     * 전자책 코드(480D…)처럼 숫자가 아닌 건 버림
+     */
+    public String isbn13() {
+        if (isbn == null) {
+            return null;
+        }
+        String ten = null;
+        for (String part : isbn.trim().split("\\s+")) {
+            if (part.matches("97[89]\\d{10}")) {
+                return part;
+            }
+            if (ten == null && part.matches("\\d{9}[\\dXx]")) {
+                ten = part;
+            }
+        }
+        return ten == null ? null : toIsbn13(ten);
+    }
+
+    /* ISBN-10 → ISBN-13: 978 + 앞 9자리 + 검사 숫자(자리마다 1·3을 번갈아 곱한 합으로 계산) */
+    static String toIsbn13(String isbn10) {
+        String body = "978" + isbn10.substring(0, 9);
+        int sum = 0;
+        for (int i = 0; i < 12; i++) {
+            int digit = body.charAt(i) - '0';
+            sum += (i % 2 == 0) ? digit : digit * 3;
+        }
+        int check = (10 - sum % 10) % 10;
+        return body + check;
+    }
+
     /* 이 결과가 찾던 13자리 ISBN의 책인가 */
     public boolean hasIsbn13(String isbn13) {
         if (isbn == null) {

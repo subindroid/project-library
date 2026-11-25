@@ -43,8 +43,9 @@ public class PopularitySyncService {
         for (NewBookData d : newBooks) {
             books.add(d.source() == BookSource.KAKAO
                     ? Book.fromKakao(d.isbn13(), d.title(), d.author(), d.publisher(), d.coverUrl(), d.description(),
-                            d.pubYear(), d.classNo(), now)
-                    : Book.fromD4l(d.isbn13(), d.title(), d.author(), d.publisher(), d.pubYear(), d.classNo(), now));
+                            d.pubYear(), d.classNo(), d.className(), now)
+                    : Book.fromD4l(d.isbn13(), d.title(), d.author(), d.publisher(), d.pubYear(), d.classNo(),
+                            d.className(), now));
         }
         bookRepository.saveAll(books);
 
@@ -52,7 +53,7 @@ public class PopularitySyncService {
         int filled = 0;
         for (Book book : bookRepository.findAllById(hints.keySet())) {
             BookHint h = hints.get(book.getIsbn13());
-            if (h != null && book.fillMissing(h.pubYear(), h.classNo())) {
+            if (h != null && book.fillMissing(h.pubYear(), h.classNo(), h.className())) {
                 filled++;
             }
         }

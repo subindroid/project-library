@@ -1,7 +1,10 @@
 package com.mercury.backend.book.repository;
 
 import java.time.LocalDate;
+import java.util.Optional;
 
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
@@ -32,4 +35,20 @@ public interface BookPopularityRepository extends JpaRepository<BookPopularity, 
     @Modifying
     @Query("delete from BookPopularity p where p.baseDate < :before")
     int deleteOlderThan(@Param("before") LocalDate before);
+
+    /* [6.5] BOOK-01: 이 목록의 가장 최근 기준일 (없으면 빈 값) */
+    @Query("""
+            select max(p.baseDate) from BookPopularity p
+            where p.listType = :listType and p.ageGroup = :ageGroup and p.gender = :gender
+            """)
+    Optional<LocalDate> findLatestBaseDate(@Param("listType") ListType listType,
+            @Param("ageGroup") AgeGroup ageGroup, @Param("gender") Gender gender);
+
+    /* [6.5] BOOK-01: 한 묶음을 응답 순서(seq)대로, 페이지로 */
+    Page<BookPopularity> findByListTypeAndBaseDateAndAgeGroupAndGenderOrderBySeqAsc(ListType listType,
+            LocalDate baseDate, AgeGroup ageGroup, Gender gender, Pageable pageable);
+
+    /* [6.5] BOOK-01 size=0: 몇 권인지만 */
+    long countByListTypeAndBaseDateAndAgeGroupAndGender(ListType listType, LocalDate baseDate, AgeGroup ageGroup,
+            Gender gender);
 }

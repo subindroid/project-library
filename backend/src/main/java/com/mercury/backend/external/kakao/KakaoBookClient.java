@@ -22,7 +22,8 @@ import tools.jackson.databind.json.JsonMapper;
 
 /*
  * 카카오 책 검색 (GET https://dapi.kakao.com/v3/search/book, 헤더 Authorization: KakaoAK 키)
- * 지금은 ISBN 한 권 찾기만 (인기 도서 수집의 P4). 제목 검색·다른 판은 6.5에서 더해요
+ * ISBN 한 권 찾기 (인기 도서 수집의 P4, 책 상세 BOOK-03)
+ * [6.5] 제목 검색 (다른 판 찾기, 규칙 B9)
  * 키 = 카카오 로그인과 같은 REST API 키 (external.kakao.rest-api-key ← .env의 KAKAO_REST_API_KEY)
  * 오류는 HTTP 상태 코드로 와요(401 등, 규칙 0-3) → RestClientException
  */
@@ -54,26 +55,45 @@ public class KakaoBookClient {
         if (!hasKey()) {
             throw new IllegalStateException("카카오 키(external.kakao.rest-api-key ← .env의 KAKAO_REST_API_KEY)가 비어 있어요.");
         }
+        return search(isbn13, "isbn", 10).stream().filter(d -> d.hasIsbn13(isbn13)).findFirst();
+    }
+
+    /*
+     * [6.5] 제목으로 찾기 (다른 판 찾기, 규칙 B9). 카카오가 정한 순서(정확도순) 그대로 최대 size권
+     * size는 카카오 규칙상 1~50
+     */
+    public List<KakaoBookDoc> searchByTitle(String title, int size) {
+        if (!hasKey()) {
+            throw new IllegalStateException("카카오 키(external.kakao.rest-api-key ← .env의 KAKAO_REST_API_KEY)가 비어 있어요.");
+        }
+        return search(title, "title", size);
+    }
+
+    /* 카카오 책 검색 한 번 (ISBN 찾기·제목 찾기가 같이 씀) */
+    private List<KakaoBookDoc> search(String query, String target, int size) {
         String body;
         try {
             byte[] bytes = restClient.get()
-                    .uri(b -> b.path("/v3/search/book").queryParam("query", isbn13).queryParam("target", "isbn").build())
+                    .uri(b -> b.path("/v3/search/book").queryParam("query", query).queryParam("target", target)
+                            .queryParam("size", size).build())
                     .header("Authorization", "KakaoAK " + restApiKey)
                     .retrieve()
                     .body(byte[].class);
             body = bytes == null ? "" : new String(bytes, StandardCharsets.UTF_8);
         } catch (RestClientException e) {
-            log.warn("카카오 책 검색 실패 ({}): {}", isbn13, e.getClass().getSimpleName());
+            log.warn("카카오 책 검색 실패 ({}): {}", query, e.getClass().getSimpleName());
             throw new BusinessException(ErrorCode.EXTERNAL_API_ERROR);
         }
+        return parse(body);
+    }
+
+    /* 응답 → 책 목록 (테스트에서 글자만 넣어 보려고 따로) */
+    List<KakaoBookDoc> parse(String body) {
         try {
             SearchResponse res = jsonMapper.readValue(body, SearchResponse.class);
-            if (res.documents() == null) {
-                return Optional.empty();
-            }
-            return res.documents().stream().filter(d -> d.hasIsbn13(isbn13)).findFirst();
+            return res.documents() == null ? List.of() : res.documents();
         } catch (JacksonException e) {
-            log.warn("카카오 책 검색 응답을 못 읽음 ({})", isbn13);
+            log.warn("카카오 책 검색 응답을 못 읽음");
             throw new BusinessException(ErrorCode.EXTERNAL_API_ERROR);
         }
     }
