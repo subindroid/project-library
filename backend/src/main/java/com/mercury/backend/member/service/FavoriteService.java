@@ -2,8 +2,10 @@ package com.mercury.backend.member.service;
 
 import java.time.Clock;
 import java.time.LocalDateTime;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -67,6 +69,14 @@ public class FavoriteService {
     /* LIB-03 상세의 favorite. 비로그인이면 false */
     public boolean isFavorite(Long memberId, Long libraryId) {
         return memberId != null && favoriteLibraryRepository.existsByMemberIdAndLibraryId(memberId, libraryId);
+    }
+
+    /* [6.5] 즐겨찾기한 도서관 번호들 (소장 도서관 목록 BOOK-05). 비로그인이면 빈 집합 */
+    public Set<Long> favoriteLibraryIds(Long memberId) {
+        if (memberId == null) {
+            return Set.of();
+        }
+        return new HashSet<>(favoriteLibraryRepository.findLibraryIdsByMemberId(memberId));
     }
 
     /* SecurityConfig는 /api/me/** 를 막지 않아서(anyRequest permitAll) 여기서 401 */

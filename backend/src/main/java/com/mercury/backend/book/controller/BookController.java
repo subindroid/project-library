@@ -8,8 +8,10 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.mercury.backend.book.domain.ListType;
 import com.mercury.backend.book.dto.BookDetailResponse;
+import com.mercury.backend.book.dto.HoldingResponse;
 import com.mercury.backend.book.dto.PopularBookResponse;
 import com.mercury.backend.book.service.BookDetailService;
+import com.mercury.backend.book.service.HoldingService;
 import com.mercury.backend.book.service.PopularBookService;
 import com.mercury.backend.global.common.ApiResponse;
 import com.mercury.backend.member.domain.AgeGroup;
@@ -17,13 +19,14 @@ import com.mercury.backend.member.domain.Gender;
 
 import lombok.RequiredArgsConstructor;
 
-/* [6.5] 책 API (누구나): 인기 도서(BOOK-01), 책 상세(BOOK-03) */
+/* [6.5] 책 API (누구나): 인기 도서(BOOK-01), 책 상세(BOOK-03), 소장 도서관(BOOK-05) */
 @RestController
 @RequiredArgsConstructor
 public class BookController {
 
     private final PopularBookService popularBookService;
     private final BookDetailService bookDetailService;
+    private final HoldingService holdingService;
 
     /*
      * API-BOOK-01 GET /api/books/popular?listType=POPULAR&ageGroup=TWENTIES&gender=FEMALE&page=0&size=20
@@ -48,5 +51,19 @@ public class BookController {
     public ApiResponse<BookDetailResponse> getBook(@PathVariable String isbn13,
             @AuthenticationPrincipal Long memberId) {
         return ApiResponse.ok(bookDetailService.getBook(isbn13, memberId));
+    }
+
+    /*
+     * API-BOOK-05 GET /api/books/{isbn13}/libraries?lat=37.56&lng=126.97 소장 도서관
+     * 누구나. 위치를 허용했으면 lat·lng (가까운 순 + 거리), 로그인했으면 favorite 채움
+     * 8초 넘음·몫 다 씀·오류도 200 + data.status (오류 응답이 아님)
+     * 마법사의 days·slots(고른 시간에 열림 배지)는 7.1 AI 추천 때 더해요
+     */
+    @GetMapping("/api/books/{isbn13}/libraries")
+    public ApiResponse<HoldingResponse> getHoldings(@PathVariable String isbn13,
+            @RequestParam(required = false) Double lat,
+            @RequestParam(required = false) Double lng,
+            @AuthenticationPrincipal Long memberId) {
+        return ApiResponse.ok(holdingService.getHoldings(isbn13, lat, lng, memberId));
     }
 }

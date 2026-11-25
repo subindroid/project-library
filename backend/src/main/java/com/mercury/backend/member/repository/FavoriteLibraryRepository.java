@@ -19,6 +19,10 @@ public interface FavoriteLibraryRepository extends JpaRepository<FavoriteLibrary
     @EntityGraph(attributePaths = {"library", "library.district"})
     List<FavoriteLibrary> findByMemberIdOrderByCreatedAtDescIdDesc(Long memberId);
 
+    // [6.5] 내가 즐겨찾기한 도서관 번호들 (소장 도서관 목록의 favorite)
+    @Query("select f.library.id from FavoriteLibrary f where f.memberId = :memberId")
+    List<Long> findLibraryIdsByMemberId(@Param("memberId") Long memberId);
+
     // 해제. 지운 줄 수를 돌려줌(없으면 0). @Modifying = 고치는 쿼리라는 표시
     @Modifying
     @Query("delete from FavoriteLibrary f where f.memberId = :memberId and f.library.id = :libraryId")

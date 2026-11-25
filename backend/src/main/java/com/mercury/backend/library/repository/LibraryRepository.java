@@ -1,5 +1,6 @@
 package com.mercury.backend.library.repository;
 
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 
@@ -17,4 +18,8 @@ public interface LibraryRepository extends JpaRepository<Library, Long> {
     // 숨김이 아닌 도서관 전부 + 구 (목록·마커 조건 검사용, 약 1,338곳)
     @EntityGraph(attributePaths = "district")
     List<Library> findAllByActiveTrue();
+
+    // [6.5] 이 번호들 중 숨김이 아닌 도서관 + 구 (소장 도서관 목록)
+    @EntityGraph(attributePaths = "district")
+    List<Library> findAllByIdInAndActiveTrue(Collection<Long> ids);
 }
