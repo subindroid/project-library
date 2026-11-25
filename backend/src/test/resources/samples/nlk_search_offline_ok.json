@@ -1,0 +1,36 @@
+{
+    "total": 1,
+    "kwd": "",
+    "pageNum": 1,
+    "pageSize": 10,
+    "category": "",
+    "sort": "",
+    "result": [
+        {
+            "titleInfo": "모순 : 양귀자 장편소설",
+            "typeName": "도서",
+            "placeInfo": "서고자료대출반납(4층)",
+            "authorInfo": "지은이: 양귀자",
+            "pubInfo": "쓰다",
+            "menuName": "오프라인자료",
+            "mediaName": "인쇄자료(책자형)",
+            "manageName": "본관",
+            "pubYearInfo": "2013",
+            "controlNo": "KMO201327324",
+            "docYn": "N",
+            "orgLink": "",
+            "id": "168561768",
+            "typeCode": "B1",
+            "licYn": "N",
+            "licText": "[관외이용]-무료",
+            "regDate": "20130624",
+            "detailLink": "/NL/contents/search.do#viewKey\u003d168561768\u0026viewType\u003dAH1",
+            "isbn": "9788998441012",
+            "callNo": "813.62-13-51",
+            "kdcCode1s": "8",
+            "kdcName1s": "문학",
+            "classNo": "813.62",
+            "imageUrl": "kolis/2013/KMO201327324_thumbnail.jpg"
+        }
+    ]
+}
