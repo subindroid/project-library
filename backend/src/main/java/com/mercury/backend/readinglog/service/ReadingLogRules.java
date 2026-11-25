@@ -14,6 +14,8 @@ public final class ReadingLogRules {
     public static final int MIN_RATING = 1;
     public static final int MAX_RATING = 5;
     public static final int MAX_REVIEW_LENGTH = 300;     // reading_log.review VARCHAR(300)
+    public static final int DEFAULT_SIZE = 20;           // [6.6] 목록 한 번에 20개 (API 0-3 기본)
+    public static final int MAX_SIZE = 100;              // [6.6] 한 번에 최대 100개 (다른 목록 API와 같은 규칙)
 
     private ReadingLogRules() {
         // new ReadingLogRules() 를 못 하게 (static만 쓰는 클래스)
@@ -42,5 +44,28 @@ public final class ReadingLogRules {
             throw new BusinessException(ErrorCode.INVALID_INPUT, Map.of("field", "review"));
         }
         return trimmed;
+    }
+
+    /* [6.6] page: 안 보내면 0, 음수면 400 + { "field": "page" } */
+    public static int checkPage(Integer page) {
+        int p = page == null ? 0 : page;
+        if (p < 0) {
+            throw new BusinessException(ErrorCode.INVALID_INPUT, Map.of("field", "page"));
+        }
+        return p;
+    }
+
+    /* [6.6] size: 안 보내면 20, 0~100만 (0 = 몇 개인지만, API 0-3). 밖이면 400 + { "field": "size" } */
+    public static int checkSize(Integer size) {
+        int s = size == null ? DEFAULT_SIZE : size;
+        if (s < 0 || s > MAX_SIZE) {
+            throw new BusinessException(ErrorCode.INVALID_INPUT, Map.of("field", "size"));
+        }
+        return s;
+    }
+
+    /* [6.6] 평균 별점을 소수 첫째 자리로 (4.5833 → 4.6). 기록이 없으면(null) 그대로 null */
+    public static Double roundAverage(Double average) {
+        return average == null ? null : Math.round(average * 10) / 10.0;
     }
 }

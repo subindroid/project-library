@@ -3,6 +3,8 @@ package com.mercury.backend.readinglog.repository;
 import java.util.List;
 import java.util.Optional;
 
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
@@ -31,4 +33,14 @@ public interface ReadingLogRepository extends JpaRepository<ReadingLog, Long> {
 
     // [6.6] 내 기록 하나 (LOG-03·04). 번호가 맞아도 남의 기록이면 비어 있음 → 404
     Optional<ReadingLog> findByIdAndMemberId(Long id, Long memberId);
+
+    // [6.6] LOG-01 내 서재: 최근에 읽은 것부터 (같은 시각이면 번호 큰 것 = 나중에 넣은 것 먼저)
+    Page<ReadingLog> findByMemberIdOrderByCreatedAtDescIdDesc(Long memberId, Pageable pageable);
+
+    // [6.6] 내 서재 권수 (LOG-01 size=0, /api/me의 library.readingCount)
+    long countByMemberId(Long memberId);
+
+    // [6.6] 내가 준 별점 평균 (/api/me의 library.ratingAverage). 기록이 없으면 null
+    @Query("select avg(r.rating) from ReadingLog r where r.member.id = :memberId")
+    Double averageRatingByMember(@Param("memberId") Long memberId);
 }

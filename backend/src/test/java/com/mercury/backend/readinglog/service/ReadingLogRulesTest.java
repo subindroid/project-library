@@ -56,4 +56,31 @@ class ReadingLogRulesTest {
         assertThat(emojis.length()).isEqualTo(600);
         assertThat(ReadingLogRules.normalizeReview(emojis)).isEqualTo(emojis);   // DB처럼 300글자 → 통과
     }
+
+    // ----- [6.6 2단계] 목록 page·size, 평균 반올림 -----
+
+    @Test
+    void page_size를_안_보내면_0과_20() {
+        assertThat(ReadingLogRules.checkPage(null)).isZero();
+        assertThat(ReadingLogRules.checkSize(null)).isEqualTo(20);
+    }
+
+    @Test
+    void size는_0부터_100까지() {
+        assertThat(ReadingLogRules.checkSize(0)).isZero();
+        assertThat(ReadingLogRules.checkSize(100)).isEqualTo(100);
+        assertThatThrownBy(() -> ReadingLogRules.checkSize(101))
+                .isInstanceOfSatisfying(BusinessException.class,
+                        e -> assertThat(e.getDetail()).isEqualTo(Map.of("field", "size")));
+        assertThatThrownBy(() -> ReadingLogRules.checkPage(-1))
+                .isInstanceOfSatisfying(BusinessException.class,
+                        e -> assertThat(e.getDetail()).isEqualTo(Map.of("field", "page")));
+    }
+
+    @Test
+    void 평균은_소수_첫째_자리() {
+        assertThat(ReadingLogRules.roundAverage(4.5833)).isEqualTo(4.6);
+        assertThat(ReadingLogRules.roundAverage(4.0)).isEqualTo(4.0);
+        assertThat(ReadingLogRules.roundAverage(null)).isNull();
+    }
 }
