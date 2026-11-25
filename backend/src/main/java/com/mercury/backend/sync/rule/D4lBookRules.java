@@ -80,4 +80,22 @@ public final class D4lBookRules {
     public static String blankToNull(String value) {
         return value == null || value.isBlank() ? null : value.strip();
     }
+
+    /*
+     * [6.6 6단계] KDC 이름(class_nm) 정리 (승은 #75 리뷰: 분류 이름이 없는 책은 " > "로 옴)
+     * 정보나루는 칸이 비어도 " > " 같은 구분자만 보내요. ">"로 나눠서 빈 조각을 빼고 다시 이어요
+     *   "문학 > 한국문학 > 소설" → 그대로 / " > " → null / "문학 >  > " → "문학" / "" → null
+     */
+    public static String cleanClassName(String value) {
+        if (value == null) {
+            return null;
+        }
+        List<String> parts = new ArrayList<>();
+        for (String part : value.split(">")) {
+            if (!part.isBlank()) {
+                parts.add(part.strip());
+            }
+        }
+        return parts.isEmpty() ? null : String.join(" > ", parts);
+    }
 }
