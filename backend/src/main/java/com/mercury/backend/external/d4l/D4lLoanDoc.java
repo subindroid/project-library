@@ -18,6 +18,7 @@ public record D4lLoanDoc(
         @JsonProperty("publication_year") String publicationYear,
         @JsonProperty("isbn13") String isbn13,
         @JsonProperty("class_no") String classNo,               // KDC "813.7", 빈칸도 있음
+        @JsonProperty("class_nm") String className,             // [6.5] KDC 이름 "문학 > 한국문학 > 소설"
         @JsonProperty("loan_count") String loanCount            // "108"
 ) {
 }

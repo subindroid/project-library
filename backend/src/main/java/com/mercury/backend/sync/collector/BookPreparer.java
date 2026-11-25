@@ -55,7 +55,7 @@ class BookPreparer {
         int missed = 0;
         for (BookCandidate c : byIsbn.values()) {
             if (!missing.contains(c.isbn13())) {
-                hints.put(c.isbn13(), new BookHint(c.pubYear(), c.classNo()));   // 이미 있는 책: 빈칸만 채움 (P5)
+                hints.put(c.isbn13(), new BookHint(c.pubYear(), c.classNo(), c.className()));   // 이미 있는 책: 빈칸만 채움 (P5)
                 continue;
             }
             Optional<KakaoBookDoc> kakao;
@@ -68,11 +68,11 @@ class BookPreparer {
                 KakaoBookDoc k = kakao.get();
                 newBooks.add(new NewBookData(c.isbn13(), nvl(k.title(), c.title()), joinAuthors(k, c.author()),
                         nvl(k.publisher(), c.publisher()), blank(k.thumbnail()), blank(k.contents()),
-                        c.pubYear(), c.classNo(), BookSource.KAKAO));
+                        c.pubYear(), c.classNo(), c.className(), BookSource.KAKAO));
             } else {
                 missed++;
                 newBooks.add(new NewBookData(c.isbn13(), c.title(), c.author(), c.publisher(), null, null,
-                        c.pubYear(), c.classNo(), BookSource.D4L));
+                        c.pubYear(), c.classNo(), c.className(), BookSource.D4L));
                 issues.add(new IssueData(IssueType.FIXED, "P4", c.isbn13(), c.title(), "카카오에서 못 찾아 정보나루 값으로 저장(표지 없음)"));
             }
         }

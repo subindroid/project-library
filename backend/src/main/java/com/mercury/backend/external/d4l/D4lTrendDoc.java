@@ -16,6 +16,7 @@ public record D4lTrendDoc(
         @JsonProperty("publisher") String publisher,
         @JsonProperty("publication_year") String publicationYear,
         @JsonProperty("isbn13") String isbn13,
-        @JsonProperty("class_no") String classNo
+        @JsonProperty("class_no") String classNo,
+        @JsonProperty("class_nm") String className              // [6.5] KDC 이름
 ) {
 }

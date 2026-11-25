@@ -1,5 +1,7 @@
 -- =====================================================================
--- 서로(書路) ERD v9 (2026-11-12) / MySQL 8.0.16 이상
+-- 서로(書路) ERD v10 (2026-11-23) / MySQL 8.0.16 이상
+-- v10: book.class_name 추가(정보나루 class_nm "문학 > 한국문학 > 소설", BOOK-03 주제 칩, 11/23 결정)
+--      이미 만든 DB는 이 한 줄만: ALTER TABLE book ADD COLUMN class_name VARCHAR(100) NULL AFTER class_no;
 -- v9: 멘토링 #5(11/11) 반영
 --     usage_counter 삭제(AI 하루 횟수 + 소장 확인 1인 20회 제한 모두 없앰, 11/12 결정)
 --     SPRING_SESSION·SPRING_SESSION_ATTRIBUTES 추가(11/9 결정 B3: 배포 서버는 세션을 DB에 저장)
@@ -297,6 +299,7 @@ CREATE TABLE `book` (
   `description`         TEXT         NULL     COMMENT '책 소개',
   `description_source`  VARCHAR(10)  NULL     COMMENT '소개 출처 D4L/KAKAO',
   `class_no`            VARCHAR(20)  NULL     COMMENT 'KDC 번호',
+  `class_name`          VARCHAR(100) NULL     COMMENT 'KDC 이름(정보나루 class_nm) [v10]',  
   `kdc_main`            CHAR(1)      NULL     COMMENT 'KDC 대분류',
   `info_source`         VARCHAR(10)  NOT NULL DEFAULT 'KAKAO' COMMENT '기본 정보 출처 KAKAO/D4L',
   `kakao_fetched_at`    DATETIME     NULL     COMMENT '카카오 정보 받은 시각',
