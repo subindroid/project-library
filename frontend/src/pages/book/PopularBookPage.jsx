@@ -157,13 +157,13 @@ export default function PopularBookPage() {
     return (
       <>
         <ul>
-          {items.map((book,i) => (
-            // 급상승의 ranking은 그 주 전체 대출 순위라서 받은 순서로 (11/25)
+          {items.map((book) => (
+            // 순위는 서버 ranking (급상승도 1~5로 옴, #76)
             <BookRow
               key={book.isbn13}
               book={book}
               medal={listType === 'POPULAR'}
-              rank={listType === 'POPULAR' ? book.ranking : i + 1}
+              rank={book.ranking}
             />
           ))}
         </ul>

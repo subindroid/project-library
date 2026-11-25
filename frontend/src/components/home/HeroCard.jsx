@@ -174,7 +174,8 @@ function Horongi({ corner, book }) {
 // - 호롱이(z-index 20)는 띠보다 위라 BR 자리에서 겹쳐도 호롱이가 먼저 받음 (퀴즈 2)
 // - [도서관 찾기] 버튼을 빼고 '책으로 가는 길'을 그림 안으로 (둘 다 S2로 가서 겹쳐서)
 // - 호롱이는 카드 밖으로 살짝 빠져나와서, 위 공지·아래 행사 칸 모서리를 조금 걸침
-export default function HeroCard({ openCount, todayBook }) {
+// openScope = 센 범위 이름 ('내 주변 2km' / '마포구' / '서울 공공도서관', 받는 중이면 null)
+export default function HeroCard({ openCount, openScope, todayBook }) {
   const [slot] = useState(pickSlot) // 처음 뜰 때 한 번만 정함
   const [corner] = useState(pickCorner) // 홈을 열 때마다 세 자리 중 하나
 
@@ -185,7 +186,8 @@ export default function HeroCard({ openCount, todayBook }) {
         <Link to="/libraries" className="hero-strip">
           {/* 바깥 띠가 Link라 글자는 span (a 안에 a 금지, 퀴즈 4) */}
           <span className="hero-line">
-            <small>책으로 가는 길</small>
+            {/* 범위는 작은 줄에 (큰 줄이 길어지지 않게, 11/25) */}
+            <small>책으로 가는 길{openScope && ` · ${openScope}`}</small>
             {/* 0곳이면 문구표 "지금은 열린 도서관이 없어요 ›" */}
             {openCount === 0 ? (
               <>
@@ -194,7 +196,7 @@ export default function HeroCard({ openCount, todayBook }) {
               </>
             ) : (
               <>
-                지금 열려 있는 도서관 <em>{openCount ?? '-'}곳</em>
+                지금 열린 도서관 <em>{openCount ?? '-'}곳</em>
                 <span className="hero-chevron" aria-hidden="true">›</span>
               </>
             )}

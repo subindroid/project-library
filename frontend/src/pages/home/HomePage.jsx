@@ -11,6 +11,8 @@ import { useAuth } from '../../context/AuthContext'
 import { getEvents } from '../../api/eventApi'
 import { getPopularBooks } from '../../api/bookApi'
 import { searchLibraries } from '../../api/libraryApi'
+import { getDistricts } from '../../api/districtApi'
+import { getMyLocation, isInSeoul, loadLastDistrict } from '../../utils/location'
 import { Search } from 'lucide-react'
 
 // TODO(API): 공지 API 생기면 진짜 최신 공지 제목으로 바꾸기
@@ -43,6 +45,33 @@ const recentReviews = [
     createdAt: '2026-11-25T08:40:00+09:00',
   },
 ]
+
+// 홈 '지금 열린 도서관' 셀 범위 정하기 (11/25 승은)
+// ① 위치를 이미 허용 + 서울 안 → 내 주변 2km (홈에서 권한 창은 안 띄움: permissions로 상태만 봄, 퀴즈 1)
+// ② 아니면 S2·소장 시트에서 마지막으로 고른 구
+// ③ 둘 다 없으면(처음 온 사람) 서울 공공도서관 (작은도서관까지 세면 1,100곳+라 너무 큼)
+// 서울 밖이면 ①을 건너뜀 (퀴즈 2)
+async function decideOpenScope() {
+  try {
+    const permission = await navigator.permissions?.query({ name: 'geolocation' })
+    if (permission?.state === 'granted') {
+      const location = await getMyLocation()
+      if (isInSeoul(location)) {
+        return { label: '내 주변 2km', params: { lat: location.lat, lng: location.lng, radiusKm: 2 } }
+      }
+    }
+  } catch {
+    // 권한 상태를 못 보는 브라우저 · 위치를 못 받음 → 아래로
+  }
+  const code = loadLastDistrict()
+  if (code) {
+    const districts = await getDistricts().catch(() => [])
+    const name = districts.find((d) => d.code === code)?.name
+    if (name) return { label: name, params: { district: code } }
+  }
+  return { label: '서울 공공도서관', params: { type: 'PUBLIC,NATIONAL' } }
+}
+
 // S1 홈 (첫 버전: 비회원 화면 기준, 가짜 데이터)
 // 11/24: [도서관 찾기] 버튼 뺌 → 히어로 카드 글자 줄이 도서관 입구 ('책으로 가는 길'도 히어로 안으로)
 // 11/25: 행사 수는 진짜 API (EVT-01 size=0의 totalCount, #70) / 비회원도 리뷰 칸 보임, 글·작성자 가림 (#71)
@@ -55,16 +84,18 @@ export default function HomePage() {
     ? recentReviews
     : recentReviews.map((item) => ({ ...item, review: null, authorName: null, authorProfile: null }))
   const [eventCount, setEventCount] = useState(null) // null = 받는 중·실패 → '-'
-  const [openCount, setOpenCount] = useState(null) // 지금 열린 도서관 수. null = 받는 중·실패 → '-곳' (퀴즈 6)
+  // 지금 열린 도서관: { label: 범위 이름, count: 수 }. count null = 받는 중·실패 → '-곳'
+  const [openInfo, setOpenInfo] = useState({ label: null, count: null })
 
-  // 지금 열려 있는 도서관 수: S2 [지금 운영 중]과 같은 조건(quick=OPEN_NOW), size 0 → totalCount만 (퀴즈 5)
-  // 서울 전체 기준 (11/24: 홈 히어로에서 '내 주변' 뺌)
+  // 범위 정하고 → S2 [지금 운영 중]과 같은 조건(quick=OPEN_NOW) + 범위, size 0 → totalCount만
   useEffect(() => {
     let ignore = false
-    searchLibraries({ quick: 'OPEN_NOW', size: 0 })
-      .then((data) => {
-        if (!ignore) setOpenCount(data.totalCount)
-      })
+    decideOpenScope()
+      .then(({ label, params }) =>
+        searchLibraries({ quick: 'OPEN_NOW', size: 0, ...params }).then((data) => {
+          if (!ignore) setOpenInfo({ label, count: data.totalCount })
+        }),
+      )
       .catch(() => {}) // 실패해도 홈은 조용히 '-곳'
     return () => {
       ignore = true
@@ -140,7 +171,7 @@ export default function HomePage() {
       <div className="flex flex-col gap-4 p-4">
         {/* 여기에 칸을 위에서부터 하나씩 추가 */}
         <NoticeBanner title={notice} />
-        <HeroCard openCount={openCount} todayBook={todayBook} />
+        <HeroCard openCount={openInfo.count} openScope={openInfo.label} todayBook={todayBook} />
         <EventSummaryCard count={eventCount} />
         <RecommendCard />
         <BookSection
