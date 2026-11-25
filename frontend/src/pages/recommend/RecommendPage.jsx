@@ -1,4 +1,516 @@
-// S9-0 추천 시작 · S9 추천 마법사
+import { useEffect, useState } from 'react'
+import { useNavigate } from 'react-router-dom'
+import { ChevronLeft, MapPin, X } from 'lucide-react'
+import Chip from '../../components/common/Chip'
+import Dropdown from '../../components/common/Dropdown'
+import Popup from '../../components/common/Popup'
+import Skeleton from '../../components/common/Skeleton'
+import EmptyState from '../../components/common/EmptyState'
+import { useAuth } from '../../context/AuthContext'
+import { getGenreKeywords, getGenres } from '../../api/recommendApi'
+import { getDistricts } from '../../api/districtApi'
+import {
+  getMyLocation,
+  isInSeoul,
+  loadLastDistrict,
+  loadWizardLocationChoice,
+  saveLastDistrict,
+  saveWizardLocationChoice,
+} from '../../utils/location'
+
+const MAX_PICK = 3 // 장르·키워드 최대 3개 (AI-02 검증)
+const ANY = 'ANY' // '상관없음' 칩
+
+const GENDERS = [
+  { value: 'FEMALE', label: '여성' },
+  { value: 'MALE', label: '남성' },
+  { value: 'NONE', label: '선택 안 함' }, // AI-02는 NONE (BOOK-01의 ALL과 다름)
+]
+const AGES = [
+  { value: 'TEENS', label: '10대' },
+  { value: 'TWENTIES', label: '20대' },
+  { value: 'THIRTIES', label: '30대' },
+  { value: 'FORTIES', label: '40대' },
+  { value: 'FIFTIES_PLUS', label: '50대 이상' },
+  { value: 'NONE', label: '선택 안 함' },
+]
+const DAYS = [
+  { value: 'WEEKDAY', label: '평일' },
+  { value: 'SAT', label: '토' },
+  { value: 'SUN', label: '일' },
+  { value: ANY, label: '상관없음' },
+]
+const SLOTS = [
+  { value: 'MORNING', label: '오전' },
+  { value: 'AFTERNOON', label: '오후' },
+  { value: 'EVENING', label: '저녁' },
+  { value: ANY, label: '상관없음' },
+]
+// 상관없음이면 서버엔 전부 보냄 (LIB-04·소장 배지 값)
+const ALL_DAYS = ['WEEKDAY', 'SAT', 'SUN']
+const ALL_SLOTS = ['MORNING', 'AFTERNOON', 'EVENING']
+
+// 단계 (11/25: '언제'와 '어디서'를 나눔 → 5단계)
+const STEPS = ['genre', 'keyword', 'profile', 'time', 'place']
+
+// 호롱이 그림 (홈 히어로와 같은 조각 겹치기)
+function HorongiFigure({ size = 120 }) {
+  return (
+    <div className="relative" style={{ width: size, height: size * (430 / 360) }} aria-hidden="true">
+      {['out', 'inn', 'face', 'eye'].map((part) => (
+        <img key={part} src={`/hero/horongi/${part}.webp`} alt="" className="absolute inset-0 h-full w-full" />
+      ))}
+    </div>
+  )
+}
+
+// 칩 여러 개(최대 n개) 켜고 끄기 → { next, over }. over = 이미 n개라 더 못 켬
+function toggleLimited(list, value, max = MAX_PICK) {
+  if (list.includes(value)) return { next: list.filter((v) => v !== value), over: false }
+  if (list.length >= max) return { next: list, over: true }
+  return { next: [...list, value], over: false }
+}
+// '상관없음' 칩: 켜면 그 줄의 다른 칩은 꺼짐, 다른 칩을 누르면 '상관없음'이 꺼짐 (11/25)
+function toggleWithAny(list, value) {
+  if (value === ANY) return list.includes(ANY) ? [] : [ANY]
+  const rest = list.filter((v) => v !== ANY)
+  return rest.includes(value) ? rest.filter((v) => v !== value) : [...rest, value]
+}
+
+function LimitNote({ show }) {
+  if (!show) return null
+  // 문구표 추천: 칩 3개를 넘겨 누름 → 자리(말풍선 아래)
+  return <p className="text-xs text-[#C62828]">최대 {MAX_PICK}개까지 고를 수 있어요</p>
+}
+
+// 5/5 '어디서' 고르기 한 줄 (라디오처럼 하나만)
+function PlaceOption({ selected, onSelect, children, extra }) {
+  return (
+    <div
+      className={`flex flex-col gap-2 rounded-xl border px-4 py-3 ${
+        selected ? 'border-[#212121] bg-white' : 'border-[#D9D9D9] bg-white'
+      }`}
+    >
+      <button type="button" role="radio" aria-checked={selected} onClick={onSelect} className="flex items-center gap-3 text-left">
+        <span
+          className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full border-2 ${
+            selected ? 'border-[#212121]' : 'border-[#BDBDBD]'
+          }`}
+          aria-hidden="true"
+        >
+          {selected && <span className="h-2.5 w-2.5 rounded-full bg-[#212121]" />}
+        </span>
+        <span className="text-sm font-medium text-[#212121]">{children}</span>
+      </button>
+      {selected && extra}
+    </div>
+  )
+}
+
+// S9-0 추천 시작 + S9 마법사 1/5~5/5 (WBS 7.6, AI-04)
+// 고른 값은 이 화면 state에만 (저장 안 함, 매번 빈 상태로 시작 10/29) → 끝나면 S10 로딩으로 넘김
+// 예외: 5/5 '어디서'는 지난번 답·마지막 구를 미리 채워 둠 (기기 저장, 11/4·11/25)
 export default function RecommendPage() {
-  return <h1 className="p-4 text-2xl font-bold">추천 시작</h1>
+  const navigate = useNavigate()
+  const { me } = useAuth()
+
+  const [step, setStep] = useState('intro') // intro · genre · keyword · profile · time · place
+  const [picked, setPicked] = useState({
+    genreIds: [],
+    keywords: [],
+    gender: null,
+    ageGroup: null,
+    days: [],
+    slots: [],
+  })
+  const [over, setOver] = useState(null) // 3개 넘게 누른 칸 ('genre' · 'keyword')
+  const [exitOpen, setExitOpen] = useState(false)
+
+  const [genres, setGenres] = useState(null) // [{ id, name }]
+  const [genreError, setGenreError] = useState(null)
+  const [keywordResult, setKeywordResult] = useState(null) // { key, groups }
+
+  // 5/5 어디서: 'NEAR' · 'DISTRICT' · 'ANY' (지난번 답, 없으면 구 고르기)
+  const [placeMode, setPlaceMode] = useState(() => loadWizardLocationChoice() ?? 'DISTRICT')
+  const [district, setDistrict] = useState(loadLastDistrict) // '' = 아직 안 고름
+  const [districts, setDistricts] = useState([])
+  const [location, setLocation] = useState(null) // 내 위치 { lat, lng } (서울 안일 때만)
+  const [locating, setLocating] = useState(false)
+  const [locationFailed, setLocationFailed] = useState(false)
+
+  const update = (changes) => setPicked((prev) => ({ ...prev, ...changes }))
+
+  // 1/5 장르 목록 (처음 한 번)
+  useEffect(() => {
+    if (step !== 'genre' || genres) return
+    let ignore = false
+    getGenres()
+      .then((data) => {
+        if (!ignore) setGenres(data)
+      })
+      .catch((err) => {
+        if (!ignore) setGenreError(err)
+      })
+    return () => {
+      ignore = true
+    }
+  }, [step, genres])
+
+  // 2/5 키워드: 고른 장르가 바뀌면 다시 받음 → 받은 목록에 없는 키워드(뺀 장르의 것)는 지움
+  const keywordKey = picked.genreIds.join(',')
+  useEffect(() => {
+    if (step !== 'keyword' || keywordResult?.key === keywordKey) return
+    let ignore = false
+    getGenreKeywords(picked.genreIds)
+      .then((groups) => {
+        if (ignore) return
+        setKeywordResult({ key: keywordKey, groups })
+        const all = groups.flatMap((g) => g.keywords)
+        setPicked((prev) => ({ ...prev, keywords: prev.keywords.filter((k) => all.includes(k)) }))
+      })
+      .catch(() => {
+        if (!ignore) setKeywordResult({ key: keywordKey, groups: [] })
+      })
+    return () => {
+      ignore = true
+    }
+  }, [step, keywordKey, keywordResult, picked.genreIds])
+
+  // 5/5 구 목록
+  useEffect(() => {
+    if (step !== 'place' || districts.length > 0) return
+    getDistricts()
+      .then(setDistricts)
+      .catch(() => {})
+  }, [step, districts.length])
+
+  // 위치 받기: 서울 안이면 씀. 거부·실패·서울 밖이면 구 고르기로 바꾸고 안내
+  const tryLocation = () => {
+    setLocating(true)
+    setLocationFailed(false)
+    getMyLocation()
+      .then((loc) => {
+        if (isInSeoul(loc)) {
+          setLocation(loc)
+        } else {
+          setLocation(null)
+          setLocationFailed(true)
+          setPlaceMode('DISTRICT')
+        }
+      })
+      .catch(() => {
+        setLocation(null)
+        setLocationFailed(true)
+        setPlaceMode('DISTRICT')
+      })
+      .finally(() => setLocating(false))
+  }
+
+  // 5/5에 들어왔는데 지난번 답이 '내 위치'면 바로 위치 받기 (이미 허용했으면 창 없이 바로 됨)
+  useEffect(() => {
+    if (step === 'place' && placeMode === 'NEAR' && location == null && !locating && !locationFailed) tryLocation()
+    // tryLocation은 매번 새로 만들어지는 함수라 넣지 않음
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [step, placeMode])
+
+  const choosePlace = (mode) => {
+    setPlaceMode(mode)
+    if (mode === 'NEAR' && location == null) tryLocation() // 누를 때만 권한 물음
+  }
+
+  const stepIndex = STEPS.indexOf(step) // 0~4
+  const goBack = () => {
+    setOver(null)
+    setStep(stepIndex <= 0 ? 'intro' : STEPS[stepIndex - 1])
+  }
+  const goNext = () => {
+    setOver(null)
+    setStep(STEPS[stepIndex + 1])
+  }
+
+  // 단계마다 [다음]을 누를 수 있는 조건
+  const canNext = {
+    genre: picked.genreIds.length > 0,
+    keyword: picked.keywords.length > 0,
+    profile: picked.gender != null && picked.ageGroup != null,
+    time: picked.days.length > 0 && picked.slots.length > 0,
+    place:
+      placeMode === 'NEAR' ? location != null && !locating : placeMode === 'DISTRICT' ? district !== '' : true,
+  }[step]
+
+  // 5/5 → S10 로딩
+  const submit = () => {
+    saveWizardLocationChoice(placeMode)
+    if (placeMode === 'DISTRICT') saveLastDistrict(district) // S2·소장 시트와 같이 기억
+    const genreNames = picked.genreIds.map((id) => genres?.find((g) => g.id === id)?.name).filter(Boolean)
+    navigate('/recommend/loading', {
+      state: {
+        // AI-02 요청 값 그대로
+        request: {
+          genreIds: picked.genreIds,
+          keywords: picked.keywords,
+          gender: picked.gender,
+          ageGroup: picked.ageGroup,
+        },
+        // LIB-04 갈 수 있는 도서관 + 소장 시트 배지용 (상관없음이면 전부)
+        visit: {
+          days: picked.days.includes(ANY) ? ALL_DAYS : picked.days,
+          slots: picked.slots.includes(ANY) ? ALL_SLOTS : picked.slots,
+          location: placeMode === 'NEAR' ? location : null,
+          districts: placeMode === 'DISTRICT' ? [district] : [],
+          anyPlace: placeMode === 'ANY', // true면 결과에서 '갈 수 있는 도서관' 칸 없이 책만
+        },
+        // S10-2 조건 태그용 이름 ('선택 안 함'은 안 보임, 노출 정책 S10-2)
+        tags: [
+          ...genreNames,
+          ...picked.keywords,
+          GENDERS.find((g) => g.value === picked.gender && g.value !== 'NONE')?.label,
+          AGES.find((a) => a.value === picked.ageGroup && a.value !== 'NONE')?.label,
+        ].filter(Boolean),
+      },
+    })
+  }
+
+  // ── S9-0 추천 시작 ──
+  if (step === 'intro') {
+    return (
+      <div className="flex min-h-[80vh] flex-col items-center justify-center gap-5 p-6 text-center">
+        <HorongiFigure size={110} />
+        <div className="flex flex-col gap-2">
+          <h1 className="text-xl font-bold text-[#212121]">호롱이가 책을 골라 드려요</h1>
+          <p className="text-sm text-[#616161]">
+            질문 5개에 답하면 취향에 맞는 책 5권과
+            <br />
+            고른 시간에 갈 수 있는 도서관을 찾아 드려요
+          </p>
+        </div>
+        {me === undefined ? null : me ? (
+          <button
+            type="button"
+            onClick={() => setStep('genre')}
+            className="h-12 w-full max-w-xs rounded-xl bg-[#212121] text-base font-bold text-white"
+          >
+            추천 받기 시작
+          </button>
+        ) : (
+          // 비회원: 로그인 → 다시 S9-0 (노출 정책 S9-0)
+          <button
+            type="button"
+            onClick={() => navigate('/login', { state: { from: '/recommend' } })}
+            className="h-12 w-full max-w-xs rounded-xl bg-[#212121] text-base font-bold text-white"
+          >
+            로그인하고 추천 받기
+          </button>
+        )}
+      </div>
+    )
+  }
+
+  // ── 단계별 본문 ──
+  const renderStep = () => {
+    if (step === 'genre') {
+      if (genreError) return <EmptyState message={genreError.message} actionLabel="다시 시도" onAction={() => setGenreError(null)} />
+      if (!genres) return <Skeleton className="h-24 w-full" />
+      return (
+        <>
+          <h2 className="text-lg font-bold text-[#212121]">어떤 장르를 좋아해요?</h2>
+          <p className="text-sm text-[#616161]">최대 3개까지 골라 주세요</p>
+          <div className="flex flex-wrap gap-2">
+            {genres.map((g) => (
+              <Chip
+                key={g.id}
+                on={picked.genreIds.includes(g.id)}
+                onClick={() => {
+                  const { next, over: isOver } = toggleLimited(picked.genreIds, g.id)
+                  update({ genreIds: next })
+                  setOver(isOver ? 'genre' : null)
+                }}
+              >
+                {g.name}
+              </Chip>
+            ))}
+          </div>
+          <LimitNote show={over === 'genre'} />
+        </>
+      )
+    }
+
+    if (step === 'keyword') {
+      const rawGroups = keywordResult?.key === keywordKey ? keywordResult.groups : null
+      if (!rawGroups) return <Skeleton className="h-32 w-full" />
+      // 같은 키워드가 여러 장르에 있으면(예: 소설·시의 '사랑') 먼저 나온 장르에만 (11/25)
+      const seen = new Set()
+      const groups = rawGroups
+        .map((group) => ({
+          ...group,
+          keywords: group.keywords.filter((k) => (seen.has(k) ? false : seen.add(k))),
+        }))
+        .filter((group) => group.keywords.length > 0)
+      return (
+        <>
+          <h2 className="text-lg font-bold text-[#212121]">요즘 끌리는 키워드는요?</h2>
+          <p className="text-sm text-[#616161]">최대 3개까지 골라 주세요</p>
+          {groups.map((group) => (
+            <div key={group.genreId} className="flex flex-col gap-2">
+              <p className="text-xs font-bold text-[#616161]">{group.genreName}</p>
+              <div className="flex flex-wrap gap-2">
+                {group.keywords.map((k) => (
+                  <Chip
+                    key={k}
+                    on={picked.keywords.includes(k)}
+                    onClick={() => {
+                      const { next, over: isOver } = toggleLimited(picked.keywords, k)
+                      update({ keywords: next })
+                      setOver(isOver ? 'keyword' : null)
+                    }}
+                  >
+                    {k}
+                  </Chip>
+                ))}
+              </div>
+            </div>
+          ))}
+          <LimitNote show={over === 'keyword'} />
+        </>
+      )
+    }
+
+    if (step === 'profile') {
+      return (
+        <>
+          <h2 className="text-lg font-bold text-[#212121]">누구를 위한 책인가요?</h2>
+          <p className="text-sm text-[#616161]">다른 사람 책을 골라도 돼요. 고른 값은 저장하지 않아요</p>
+          <p className="mt-2 text-sm font-bold text-[#212121]">성별</p>
+          <div className="flex flex-wrap gap-2">
+            {GENDERS.map((g) => (
+              <Chip key={g.value} on={picked.gender === g.value} onClick={() => update({ gender: g.value })}>
+                {g.label}
+              </Chip>
+            ))}
+          </div>
+          <p className="mt-2 text-sm font-bold text-[#212121]">연령대</p>
+          <div className="flex flex-wrap gap-2">
+            {AGES.map((a) => (
+              <Chip key={a.value} on={picked.ageGroup === a.value} onClick={() => update({ ageGroup: a.value })}>
+                {a.label}
+              </Chip>
+            ))}
+          </div>
+        </>
+      )
+    }
+
+    if (step === 'time') {
+      return (
+        <>
+          <h2 className="text-lg font-bold text-[#212121]">언제 도서관에 갈 수 있어요?</h2>
+          <p className="text-sm text-[#616161]">여러 개 골라도 돼요</p>
+          <p className="mt-2 text-sm font-bold text-[#212121]">요일</p>
+          <div className="flex flex-wrap gap-2">
+            {DAYS.map((d) => (
+              <Chip key={d.value} on={picked.days.includes(d.value)} onClick={() => update({ days: toggleWithAny(picked.days, d.value) })}>
+                {d.label}
+              </Chip>
+            ))}
+          </div>
+          <p className="mt-2 text-sm font-bold text-[#212121]">시간대</p>
+          <div className="flex flex-wrap gap-2">
+            {SLOTS.map((s) => (
+              <Chip key={s.value} on={picked.slots.includes(s.value)} onClick={() => update({ slots: toggleWithAny(picked.slots, s.value) })}>
+                {s.label}
+              </Chip>
+            ))}
+          </div>
+          <p className="text-xs text-[#9E9E9E]">오전 9~12시 · 오후 12~18시 · 저녁 18~22시</p>
+        </>
+      )
+    }
+
+    // step === 'place' (5/5 어디서)
+    const districtOptions = [
+      { value: '', label: '구 고르기' },
+      ...districts.map((d) => ({ value: d.code, label: d.name })),
+    ]
+    return (
+      <>
+        <h2 className="text-lg font-bold text-[#212121]">어느 쪽 도서관이 좋아요?</h2>
+        <p className="text-sm text-[#616161]">고른 시간에 열려 있는 도서관을 같이 찾아 드려요</p>
+        <div role="radiogroup" className="mt-2 flex flex-col gap-2">
+          <PlaceOption
+            selected={placeMode === 'NEAR'}
+            onSelect={() => choosePlace('NEAR')}
+            extra={
+              <p className="flex items-center gap-1 pl-8 text-xs text-[#616161]">
+                <MapPin size={12} aria-hidden="true" />
+                {locating ? '위치 찾는 중…' : location ? '내 위치에서 가까운 도서관으로 찾아요' : ''}
+              </p>
+            }
+          >
+            내 위치 근처
+          </PlaceOption>
+          <PlaceOption
+            selected={placeMode === 'DISTRICT'}
+            onSelect={() => choosePlace('DISTRICT')}
+            extra={
+              <div className="flex flex-col gap-1 pl-8">
+                {locationFailed && <p className="text-xs text-[#C62828]">위치를 쓸 수 없어요. 구를 골라 주세요</p>}
+                <Dropdown label="구" value={district} options={districtOptions} onChange={setDistrict} />
+              </div>
+            }
+          >
+            구 고르기
+          </PlaceOption>
+          <PlaceOption selected={placeMode === 'ANY'} onSelect={() => choosePlace('ANY')}>
+            상관없음 <span className="text-xs text-[#9E9E9E]">(책만 추천받기)</span>
+          </PlaceOption>
+        </div>
+      </>
+    )
+  }
+
+  const isLast = step === 'place'
+
+  return (
+    <div className="flex min-h-[80vh] flex-col">
+      {/* 위: ← 이전 단계 · n/5 · ✕ 그만두기 */}
+      <header className="flex h-14 items-center justify-between border-b border-[#EEEEEE] px-2">
+        <button type="button" onClick={goBack} aria-label="이전 단계" className="flex h-11 w-11 items-center justify-center">
+          <ChevronLeft size={22} aria-hidden="true" />
+        </button>
+        <p className="text-sm font-bold text-[#212121]">
+          추천 받기 {stepIndex + 1}/{STEPS.length}
+        </p>
+        <button type="button" onClick={() => setExitOpen(true)} aria-label="추천 그만두기" className="flex h-11 w-11 items-center justify-center">
+          <X size={22} aria-hidden="true" />
+        </button>
+      </header>
+      {/* 진행 막대 */}
+      <div className="h-1 bg-[#EEEEEE]">
+        <div className="h-full bg-[#212121] transition-all" style={{ width: `${((stepIndex + 1) / STEPS.length) * 100}%` }} />
+      </div>
+
+      <div className="flex flex-1 flex-col gap-3 p-4">{renderStep()}</div>
+
+      <div className="p-4">
+        <button
+          type="button"
+          onClick={isLast ? submit : goNext}
+          disabled={!canNext}
+          className="h-12 w-full rounded-xl bg-[#212121] text-base font-bold text-white disabled:bg-[#BDBDBD]"
+        >
+          {isLast ? '추천 받기' : '다음'}
+        </button>
+      </div>
+
+      {/* 문구표 추천: 마법사 닫기 */}
+      <Popup
+        open={exitOpen}
+        message={'추천 받기를 그만둘까요?\n고른 내용은 저장되지 않아요'}
+        cancelLabel="계속하기"
+        confirmLabel="그만두기"
+        onCancel={() => setExitOpen(false)}
+        onConfirm={() => navigate('/')}
+      />
+    </div>
+  )
 }
