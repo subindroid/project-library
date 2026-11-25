@@ -1,6 +1,7 @@
 package com.mercury.backend.book.repository;
 
 import java.time.LocalDate;
+import java.util.List;
 import java.util.Optional;
 
 import org.springframework.data.domain.Page;
@@ -51,4 +52,8 @@ public interface BookPopularityRepository extends JpaRepository<BookPopularity, 
     /* [6.5] BOOK-01 size=0: 몇 권인지만 */
     long countByListTypeAndBaseDateAndAgeGroupAndGender(ListType listType, LocalDate baseDate, AgeGroup ageGroup,
             Gender gender);
+
+    /* [6.6] 오늘의 책 후보: 한 묶음의 앞 100권 (Top100 = 이름에 숫자를 쓰면 그 개수만 읽어요) */
+    List<BookPopularity> findTop100ByListTypeAndBaseDateAndAgeGroupAndGenderOrderBySeqAsc(ListType listType,
+            LocalDate baseDate, AgeGroup ageGroup, Gender gender);
 }

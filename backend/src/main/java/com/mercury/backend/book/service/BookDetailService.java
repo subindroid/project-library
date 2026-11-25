@@ -89,8 +89,11 @@ public class BookDetailService {
         return isbns;
     }
 
-    /* 1) book 표에서, 없으면 카카오에서 */
-    Book findOrFetch(String isbn13) {
+    /*
+     * 1) book 표에서, 없으면 카카오에서
+     * [6.6] public으로 바꿈: 읽었어요(LOG-02)가 "book에 없는 ISBN이면 먼저 카카오에서 받아 저장"에 그대로 써요
+     */
+    public Book findOrFetch(String isbn13) {
         if (!D4lBookRules.validIsbn13(isbn13)) {
             throw new BusinessException(ErrorCode.INVALID_INPUT, Map.of("field", "isbn13"));
         }
