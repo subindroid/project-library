@@ -4,6 +4,7 @@ import java.time.LocalDateTime;
 
 import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.type.SqlTypes;
+import org.springframework.web.util.HtmlUtils;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -18,6 +19,7 @@ import lombok.NoArgsConstructor;
  * book: 책 (ERD v9 4-10). 기본 키 = ISBN 13자리
  * 6.4에서는 인기·급상승에 처음 나온 책을 넣을 때만 써요. 책 상세(카카오·정보나루 보강)는 6.5에서 여기에 더해요
  * [6.5] class_name(KDC 이름) 칸 추가 (ERD v10)
+ * [11/25] 외부 API 글자(제목·저자·출판사·소개·KDC 이름)는 HTML 기호(&lt; &amp; …)를 풀어서 저장 (#79 리뷰)
  */
 @Getter
 @Entity
@@ -68,7 +70,7 @@ public class Book {
             String description, Integer pubYear, String classNo, String className, LocalDateTime now) {
         Book b = base(isbn13, title, author, publisher, pubYear, classNo, className, now);
         b.coverUrl = cut(coverUrl, 500);
-        b.description = description;
+        b.description = text(description);
         b.descriptionSource = description == null ? null : BookSource.KAKAO;
         b.infoSource = BookSource.KAKAO;
         b.kakaoFetchedAt = now;
@@ -87,12 +89,12 @@ public class Book {
             String classNo, String className, LocalDateTime now) {
         Book b = new Book();
         b.isbn13 = isbn13;
-        b.title = cut(title, 300);
-        b.author = cut(author, 300);
-        b.publisher = cut(publisher, 100);
+        b.title = text(title, 300);
+        b.author = text(author, 300);
+        b.publisher = text(publisher, 100);
         b.pubYear = pubYear;
         b.setClassNo(classNo);
-        b.className = cut(className, 100);
+        b.className = text(className, 100);
         b.createdAt = now;
         return b;
     }
@@ -109,7 +111,7 @@ public class Book {
             changed = true;
         }
         if (this.className == null && className != null) {      // [6.5] 이미 있던 책도 다음 수집 때 이름이 채워짐
-            this.className = cut(className, 100);
+            this.className = text(className, 100);
             changed = true;
         }
         return changed;
@@ -124,7 +126,7 @@ public class Book {
             LocalDateTime now) {
         fillMissing(pubYear, classNo, className);
         if (description != null && !description.isBlank()) {
-            this.description = description.strip();
+            this.description = text(description).strip();
             this.descriptionSource = BookSource.D4L;
         }
         this.d4lFetchedAt = now;
@@ -144,6 +146,20 @@ public class Book {
         this.classNo = cut(classNo, 20);
         char first = classNo == null || classNo.isEmpty() ? ' ' : classNo.charAt(0);
         this.kdcMain = Character.isDigit(first) ? String.valueOf(first) : null;   // "813.7" → "8"
+    }
+
+    /*
+     * [11/25] HTML 기호 풀기: 카카오·정보나루가 "&lt;&lt;천년의 사랑&gt;&gt;"처럼 기호로 바꿔서 줌 → "<<천년의 사랑>>"
+     * HtmlUtils.htmlUnescape = 스프링이 주는 도구 (&lt; &gt; &amp; &quot; &#39; &#40; 같은 숫자 기호까지 한 번 풂)
+     * 태그(<br> 등)는 지우지 않음: 글자로만 저장하고, 화면도 글자로만 넣어서 실행될 일은 없음
+     */
+    static String text(String s) {
+        return s == null ? null : HtmlUtils.htmlUnescape(s);
+    }
+
+    // 풀고 나서 자름 (기호 상태로 자르면 "&l"처럼 반쪽이 남을 수 있어서)
+    private static String text(String s, int max) {
+        return cut(text(s), max);
     }
 
     private static String cut(String s, int max) {
