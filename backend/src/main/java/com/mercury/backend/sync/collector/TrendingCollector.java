@@ -99,7 +99,7 @@ public class TrendingCollector {
                     candidates.putIfAbsent(isbn, new BookCandidate(isbn, D4lBookRules.cleanTitle(d.title()),
                             D4lBookRules.cleanAuthors(d.authors()), D4lBookRules.blankToNull(d.publisher()),
                             D4lBookRules.toYear(d.publicationYear()), D4lBookRules.blankToNull(d.classNo()),
-                            D4lBookRules.blankToNull(d.className())));
+                            D4lBookRules.cleanClassName(d.className())));
                 }
                 if (!ranks.isEmpty()) {
                     lists.add(new RankList(ListType.TRENDING, day.date(), null, AgeGroup.ALL, Gender.ALL, ranks));

@@ -34,16 +34,17 @@ const dotDate = (dateText) => dateText?.replaceAll('-', '.')
 
 // ⑤ 책 한 줄: 순위 · 표지 · 제목 · 저자 → S12
 // medal = 이달의 인기일 때만 1~3위 금·은·동 (11/25, 급상승은 안 씀)
-function BookRow({ book, medal }) {
+// rank = 보여 줄 순위 (인기는 서버 ranking, 급상승은 받은 순서 1~5)
+function BookRow({ book, medal, rank }) {
   return (
     <li className="border-b border-[#EEEEEE]">
       <Link to={`/books/${book.isbn13}`} className="flex items-center gap-3 py-3">
         <span className="flex w-6 shrink-0 justify-center">
-          <RankBadge rank={book.ranking} medal={medal} size={24} />
+          <RankBadge rank={rank} medal={medal} size={24} />
         </span>
         <BookCover src={book.coverUrl} width={48} />
         <div className="min-w-0">
-          <p className="line-clamp-2 text-sm font-medium text-[#212121]">{book.title}</p>
+          <p className="line-clamp-2 text-sm font-medium text-[#212121]">{book.title ?? '정보 없음'}</p>
           <p className="mt-0.5 truncate text-xs text-[#616161]">{book.author}</p>
         </div>
       </Link>
@@ -157,7 +158,13 @@ export default function PopularBookPage() {
       <>
         <ul>
           {items.map((book) => (
-            <BookRow key={book.isbn13} book={book} medal={listType === 'POPULAR'} />
+            // 순위는 서버 ranking (급상승도 1~5로 옴, #76)
+            <BookRow
+              key={book.isbn13}
+              book={book}
+              medal={listType === 'POPULAR'}
+              rank={book.ranking}
+            />
           ))}
         </ul>
         {hasMore && (

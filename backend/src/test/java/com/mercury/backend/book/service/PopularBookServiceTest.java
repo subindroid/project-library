@@ -102,4 +102,31 @@ class PopularBookServiceTest {
         assertThatThrownBy(() -> service.getPopularBooks(null, null, null, 0, 101)).isInstanceOf(BusinessException.class);
         assertThatThrownBy(() -> service.getPopularBooks(null, null, null, -1, 20)).isInstanceOf(BusinessException.class);
     }
+
+    @Test
+    void 급상승_순위는_정보나루_baseWeekRank가_아니라_받은_순서() {
+        // [6.6 5단계] 샘플 hotTrend_ok 2026-10-29: 1번째 책 baseWeekRank 67, 2번째 90
+        LocalDate base = LocalDate.of(2026, 10, 29);
+        when(popularityRepository.findLatestBaseDate(ListType.TRENDING, AgeGroup.ALL, Gender.ALL))
+                .thenReturn(Optional.of(base));
+        List<BookPopularity> rows = List.of(
+                BookPopularity.of(ListType.TRENDING, base, null, AgeGroup.ALL, Gender.ALL, 1, 67, "9788936434120", null, NOW),
+                BookPopularity.of(ListType.TRENDING, base, null, AgeGroup.ALL, Gender.ALL, 2, 90, "9791190090018", null, NOW));
+        when(popularityRepository.findByListTypeAndBaseDateAndAgeGroupAndGenderOrderBySeqAsc(eq(ListType.TRENDING),
+                eq(base), eq(AgeGroup.ALL), eq(Gender.ALL), any()))
+                .thenReturn(new PageImpl<>(rows, PageRequest.of(0, 5), 2));
+        when(bookRepository.findAllById(anyList())).thenReturn(List.of());
+
+        PopularBookResponse res = service.getPopularBooks(ListType.TRENDING, null, null, 0, 5);
+
+        assertThat(res.items()).extracting(PopularBookResponse.Item::ranking).containsExactly(1, 2);
+    }
+
+    @Test
+    void 인기_대출_순위는_정보나루_순위_그대로_공동_순위도() {
+        LocalDate base = LocalDate.of(2026, 11, 22);
+        BookPopularity third = BookPopularity.of(ListType.POPULAR, base, base.minusDays(29), AgeGroup.ALL, Gender.ALL,
+                4, 3, "9788936434120", 50, NOW);      // seq 4번째 줄이지만 공동 3위
+        assertThat(PopularBookService.displayRanking(third)).isEqualTo(3);
+    }
 }
