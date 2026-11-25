@@ -55,7 +55,8 @@ async function decideOpenScope() {
   try {
     const permission = await navigator.permissions?.query({ name: 'geolocation' })
     if (permission?.state === 'granted') {
-      const location = await getMyLocation()
+      // 홈은 오래 기다리지 않음: 최대 3초, 10분 안에 받은 위치는 바로 씀 → 넘으면 고른 구로 (#78 리뷰 4)
+      const location = await getMyLocation({ timeout: 3000, maximumAge: 10 * 60 * 1000 })
       if (isInSeoul(location)) {
         return { label: '내 주변 2km', params: { lat: location.lat, lng: location.lng, radiusKm: 2 } }
       }
