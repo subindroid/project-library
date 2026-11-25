@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react'
 import HomeHeader from '../components/home/HomeHeader'
 import NoticeBanner from '../components/home/NoticeBanner'
 import { Link } from 'react-router-dom'
@@ -7,14 +8,13 @@ import RecommendCard from '../components/home/RecommendCard'
 import BookSection from '../components/home/BookSection'
 import RecentReviews from '../components/home/RecentReviews'
 import { useAuth } from '../context/AuthContext'
+import { getEvents } from '../api/eventApi'
 import { Search } from 'lucide-react'
 
 // TODO(API): 공지 API 생기면 진짜 최신 공지 제목으로 바꾸기
 const notice = '서로 서비스 오픈 안내'
 // TODO(API): 도서관 API 생기면 지금 열려 있는 수로 바꾸기 (홈엔 기준 날짜 안 보임, 11/24)
 const openLibraryCount = 12
-// TODO(API): 행사 API 생기면 이번 주 행사 수로 바꾸기
-const weeklyEventCount = 6
 // TODO(API): 책 API 생기면 진짜 인기 · 급상승 목록으로 바꾸기
 // 번호는 mocks/popularBooks.js와 같게 (누르면 S12 가짜 상세가 열림)
 const popularBooks = [
@@ -35,9 +35,25 @@ const recentReviews = [
 ]
 // S1 홈 (첫 버전: 비회원 화면 기준, 가짜 데이터)
 // 11/24: [도서관 찾기] 버튼 뺌 → 히어로 카드 글자 줄이 도서관 입구 ('책으로 가는 길'도 히어로 안으로)
+// 11/25: 행사 수는 진짜 API (EVT-01 size=0의 totalCount)
 export default function HomePage() {
   const { me } = useAuth()
   const isLoggedIn = Boolean(me) // 회원이면 '방금 올라온 리뷰' 보임
+  const [eventCount, setEventCount] = useState(null) // null = 받는 중·실패 → '-'
+
+  // 지금 진행 중인 책 행사 수 (kind·status는 서버 기본값 EVENT·ONGOING)
+  useEffect(() => {
+    let ignore = false // 다 받기 전에 홈을 떠나면 결과 버림
+    getEvents({ size: 0 })
+      .then((data) => {
+        if (!ignore) setEventCount(data.totalCount)
+      })
+      .catch(() => {}) // 실패해도 홈은 조용히 '-' (퀴즈 3). 오류 내용은 client.js가 콘솔에 남김
+    return () => {
+      ignore = true
+    }
+  }, [])
+
   return (
     <div>
       <HomeHeader />
@@ -45,7 +61,7 @@ export default function HomePage() {
         {/* 여기에 칸을 위에서부터 하나씩 추가 */}
         <NoticeBanner title={notice} />
         <HeroCard openCount={openLibraryCount} />
-        <EventSummaryCard count={weeklyEventCount} />
+        <EventSummaryCard count={eventCount} />
         <RecommendCard />
         <BookSection popularBooks={popularBooks} risingBooks={risingBooks} sourceText={bookSourceText} />
         <Link
