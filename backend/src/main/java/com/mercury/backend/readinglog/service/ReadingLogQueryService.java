@@ -20,6 +20,7 @@ import com.mercury.backend.readinglog.domain.ReadingLog;
 import com.mercury.backend.readinglog.domain.ReviewSort;
 import com.mercury.backend.readinglog.dto.BookReviewSummary;
 import com.mercury.backend.readinglog.dto.MyReadingLogResponse;
+import com.mercury.backend.readinglog.dto.ReadingHistoryItem;
 import com.mercury.backend.readinglog.dto.ReadingLogItemResponse;
 import com.mercury.backend.readinglog.dto.RecentReviewResponse;
 import com.mercury.backend.readinglog.dto.ReviewResponse;
@@ -31,6 +32,7 @@ import lombok.RequiredArgsConstructor;
 /*
  * [6.5] 별점·리뷰 읽기 (다른 패키지가 reading_log를 볼 때 여기로, 패키지 개편안 규칙)
  * [6.6] 내 서재 목록(LOG-01)·내 서재 요약(/api/me)·리뷰 전체(BOOK-04)·방금 올라온 리뷰(BOOK-07) 더함
+ * [7.1] AI 추천에 넣을 독서 기록(historyForAi) 더함
  */
 @Service
 @RequiredArgsConstructor
@@ -78,6 +80,18 @@ public class ReadingLogQueryService {
                 PageRequest.of(p, s));
         Map<String, Book> books = bookQueryService.findByIsbns(logs.map(ReadingLog::getIsbn13).toList());
         return PageResponse.of(logs.map(log -> ReadingLogItemResponse.of(log, books.get(log.getIsbn13()))));
+    }
+
+    /*
+     * [7.1] AI 추천(AI-02)에 넣을 내 독서 기록 전부: 최근에 읽은 것부터 { ISBN, 제목, 저자, 별점, 리뷰 }
+     * 몇 권을 프롬프트에 넣을지는 ai 패키지가 정해요(앞에서 20권). "읽은 책 빼기"는 전부로 해요
+     */
+    public List<ReadingHistoryItem> historyForAi(Long memberId) {
+        List<ReadingLog> logs = readingLogRepository.findAllByMemberIdOrderByCreatedAtDescIdDesc(memberId);
+        Map<String, Book> books = bookQueryService.findByIsbns(logs.stream().map(ReadingLog::getIsbn13).toList());
+        return logs.stream()
+                .map(log -> ReadingHistoryItem.of(log, books.get(log.getIsbn13())))
+                .toList();
     }
 
     /* [6.6] /api/me 의 내 서재 요약 { readingCount, ratingAverage } */

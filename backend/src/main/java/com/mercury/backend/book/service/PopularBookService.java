@@ -91,6 +91,27 @@ public class PopularBookService {
                 .withoutAgeGenderIfTrending();
     }
 
+    /*
+     * [7.1] AI 추천이 5권을 못 채웠을 때 쓸 후보: 인기 대출 전체 연령·전체 성별(ALL/ALL) 최신 묶음 앞 100권 (AI-05 ⑤)
+     * 순위 순서 그대로. 인기 수집을 한 번도 안 했으면 빈 목록
+     */
+    @Transactional(readOnly = true)
+    public List<Book> latestAllBooks() {
+        Optional<LocalDate> baseDate = popularityRepository.findLatestBaseDate(ListType.POPULAR, AgeGroup.ALL,
+                Gender.ALL);
+        if (baseDate.isEmpty()) {
+            return List.of();
+        }
+        List<String> isbns = popularityRepository.findTop100ByListTypeAndBaseDateAndAgeGroupAndGenderOrderBySeqAsc(
+                ListType.POPULAR, baseDate.get(), AgeGroup.ALL, Gender.ALL).stream()
+                .map(BookPopularity::getIsbn13)
+                .distinct()
+                .toList();
+        Map<String, Book> books = bookRepository.findAllById(isbns).stream()
+                .collect(Collectors.toMap(Book::getIsbn13, Function.identity()));
+        return isbns.stream().map(books::get).filter(b -> b != null).toList();   // 순위 순서 유지 (책 줄은 FK라 늘 있음)
+    }
+
     private LocalDate firstPeriodStart(ListType type, LocalDate baseDate, AgeGroup age, Gender gen) {
         return popularityRepository
                 .findByListTypeAndBaseDateAndAgeGroupAndGenderOrderBySeqAsc(type, baseDate, age, gen, PageRequest.of(0, 1))

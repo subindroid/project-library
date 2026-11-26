@@ -80,4 +80,7 @@ public interface ReadingLogRepository extends JpaRepository<ReadingLog, Long> {
     // [6.6] BOOK-07 방금 올라온 리뷰: 리뷰 글이 있는 기록 최신 N개 (N = Pageable 크기) + 쓴 회원
     @EntityGraph(attributePaths = "member")
     List<ReadingLog> findByReviewIsNotNullOrderByCreatedAtDescIdDesc(Pageable pageable);
+
+    // [7.1] AI 추천: 내 기록 전부, 최근에 읽은 것부터 (페이지 없이. 프롬프트·읽은 책 빼기에 씀)
+    List<ReadingLog> findAllByMemberIdOrderByCreatedAtDescIdDesc(Long memberId);
 }
