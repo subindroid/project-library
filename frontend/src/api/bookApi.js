@@ -1,5 +1,4 @@
 import client from './client'
-import { makeReviewPage } from '../mocks/bookReviews'
 
 // API-BOOK-01 인기 도서. 응답 data = { listType, ageGroup, gender, periodStart, baseDate, items, page, size, totalCount }
 // items 한 줄 = { ranking, isbn13, title, author, coverUrl } (ranking은 공동 순위 있음)
@@ -18,11 +17,8 @@ export const getBookLibraries = (isbn13, params) => client.get(`/books/${isbn13}
 
 // API-BOOK-04 리뷰 전체 (회원만). 응답 data = { items, page, size, totalCount }
 // 정렬·나누기·내 리뷰 맨 위는 서버가 함 → 화면은 받은 대로 그림
-// TODO(API BOOK-04, 6.6): 서버가 나오면 아래 가짜를 지우고 이 한 줄로
-//   export const getBookReviews = (isbn13, params) => client.get(`/books/${isbn13}/reviews`, { params })
-export function getBookReviews(isbn13, { sort = 'LATEST', page = 0, size = 20 } = {}) {
-  return new Promise((resolve) => setTimeout(() => resolve(makeReviewPage(isbn13, sort, page, size)), 300))
-}
+// params = { sort: LATEST | RATING_HIGH | RATING_LOW, page, size }. 비회원이면 401
+export const getBookReviews = (isbn13, params) => client.get(`/books/${isbn13}/reviews`, { params })
 
 // API-BOOK-06 오늘의 책 (누구나, 모두 같은 책). data = { date, isbn13, title, author, coverUrl } 또는 null(뽑을 책 없음)
 export const getTodayBook = () => client.get('/books/today')
