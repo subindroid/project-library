@@ -69,9 +69,17 @@ export default function PwaInstallPopup({ ready }) {
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40">
-      <div className="flex w-[300px] flex-col gap-3 rounded-2xl border border-[#d9d9d9] bg-white px-4 py-[22px]">
+      {/* 화면 읽기 프로그램이 "팝업"으로 알아듣게 (#PR 리뷰) */}
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="pwa-popup-title"
+        className="flex w-[300px] flex-col gap-3 rounded-2xl border border-[#d9d9d9] bg-white px-4 py-[22px]"
+      >
         <img src="/pwa/icon-192.png" alt="" className="mx-auto h-20 w-20 rounded-2xl" />
-        <p className="text-base font-bold text-[#212121]">홈 화면에 추가하면 앱처럼 쓸 수 있어요</p>
+        <p id="pwa-popup-title" className="text-base font-bold text-[#212121]">
+          홈 화면에 추가하면 앱처럼 쓸 수 있어요
+        </p>
         {env.ios && (
           <p className="text-sm text-[#616161]">
             아래 공유 버튼 → 홈 화면에 추가
