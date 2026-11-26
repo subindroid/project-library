@@ -30,6 +30,7 @@ import com.mercury.backend.member.domain.Member;
 import com.mercury.backend.member.dto.MeResponse;
 import com.mercury.backend.readinglog.domain.ReadingLog;
 import com.mercury.backend.readinglog.domain.ReviewSort;
+import com.mercury.backend.readinglog.dto.ReadingHistoryItem;
 import com.mercury.backend.readinglog.dto.ReadingLogItemResponse;
 import com.mercury.backend.readinglog.dto.RecentReviewResponse;
 import com.mercury.backend.readinglog.dto.ReviewResponse;
@@ -179,5 +180,19 @@ class ReadingLogQueryServiceTest {
         ReadingLog log = ReadingLog.create(member, isbn13, rating, review, createdAt);
         ReflectionTestUtils.setField(log, "id", id);
         return log;
+    }
+
+    @Test
+    void AI에_넣을_독서_기록은_최근부터_제목_저자와_함께() {
+        ReadingLog a = log(1L, "9788936434120", 5, "좋았어요", NOW);
+        ReadingLog b = log(2L, "9791190090018", 2, null, NOW.minusDays(1));
+        when(readingLogRepository.findAllByMemberIdOrderByCreatedAtDescIdDesc(ME)).thenReturn(List.of(a, b));
+        when(bookRepository.findAllById(any())).thenReturn(List.of(
+                Book.fromKakao("9788936434120", "소년이 온다", "한강", "창비", null, null, null, null, null, NOW),
+                Book.fromKakao("9791190090018", "불편한 편의점", "김호연", "나무옆의자", null, null, null, null, null, NOW)));
+
+        assertThat(service.historyForAi(ME)).containsExactly(
+                new ReadingHistoryItem("9788936434120", "소년이 온다", "한강", 5, "좋았어요"),
+                new ReadingHistoryItem("9791190090018", "불편한 편의점", "김호연", 2, null));
     }
 }

@@ -103,6 +103,23 @@ public class BookDetailService {
         }
         KakaoBookDoc k = kakaoBookClient.findByIsbn(isbn13)                 // 카카오 실패 = 502 EXTERNAL_API_ERROR
                 .orElseThrow(() -> new BusinessException(ErrorCode.BOOK_NOT_FOUND));
+        return saveKakao(isbn13, k);
+    }
+
+    /*
+     * [7.1] 카카오 검색에서 이미 받은 책을 그대로 저장 (AI 추천: 카카오 확인을 통과한 책, AI-05 ⑩)
+     * 카카오를 다시 부르지 않아요. 이미 book에 있으면 그 줄을 돌려줌
+     */
+    public Book saveFromKakao(KakaoBookDoc k) {
+        String isbn13 = k.isbn13();
+        if (!D4lBookRules.validIsbn13(isbn13)) {
+            throw new BusinessException(ErrorCode.INVALID_INPUT, Map.of("field", "isbn13"));
+        }
+        return bookRepository.findById(isbn13).orElseGet(() -> saveKakao(isbn13, k));
+    }
+
+    /* 카카오 결과 → book 한 줄 (findOrFetch·saveFromKakao가 같이 씀) */
+    private Book saveKakao(String isbn13, KakaoBookDoc k) {
         String author = k.authors() == null || k.authors().isEmpty() ? null : String.join(", ", k.authors());  // B2
         Book book = Book.fromKakao(isbn13, k.title(), author, blank(k.publisher()), blank(k.thumbnail()),
                 blank(k.contents()), null, null, null, LocalDateTime.now(clock));   // 출판연도·KDC는 정보나루에서 (B3)

@@ -1,0 +1,6 @@
+선호 장르: {{GENRES}}
+관심 키워드: {{KEYWORDS}}
+연령대: {{AGE}} / 성별: {{GENDER}}
+읽은 책:
+{{READS}}
+책 {{ASK_COUNT}}권을 추천해 줘.
