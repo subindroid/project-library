@@ -7,9 +7,13 @@ import java.util.Map;
 
 import org.junit.jupiter.api.Test;
 
-import com.mercury.backend.book.dto.HoldingResponse.HoldingStatus;
+import org.springframework.test.util.ReflectionTestUtils;
 
-/* [6.5] 소장 조회의 작은 규칙들 (외부 API·DB 없이) */
+import com.mercury.backend.book.dto.HoldingResponse.HoldingStatus;
+import com.mercury.backend.library.domain.Library;
+import com.mercury.backend.library.domain.LibraryStatus;
+
+/* [6.5] 소장 조회의 작은 규칙들 (외부 API·DB 없이). [7.1] 고른 시간에 열림 배지 더함 */
 class HoldingServiceRuleTest {
 
     @Test
@@ -26,5 +30,26 @@ class HoldingServiceRuleTest {
         assertThat(HoldingService.worse(HoldingStatus.TIMEOUT, HoldingStatus.SERVICE_LIMIT))
                 .isEqualTo(HoldingStatus.SERVICE_LIMIT);
         assertThat(HoldingService.worse(HoldingStatus.OK, HoldingStatus.OK)).isEqualTo(HoldingStatus.OK);
+    }
+
+    @Test
+    void 고른_시간에_열림_배지는_휴관중_false_모름_null() {
+        Library open = library(LibraryStatus.OPEN);
+        assertThat(HoldingService.openAtChosenTime(open, List.of("WEEKDAY_EVENING"))).isTrue();
+        assertThat(HoldingService.openAtChosenTime(open, List.of())).isFalse();         // 열지만 그 시간엔 아님
+        assertThat(HoldingService.openAtChosenTime(open, null)).isNull();               // 운영시간 모름 (맵에 없음)
+        assertThat(HoldingService.openAtChosenTime(library(LibraryStatus.CLOSED_TEMP), null)).isFalse();
+    }
+
+    private static Library library(LibraryStatus status) {
+        try {
+            var c = Library.class.getDeclaredConstructor();
+            c.setAccessible(true);
+            Library l = c.newInstance();
+            ReflectionTestUtils.setField(l, "status", status);
+            return l;
+        } catch (ReflectiveOperationException e) {
+            throw new IllegalStateException(e);
+        }
     }
 }
