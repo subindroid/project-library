@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import BookCard from './BookCard'
 import Skeleton from '../common/Skeleton'
 import EmptyState from '../common/EmptyState'
+import { isTied } from '../../utils/rank'
 
 const AUTO_MS = 6000 // 자동 넘김 간격 (11/25 승은)
 // 칸 3개: 인기 · 급상승 · 인기 복사본 → 늘 왼쪽으로만 흐르게 (11/25 승은: 왔다 갔다 X)
@@ -96,7 +97,13 @@ export default function BookSection({ popular, rising, failed, onRetry }) {
       <div className="grid grid-cols-3 gap-2">
         {/* 순위는 서버 ranking (인기는 공동 순위 있음, 급상승은 1~5, #76). 메달은 인기만 */}
         {data.items.map((book) => (
-          <BookCard key={book.isbn13} rank={book.ranking} book={book} medal={name === 'popular'} />
+          <BookCard
+            key={book.isbn13}
+            rank={book.ranking}
+            book={book}
+            medal={name === 'popular'}
+            tied={isTied(data.items, book.ranking)}
+          />
         ))}
       </div>
     )

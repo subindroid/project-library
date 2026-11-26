@@ -19,6 +19,11 @@ import com.mercury.backend.library.domain.ExternalSource;
 import com.mercury.backend.library.domain.Library;
 import com.mercury.backend.library.domain.LibraryHours;
 import com.mercury.backend.library.domain.LinkStatus;
+import com.mercury.backend.library.domain.LendingType;
+import com.mercury.backend.library.domain.LibraryStatus;
+import com.mercury.backend.library.dto.VisitableCondition;
+import com.mercury.backend.library.dto.VisitableLibrariesResponse;
+import com.mercury.backend.library.dto.VisitableLibrariesResponse.Basis;
 import com.mercury.backend.library.dto.LibraryDetailResponse;
 import com.mercury.backend.library.dto.LibraryOpenInfo;
 import com.mercury.backend.library.dto.LibrarySearchCondition;
@@ -36,11 +41,17 @@ import java.util.LinkedHashMap;
 import com.mercury.backend.library.dto.LibraryMarkerResponse;
 import com.mercury.backend.library.dto.LibraryMarkerResponse.MarkerLibrary;
 
-/* 도서관 조회 (읽기 전용): 상세(LIB-03), 목록(LIB-01), 지도 마커(LIB-02) */
+/*
+ * 도서관 조회 (읽기 전용): 상세(LIB-03), 목록(LIB-01), 지도 마커(LIB-02)
+ * [7.1] 갈 수 있는 도서관(LIB-04), 소장 도서관의 '고른 시간에 열림' 계산(BOOK-05 배지)
+ */
 @Service
 @RequiredArgsConstructor
 @Transactional(readOnly = true)
 public class LibraryQueryService {
+
+    static final int VISITABLE_NEAR_LIMIT = 5;      // [7.1] LIB-04 위치 허용이면 가까운 5곳
+    static final int VISITABLE_MAX_DISTRICTS = 3;   // [7.1] LIB-04 구 최대 3개 (AI-04 ①)
 
     private final LibraryRepository libraryRepository;
     private final LibraryHoursRepository libraryHoursRepository;
@@ -148,6 +159,109 @@ public class LibraryQueryService {
             markers.add(new LibraryMarkerResponse(first.getLat(), first.getLng(), libraries.size(), libraries));
         }
         return markers;
+    }
+
+    /*
+     * [7.1] API-LIB-04 갈 수 있는 도서관 (마법사 4/5 요일·시간대 + 5/5 위치 또는 구)
+     * 조건: 숨김 아님 + 운영(OPEN) + 대출 가능(LENDABLE, 국립 3곳 빠짐) + 운영시간 읽힘 + 고른 시간에 2시간 이상 열림
+     * 위치(lat·lng)가 있으면 구는 안 보고 가까운 5곳(좌표 없는 도서관은 빠짐), 없으면 고른 구의 맞는 곳 전부(이름순)
+     * 정보나루 비참여 작은도서관도 들어가요 (책 소장과 상관없는 목록이라서). 외부 API를 안 불러서 빨라요
+     */
+    public VisitableLibrariesResponse getVisitable(VisitableCondition c) {
+        VisitTimeRule.Choice choice = VisitTimeRule.parse(c.days(), c.slots());     // 없거나 모르는 글자면 400
+        boolean hasLocation = checkLocation(c.lat(), c.lng());
+        List<String> districts = hasLocation ? List.of() : checkDistricts(c.districts());
+
+        Map<Long, List<LibraryHours>> hoursByLibrary = libraryHoursRepository.findAll().stream()
+                .collect(Collectors.groupingBy(h -> h.getLibrary().getId()));
+        int today = LocalDateTime.now(clock).getDayOfWeek().getValue();
+
+        List<VisitableLibrariesResponse.Item> items = new ArrayList<>();
+        for (Library library : libraryRepository.findAllByActiveTrue()) {
+            if (library.getLendingType() != LendingType.LENDABLE) {
+                continue;
+            }
+            if (!hasLocation && !districts.contains(library.getDistrict().getCode())) {
+                continue;
+            }
+            Double km = null;
+            if (hasLocation) {
+                if (library.getLat() == null || library.getLng() == null) {
+                    continue;                                       // 좌표가 없으면 거리를 못 재서 뺌
+                }
+                km = GeoDistance.km(c.lat(), c.lng(), library.getLat().doubleValue(), library.getLng().doubleValue());
+            }
+            List<LibraryHours> hours = hoursByLibrary.getOrDefault(library.getId(), List.of());
+            List<String> matched = matchedSlots(library, hours, choice);
+            if (matched.isEmpty()) {
+                continue;
+            }
+            items.add(new VisitableLibrariesResponse.Item(library.getId(), library.getName(),
+                    library.getDistrict().getName(), km == null ? null : Math.round(km * 10) / 10.0, matched,
+                    LibrarySummaryResponse.todayHours(hours, today)));
+        }
+
+        if (hasLocation) {
+            items.sort(Comparator.comparing(VisitableLibrariesResponse.Item::distanceKm)
+                    .thenComparing(VisitableLibrariesResponse.Item::name));
+            return new VisitableLibrariesResponse(Basis.LOCATION,
+                    items.subList(0, Math.min(VISITABLE_NEAR_LIMIT, items.size())));
+        }
+        items.sort(Comparator.comparing(VisitableLibrariesResponse.Item::name)
+                .thenComparing(VisitableLibrariesResponse.Item::id));
+        return new VisitableLibrariesResponse(Basis.DISTRICT, items);
+    }
+
+    /*
+     * [7.1] BOOK-05 배지용: 도서관 몇 곳 → 고른 시간에 맞은 짝 (숨김·휴관중·운영시간 모름은 맵에 없음)
+     * 소장 도서관 목록(HoldingService)이 "고른 시간에 열림"을 채울 때 불러요. 운영 구간은 한 번의 쿼리로
+     */
+    public Map<Long, List<String>> matchedSlots(List<Library> libraries, VisitTimeRule.Choice choice) {
+        List<Library> active = libraries.stream().filter(Library::isActive).toList();
+        if (active.isEmpty()) {
+            return Map.of();
+        }
+        Map<Long, List<LibraryHours>> hoursByLibrary = libraryHoursRepository
+                .findByLibraryIdInOrderByWeekdayAscPeriodAsc(active.stream().map(Library::getId).toList()).stream()
+                .collect(Collectors.groupingBy(h -> h.getLibrary().getId()));
+        Map<Long, List<String>> result = new HashMap<>();
+        for (Library library : active) {
+            if (library.getStatus() == LibraryStatus.OPEN && library.isHoursParseOk()) {
+                result.put(library.getId(),
+                        matchedSlots(library, hoursByLibrary.getOrDefault(library.getId(), List.of()), choice));
+            }
+        }
+        return result;
+    }
+
+    /* 휴관중이거나 운영시간을 못 읽었으면 "못 감"(빈 목록), 아니면 VisitTimeRule로 */
+    private static List<String> matchedSlots(Library library, List<LibraryHours> hours, VisitTimeRule.Choice choice) {
+        if (library.getStatus() != LibraryStatus.OPEN || !library.isHoursParseOk()) {
+            return List.of();
+        }
+        return VisitTimeRule.matchedSlots(hours, choice);
+    }
+
+    /* lat·lng는 둘 다 있거나 둘 다 없어야 해요. 하나만 오면 400 {field: lat} */
+    private static boolean checkLocation(Double lat, Double lng) {
+        if (lat == null && lng == null) {
+            return false;
+        }
+        if (lat == null || lng == null || lat < -90 || lat > 90 || lng < -180 || lng > 180) {
+            throw new BusinessException(ErrorCode.INVALID_INPUT, Map.of("field", "lat"));
+        }
+        return true;
+    }
+
+    /* 위치가 없으면 구가 꼭 있어야 해요: 1~3개, 다 있는 구 코드. 아니면 400 {field: districts} */
+    private List<String> checkDistricts(List<String> districts) {
+        List<String> codes = districts == null ? List.of()
+                : districts.stream().map(String::strip).distinct().toList();
+        if (codes.isEmpty() || codes.size() > VISITABLE_MAX_DISTRICTS
+                || codes.stream().anyMatch(code -> !districtRepository.existsById(code))) {
+            throw new BusinessException(ErrorCode.INVALID_INPUT, Map.of("field", "districts"));
+        }
+        return codes;
     }
 
     /*

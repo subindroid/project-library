@@ -29,8 +29,18 @@ public record MeResponse(
     public record Push(boolean eventEnabled, boolean popularEnabled, boolean reviewEnabled) {
     }
 
-    /* 내 서재 요약. reading_log 엔티티가 아직 없어서 지금은 0권·null (내 서재 작업 때 채움) */
-    public record Library(int readingCount, Double ratingAverage) {
+    /*
+     * 내 서재 요약 { readingCount: 읽은 책 수, ratingAverage: 내 평균 별점(없으면 null) }
+     * [6.6] GET /api/me 는 MeController가 실제 값으로 채워요(withLibrary). 가입·로그인 응답은 지금처럼 0권·null
+     */
+    public record Library(long readingCount, Double ratingAverage) {
+
+        public static final Library EMPTY = new Library(0, null);
+    }
+
+    /* [6.6] 내 서재 요약만 바꾼 복사본 (record는 값을 못 바꿔서 새로 만들어요) */
+    public MeResponse withLibrary(Library library) {
+        return new MeResponse(id, nickname, provider, email, gender, ageGroup, role, profile, push, library);
     }
 
     public static MeResponse from(Member m) {
@@ -44,6 +54,6 @@ public record MeResponse(
                 m.getRole(),
                 new Profile(m.getProfileType(), m.getProfileColor(), m.getProfileImageUrl()),
                 new Push(m.isPushEventEnabled(), m.isPushPopularEnabled(), m.isPushReviewEnabled()),
-                new Library(0, null));   // TODO 내 서재(reading_log) 작업 때 실제 값
+                Library.EMPTY);          // [6.6] /api/me 는 MeController가 withLibrary로 실제 값을 넣어요
     }
 }

@@ -30,11 +30,14 @@ import com.mercury.backend.book.repository.HoldingLibraryRepository;
 import com.mercury.backend.external.d4l.D4lClient;
 import com.mercury.backend.external.nlk.NlkClient;
 import com.mercury.backend.library.domain.ExternalSource;
+import com.mercury.backend.library.domain.LendingType;
 import com.mercury.backend.library.domain.Library;
+import com.mercury.backend.library.domain.LibraryStatus;
 import com.mercury.backend.library.dto.LibraryOpenInfo;
 import com.mercury.backend.library.service.GeoDistance;
 import com.mercury.backend.library.service.LibraryLookupService;
 import com.mercury.backend.library.service.LibraryQueryService;
+import com.mercury.backend.library.service.VisitTimeRule;
 import com.mercury.backend.member.service.FavoriteService;
 import com.mercury.backend.usage.service.ApiLimitReachedException;
 
@@ -85,7 +88,13 @@ public class HoldingService {
     private record Task(String isbn13, HoldingSource source, Supplier<Set<Long>> call, HoldingFetch saved) {
     }
 
-    public HoldingResponse getHoldings(String isbn13, Double lat, Double lng, Long memberId) {
+    /*
+     * [7.1] days·slots 추가: 마법사에서 왔을 때만 와요 (둘 다 없으면 배지 없음, 하나만 오거나 모르는 글자면 400)
+     * 외부 API를 부르기 전에 먼저 검사해요 → 잘못된 요청으로 정보나루 몫을 쓰지 않게
+     */
+    public HoldingResponse getHoldings(String isbn13, Double lat, Double lng, List<String> days, List<String> slots,
+            Long memberId) {
+        VisitTimeRule.Choice choice = VisitTimeRule.parseOrNull(days, slots);
         List<String> editions = bookDetailService.editionIsbns(isbn13);     // 없는 책이면 여기서 404
         LocalDateTime now = LocalDateTime.now(clock);
 
@@ -107,7 +116,7 @@ public class HoldingService {
                 checkedAt = o.date();                     // 여러 결과면 가장 오래된 날짜 (보수적으로)
             }
         }
-        return new HoldingResponse(status, checkedAt, editions, toLibraries(libraryIds, lat, lng, memberId));
+        return new HoldingResponse(status, checkedAt, editions, toLibraries(libraryIds, lat, lng, choice, memberId));
     }
 
     /* 판마다 정보나루 + (키·연결이 있으면) 국립중앙 */
@@ -209,9 +218,11 @@ public class HoldingService {
     }
 
     /* 도서관 번호 → 응답 줄 + 정렬 (위치 있으면 가까운 순·같으면 지금 열린 곳 먼저, 없으면 구 이름 → 도서관 이름) */
-    private List<HoldingResponse.Library> toLibraries(Set<Long> ids, Double lat, Double lng, Long memberId) {
+    private List<HoldingResponse.Library> toLibraries(Set<Long> ids, Double lat, Double lng,
+            VisitTimeRule.Choice choice, Long memberId) {
         List<Library> libraries = libraryLookupService.findActiveByIds(ids);      // 숨김 도서관은 빠짐
         Map<Long, LibraryOpenInfo> open = libraryQueryService.getOpenInfo(libraries);
+        Map<Long, List<String>> chosen = choice == null ? Map.of() : libraryQueryService.matchedSlots(libraries, choice);
         Set<Long> favorites = favoriteService.favoriteLibraryIds(memberId);
         boolean hasLocation = lat != null && lng != null;
 
@@ -222,9 +233,11 @@ public class HoldingService {
                 km = Math.round(GeoDistance.km(lat, lng, l.getLat().doubleValue(), l.getLng().doubleValue()) * 10) / 10.0;
             }
             LibraryOpenInfo info = open.get(l.getId());
+            Boolean openAtChosen = choice == null ? null : openAtChosenTime(l, chosen.get(l.getId()));
+            boolean visitable = Boolean.TRUE.equals(openAtChosen) && l.getLendingType() == LendingType.LENDABLE;
             rows.add(new HoldingResponse.Library(l.getId(), l.getName(), l.getDistrict().getCode(),
                     l.getDistrict().getName(), km, l.getLendingType(), info == null ? null : info.openNow(),
-                    null, false, favorites.contains(l.getId()), l.getHomepageUrl()));
+                    openAtChosen, visitable, favorites.contains(l.getId()), l.getHomepageUrl()));
         }
 
         Comparator<HoldingResponse.Library> byName = Comparator
@@ -239,5 +252,17 @@ public class HoldingService {
             rows.sort(byName);
         }
         return rows;
+    }
+
+    /*
+     * [7.1] 고른 시간에 열림 배지: 휴관중 = false, 운영시간 모름 = null(단정 안 함), 아니면 맞은 짝이 있나
+     * visitable(= LIB-04 "갈 수 있는 도서관"과 같은 조건)은 여기에 대출 가능(LENDABLE)까지 [제안]
+     *   (LIB-04의 "가까운 5곳·고른 구"는 소장 시트에서 화면이 거르니까 시간·대출 조건만 봐요)
+     */
+    static Boolean openAtChosenTime(Library library, List<String> matched) {
+        if (library.getStatus() != LibraryStatus.OPEN) {
+            return false;
+        }
+        return matched == null ? null : !matched.isEmpty();
     }
 }

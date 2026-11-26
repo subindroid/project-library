@@ -22,7 +22,12 @@ const menuClass = 'flex items-center justify-between border-b border-[#EEEEEE] p
 
 // S8 마이페이지 (SB v1.2). 회원만 (router의 RequireMember가 막음)
 export default function MyPage() {
-  const { me, setMe } = useAuth()
+  const { me, setMe, refresh } = useAuth()
+
+  // 마이페이지를 열 때마다 /api/me 다시 받기 → 방금 남긴 별점이 '읽은 책 · 평균 별점'에 반영 (#83 수빈 부탁, 퀴즈 1)
+  useEffect(() => {
+    refresh()
+  }, [refresh])
   const navigate = useNavigate()
   const showToast = useToast()
   const [popupOpen, setPopupOpen] = useState(false)
@@ -109,7 +114,7 @@ export default function MyPage() {
   }
 
   const favCount = favLoading || favResult.error ? null : favResult.items.length
-  const reading = me.library // { readingCount, ratingAverage } (내 서재 API 전이라 지금은 늘 0권)
+  const reading = me.library // { readingCount, ratingAverage } (LOG 기록으로 서버가 셈, #83)
 
   return (
     <div className="flex flex-col">
@@ -190,8 +195,14 @@ export default function MyPage() {
           <Link to="/notices" className={menuClass}>
             공지사항 <ChevronRight size={18} className="text-[#9E9E9E]" aria-hidden="true" />
           </Link>
+          {/* 관리자만 보이는 입구 (관리자 화면은 PC용) */}
+          {me?.role === 'ADMIN' && (
+            <Link to="/admin" className={menuClass}>
+              관리자 페이지 <ChevronRight size={18} className="text-[#9E9E9E]" aria-hidden="true" />
+            </Link>
+          )}
         </nav>
-
+        
         {/* ⑪ 회원 탈퇴 (작은 회색 글씨, 탈퇴 API ME-03 전이라 토스트) */}
         <button
           type="button"

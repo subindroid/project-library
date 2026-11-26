@@ -10,4 +10,10 @@ export default defineConfig({
       '/api': 'http://localhost:8080',
     },
   },
+  // npm run preview (빌드한 화면 확인)도 같은 연결. PWA는 빌드 화면에서만 켜져서 필요
+  preview: {
+    proxy: {
+      '/api': 'http://localhost:8080',
+    },
+  },
 })

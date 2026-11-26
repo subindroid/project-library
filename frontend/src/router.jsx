@@ -1,9 +1,11 @@
 import { createBrowserRouter } from 'react-router-dom'
 import App from './App'
 import RequireMember from './components/auth/RequireMember'
+import AdminLayout from './components/admin/AdminLayout'
 
 // 공통
 import HomePage from './pages/home/HomePage'
+import RouteError from './components/common/RouteError'
 
 // 도서관 · 행사
 import LibraryListPage from './pages/library/LibraryListPage'
@@ -51,6 +53,7 @@ const router = createBrowserRouter([
   {
     path: '/',
     element: <App />,
+    errorElement: <RouteError />, // 화면 오류 · 없는 주소 → 호롱이 안내 (라우터 기본 영어 화면 대신)
     children: [
       { index: true, element: <HomePage /> },                        // S1
 
@@ -91,9 +94,11 @@ const router = createBrowserRouter([
     ],
   },
 
-  // 관리자 화면 (PC, App 밖 — 나중에 AdminLayout 넣을 자리)
+  // 관리자 화면 (PC, App 밖). AdminLayout = 사이드바 + 관리자만 들어오게 하는 문지기
   {
     path: '/admin',
+    element: <AdminLayout />,
+    errorElement: <RouteError />,
     children: [
       { index: true, element: <AdminDashboardPage /> },         // A1
       { path: 'libraries', element: <AdminLibraryPage /> },     // A2

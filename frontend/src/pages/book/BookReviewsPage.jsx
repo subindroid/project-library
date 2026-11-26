@@ -113,23 +113,13 @@ export default function BookReviewsPage() {
 
   const myLogId = bookResult?.book?.myReadingLog?.id
 
-  // 내 리뷰 삭제: 목록에서 그 줄만 빼고 수 -1 (다시 안 부름, 퀴즈 7)
-    // TODO(API BOOK-04 연결 때, #65 리뷰): 서버에선 한 줄씩 당겨져서 [더 보기]가 1개를 건너뜀 → 지운 뒤 page 0부터 다시 받기
+  // 내 리뷰 삭제 → 책·목록을 처음(page 0)부터 다시 받음 (#65 리뷰)
+  // 화면에서 한 줄만 빼면, 서버에선 뒤 리뷰가 한 칸씩 당겨져서 [더 보기]가 1개를 건너뜀
   const handleDeleteReview = () => {
     setDeletePopupOpen(false)
     setDeleting(true)
     deleteMyReview(myLogId)
-      .then(() => {
-        setList((prev) => ({
-          ...prev,
-          items: prev.items.filter((r) => r.id !== myLogId),
-          totalCount: prev.totalCount - 1,
-        }))
-        setBookResult((prev) => ({
-          ...prev,
-          book: { ...prev.book, myReadingLog: { ...prev.book.myReadingLog, review: null } },
-        }))
-      })
+      .then(() => setReloadKey((n) => n + 1))
       .catch((err) => showToast(err.message))
       .finally(() => setDeleting(false))
   }
@@ -189,7 +179,19 @@ export default function BookReviewsPage() {
 
         {/* ③ 목록: 서버가 준 순서 그대로 (내 리뷰는 서버가 맨 위에 넣어 줌, 퀴즈 4) */}
         {list.items.length === 0 ? (
-          <p className="py-8 text-center text-sm text-[#9E9E9E]">아직 리뷰가 없어요</p>
+          // 첫 리뷰 독려 (11/25). 기록이 없는 사람은 위 [나도 기록하기], 별점만 남긴 사람은 여기 [리뷰 쓰기]
+          <div className="flex flex-col items-center gap-3 py-8 text-center">
+            <p className="text-sm text-[#9E9E9E]">아직 리뷰가 없어요. 이 책의 첫 리뷰를 남겨 보세요</p>
+            {myLogId != null && (
+              <button
+                type="button"
+                onClick={() => navigate(`/books/${isbn}/log`)}
+                className="rounded-lg border border-[#D9D9D9] bg-white px-4 py-2 text-sm font-medium text-[#212121]"
+              >
+                리뷰 쓰기
+              </button>
+            )}
+          </div>
         ) : (
           <ul className="flex flex-col">
             {list.items.map((r) => (
