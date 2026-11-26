@@ -9,7 +9,7 @@ import BookSection from '../../components/home/BookSection'
 import RecentReviews from '../../components/home/RecentReviews'
 import { useAuth } from '../../context/AuthContext'
 import { getEvents } from '../../api/eventApi'
-import { getPopularBooks } from '../../api/bookApi'
+import { getPopularBooks, getRecentReviews, getTodayBook } from '../../api/bookApi'
 import { searchLibraries } from '../../api/libraryApi'
 import { getDistricts } from '../../api/districtApi'
 import { getMyLocation, isInSeoul, loadLastDistrict } from '../../utils/location'
@@ -17,34 +17,6 @@ import { Search } from 'lucide-react'
 
 // TODO(API): 공지 API 생기면 진짜 최신 공지 제목으로 바꾸기
 const notice = '서로 서비스 오픈 안내'
-
-// TODO(API BOOK-07, 6.6): 서버가 나오면 진짜 최근 리뷰로
-// 칸 이름은 API 목록 v2 BOOK-07 그대로 (isbn13·title·coverUrl·authorName·rating·review·createdAt)
-// + authorProfile(11/23 요청), id(reading_log 번호, #71 리뷰에서 6.6에 넣기로)
-const recentReviews = [
-  {
-    id: 1,
-    isbn13: '9791100000001',
-    title: '소년이 온다',
-    coverUrl: null,
-    authorName: '책읽는곰',
-    authorProfile: { type: 'HORONGI', color: '#8BC34A', imageUrl: null },
-    rating: 4,
-    review: '감정을 배우는 과정이 잔잔하게 남아요',
-    createdAt: '2026-11-25T09:10:00+09:00',
-  },
-  {
-    id: 2,
-    isbn13: '9791100000008',
-    title: '급류',
-    coverUrl: null,
-    authorName: '밤도서관',
-    authorProfile: { type: 'NONE', color: '#64B5F6', imageUrl: null },
-    rating: 5,
-    review: '따뜻해서 하루 만에 읽었어요',
-    createdAt: '2026-11-25T08:40:00+09:00',
-  },
-]
 
 // 홈 '지금 열린 도서관' 셀 범위 정하기 (11/25 승은)
 // ① 위치를 이미 허용 + 서울 안 → 내 주변 2km (홈에서 권한 창은 안 띄움: permissions로 상태만 봄, 퀴즈 1)
@@ -79,11 +51,23 @@ async function decideOpenScope() {
 export default function HomePage() {
   const { me } = useAuth()
   const isLoggedIn = Boolean(me)
-  // 비회원이면 서버(BOOK-07)가 review·authorName·authorProfile을 null로 줌 (11/25 결정 로그)
-  // 그전까지 가짜도 같은 모양
-  const reviews = isLoggedIn
-    ? recentReviews
-    : recentReviews.map((item) => ({ ...item, review: null, authorName: null, authorProfile: null }))
+  // 방금 올라온 리뷰 (BOOK-07). 비회원이면 서버가 review·authorName·authorProfile을 null로 줌
+  // 로그인 상태가 바뀌면 다시 받음 (서버가 로그인 여부로 가리니까, 퀴즈 1)
+  // 못 받으면 [] → 칸이 안 보임
+  const [reviews, setReviews] = useState([])
+  useEffect(() => {
+    let ignore = false
+    getRecentReviews({ size: 3 })
+      .then((data) => {
+        if (!ignore) setReviews(data)
+      })
+      .catch(() => {
+        if (!ignore) setReviews([])
+      })
+    return () => {
+      ignore = true
+    }
+  }, [isLoggedIn])
   const [eventCount, setEventCount] = useState(null) // null = 받는 중·실패 → '-'
   // 지금 열린 도서관: { label: 범위 이름, count: 수 }. count null = 받는 중·실패 → '-곳'
   const [openInfo, setOpenInfo] = useState({ label: null, count: null })
@@ -131,23 +115,16 @@ export default function HomePage() {
     }
   }, [ageGroup, gender, booksReload])
 
-  // 히어로 말풍선 '오늘의 책' (10/30 결정: 서버가 하루 한 번 인기 100권에서 랜덤, 모두 같은 책)
-  // TODO(API BOOK-06, 6.6): 서버가 나오면 GET /api/books/today 한 번으로
-  // 그전까지: 인기 100권(전체·전체) 중 '오늘 날짜로 정한 번호' → 하루 동안 같은 책, 날마다 바뀜
-  // 받기 전엔 null → 호롱이는 보이고 말풍선만 안 열림 (퀴즈 2)
+  // 히어로 말풍선 '오늘의 책' (BOOK-06): 서버가 하루 한 번 인기 100권에서 랜덤, 모두 같은 책
+  // null(뽑을 책 없음) · 제목 없음 · 실패 → 호롱이는 보이고 말풍선만 안 열림
   const [todayBook, setTodayBook] = useState(null)
   useEffect(() => {
     let ignore = false
-    getPopularBooks({ listType: 'POPULAR', ageGroup: 'ALL', gender: 'ALL', size: 100 })
+    getTodayBook()
       .then((data) => {
-        // 제목 없는 책(카카오 못 찾음)은 말풍선에 못 쓰니까 뺌 (#75 리뷰 3)
-        const candidates = data.items.filter((item) => item.title)
-        if (ignore || candidates.length === 0) return
-        const now = new Date()
-        const dayNumber = now.getFullYear() * 10000 + (now.getMonth() + 1) * 100 + now.getDate() // 예: 20261125
-        setTodayBook(candidates[dayNumber % candidates.length])
+        if (!ignore && data?.title) setTodayBook(data)
       })
-      .catch(() => {}) // 못 받으면 말풍선만 안 열림
+      .catch(() => {})
     return () => {
       ignore = true
     }

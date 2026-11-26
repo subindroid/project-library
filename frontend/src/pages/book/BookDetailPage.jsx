@@ -155,7 +155,11 @@ export default function BookDetailPage() {
         <section>
           {header}
           <div className="mt-3 flex flex-col items-center gap-2 rounded-xl bg-tint px-4 py-5 text-center">
-            <p className="text-sm text-[#616161]">로그인하면 서로의 책 이야기를 볼 수 있어요</p>
+            <p className="text-sm text-[#616161]">
+              {book.reviewCount === 0
+                ? '아직 리뷰가 없어요. 로그인하고 첫 리뷰를 남겨 보세요'
+                : '로그인하면 서로의 책 이야기를 볼 수 있어요'}
+            </p>
             <button
               type="button"
               onClick={() => navigate('/login', { state: { from: location.pathname } })}
@@ -178,7 +182,17 @@ export default function BookDetailPage() {
       <section>
         {header}
         {shownCount === 0 ? (
-          <p className="mt-3 text-sm text-[#9E9E9E]">아직 리뷰가 없어요</p>
+          // 첫 리뷰 독려 (11/25). 별점만 남긴 사람은 같은 화면이 수정으로 열림
+          <div className="mt-3 flex flex-col items-center gap-2 rounded-xl bg-tint px-4 py-5 text-center">
+            <p className="text-sm text-[#616161]">아직 리뷰가 없어요. 이 책의 첫 리뷰를 남겨 보세요</p>
+            <button
+              type="button"
+              onClick={() => navigate(`/books/${isbn}/log`)}
+              className="rounded-lg border border-[#D9D9D9] bg-white px-4 py-2 text-sm font-medium text-[#212121]"
+            >
+              {myLog ? '리뷰 쓰기' : '첫 리뷰 남기기'}
+            </button>
+          </div>
         ) : (
           <ul className="mt-2 flex flex-col">
             {mine && (
