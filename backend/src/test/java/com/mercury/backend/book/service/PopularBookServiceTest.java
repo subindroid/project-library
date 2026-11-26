@@ -129,4 +129,27 @@ class PopularBookServiceTest {
                 4, 3, "9788936434120", 50, NOW);      // seq 4번째 줄이지만 공동 3위
         assertThat(PopularBookService.displayRanking(third)).isEqualTo(3);
     }
+
+    @Test
+    void AI_채우기_후보는_ALL_ALL_최신_묶음_순위_순서() {
+        LocalDate base = LocalDate.of(2026, 11, 22);
+        when(popularityRepository.findLatestBaseDate(ListType.POPULAR, AgeGroup.ALL, Gender.ALL))
+                .thenReturn(Optional.of(base));
+        when(popularityRepository.findTop100ByListTypeAndBaseDateAndAgeGroupAndGenderOrderBySeqAsc(ListType.POPULAR,
+                base, AgeGroup.ALL, Gender.ALL)).thenReturn(List.of(
+                        BookPopularity.of(ListType.POPULAR, base, null, AgeGroup.ALL, Gender.ALL, 1, 1, "9788936434120", 9, NOW),
+                        BookPopularity.of(ListType.POPULAR, base, null, AgeGroup.ALL, Gender.ALL, 2, 2, "9791161571188", 8, NOW)));
+        when(bookRepository.findAllById(anyList())).thenReturn(List.of(      // DB는 순서를 안 지켜 줘요
+                Book.fromD4l("9791161571188", "불편한 편의점", "김호연", "나무옆의자", 2021, null, null, NOW),
+                Book.fromD4l("9788936434120", "소년이 온다", "한강", "창비", 2014, null, null, NOW)));
+
+        assertThat(service.latestAllBooks()).extracting(Book::getTitle).containsExactly("소년이 온다", "불편한 편의점");
+    }
+
+    @Test
+    void AI_채우기_후보는_수집_전이면_빈_목록() {
+        when(popularityRepository.findLatestBaseDate(ListType.POPULAR, AgeGroup.ALL, Gender.ALL))
+                .thenReturn(Optional.empty());
+        assertThat(service.latestAllBooks()).isEmpty();
+    }
 }
