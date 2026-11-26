@@ -6,6 +6,7 @@ import BottomTab from './components/common/BottomTab'
 import Splash from './components/common/Splash'
 import { getHealth } from './api/healthApi'
 import { useToast } from './context/ToastContext'
+import PwaInstallPopup from './components/common/PwaInstallPopup'
 
 // [11/12] 이 탭에서 스플래시를 봤는지 기억하는 이름 (sessionStorage: 탭 닫으면 지워짐)
 const SPLASH_SHOWN_KEY = 'splashShown'
@@ -61,6 +62,8 @@ export default function App() {
     <div className="min-h-screen max-w-md mx-auto bg-paper pb-14">
       <Outlet />
       <BottomTab />
+      {/* S1-1 설치 안내: 스플래시가 걷힌 뒤에 */}
+      <PwaInstallPopup ready={!showSplash} />
       {showSplash && (
         <Splash
           slow={timeUp && !loaded}
