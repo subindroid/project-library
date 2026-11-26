@@ -1,5 +1,7 @@
 package com.mercury.backend.book.controller;
 
+import java.util.List;
+
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -73,13 +75,16 @@ public class BookController {
      * API-BOOK-05 GET /api/books/{isbn13}/libraries?lat=37.56&lng=126.97 소장 도서관
      * 누구나. 위치를 허용했으면 lat·lng (가까운 순 + 거리), 로그인했으면 favorite 채움
      * 8초 넘음·몫 다 씀·오류도 200 + data.status (오류 응답이 아님)
-     * 마법사의 days·slots(고른 시간에 열림 배지)는 7.1 AI 추천 때 더해요
+     * [7.1] 마법사(AI 추천 결과)에서 오면 &days=WEEKDAY,SAT&slots=EVENING 도 와요
+     *       → 줄마다 openAtChosenTime(고른 시간에 열림)·visitable(고른 시간에 갈 수 있어요) 배지. 안 오면 null·false
      */
     @GetMapping("/api/books/{isbn13}/libraries")
     public ApiResponse<HoldingResponse> getHoldings(@PathVariable String isbn13,
             @RequestParam(required = false) Double lat,
             @RequestParam(required = false) Double lng,
+            @RequestParam(required = false) List<String> days,
+            @RequestParam(required = false) List<String> slots,
             @AuthenticationPrincipal Long memberId) {
-        return ApiResponse.ok(holdingService.getHoldings(isbn13, lat, lng, memberId));
+        return ApiResponse.ok(holdingService.getHoldings(isbn13, lat, lng, days, slots, memberId));
     }
 }

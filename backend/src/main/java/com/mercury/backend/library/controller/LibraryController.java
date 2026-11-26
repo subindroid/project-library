@@ -13,6 +13,8 @@ import com.mercury.backend.global.common.PageResponse;
 import com.mercury.backend.library.dto.LibraryDetailResponse;
 import com.mercury.backend.library.dto.LibrarySearchCondition;
 import com.mercury.backend.library.dto.LibrarySummaryResponse;
+import com.mercury.backend.library.dto.VisitableCondition;
+import com.mercury.backend.library.dto.VisitableLibrariesResponse;
 import com.mercury.backend.library.service.LibraryQueryService;
 import com.mercury.backend.member.service.FavoriteService;
 
@@ -43,6 +45,16 @@ public class LibraryController {
     @GetMapping("/api/libraries/markers")
     public ApiResponse<List<LibraryMarkerResponse>> getMarkers(@ModelAttribute LibrarySearchCondition condition) {
         return ApiResponse.ok(libraryQueryService.getMarkers(condition));
+    }
+
+    /*
+     * [7.1] API-LIB-04 GET /api/libraries/visitable?days=WEEKDAY,SAT&slots=EVENING&lat=37.57&lng=126.98
+     *       (위치가 없으면 &districts=0011,0012) 갈 수 있는 도서관. 누구나 (AI 추천과 따로, 화면이 동시에 불러요)
+     * 주의: /api/libraries/{id} 와 모양이 비슷하지만 스프링은 글자가 딱 맞는 visitable을 먼저 골라요
+     */
+    @GetMapping("/api/libraries/visitable")
+    public ApiResponse<VisitableLibrariesResponse> getVisitable(@ModelAttribute VisitableCondition condition) {
+        return ApiResponse.ok(libraryQueryService.getVisitable(condition));
     }
 
     /*

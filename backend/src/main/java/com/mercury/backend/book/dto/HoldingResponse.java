@@ -22,7 +22,9 @@ public record HoldingResponse(
 
     /*
      * 소장 도서관 한 곳
-     * openAtChosenTime·visitable은 마법사(AI 추천)에서 올 때 쓰는 값이라 7.1에서 채워요. 지금은 null·false
+     * [7.1] openAtChosenTime·visitable: 마법사(AI 추천)에서 days·slots가 올 때만 채워요. 안 오면 null·false
+     *   openAtChosenTime = 고른 시간에 2시간 이상 열림 (휴관중 false, 운영시간 모름 null)
+     *   visitable        = 그중 대출도 되는 곳 (LIB-04 '갈 수 있는 도서관' 조건) → 화면 "고른 시간에 갈 수 있어요"
      */
     public record Library(
             Long id,
