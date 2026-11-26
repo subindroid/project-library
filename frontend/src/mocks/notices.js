@@ -1,7 +1,13 @@
-// S16 공지 mock (API-COMMON-05 GET /api/notices 가 생기기 전까지)
-// 칸은 DB 표 notice 기준: id, title, content, createdAt (visible=false인 공지는 서버가 빼고 줄 것)
-// 응답 모양은 다른 목록 API처럼 { items, page, size, totalCount }, 최신순
-const items = [
+// S16 공지 mock (API가 생기기 전까지). 수빈 #PR 리뷰: 목록·상세 두 개
+// 목록 GET /api/notices?page=&size= → { items: [{ id, title, createdAt }], page, size, totalCount } (content 없음, 최신순)
+// 상세 GET /api/notices/{id} → { id, title, content, createdAt }, 숨긴 공지·없는 번호면 404 NOTICE_NOT_FOUND
+const notices = [
+  {
+    id: 4,
+    title: '공지 화면이 바뀌었어요',
+    content: '공지를 누르면 이제 창으로 크게 볼 수 있어요.\n최근 3일 안에 올라온 공지에는 NEW가 붙어요.',
+    createdAt: '2026-11-26T09:00:00+09:00', // NEW 확인용 (72시간 안)
+  },
   {
     id: 3,
     title: '서로 서비스 오픈 안내',
@@ -23,6 +29,13 @@ const items = [
   },
 ]
 
+// 목록: content 빼고
 export function makeNoticePage(page = 0, size = 20) {
-  return { items: items.slice(page * size, (page + 1) * size), page, size, totalCount: items.length }
+  const items = notices.slice(page * size, (page + 1) * size).map(({ id, title, createdAt }) => ({ id, title, createdAt }))
+  return { items, page, size, totalCount: notices.length }
+}
+
+// 상세: 없으면 null
+export function findNotice(id) {
+  return notices.find((n) => n.id === id) ?? null
 }
