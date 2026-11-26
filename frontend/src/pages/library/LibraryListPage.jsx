@@ -473,7 +473,7 @@ export default function LibraryListPage() {
             type="button"
             onClick={handleReset}
             disabled={locating}
-            className="ml-auto h-9 px-1 text-sm text-[#757575] disabled:opacity-40"
+            className="ml-auto flex h-9 shrink-0 items-center gap-1 whitespace-nowrap px-1 text-sm text-[#757575] disabled:opacity-40"
           >
             <RotateCcw size={14} aria-hidden="true" />
             초기화

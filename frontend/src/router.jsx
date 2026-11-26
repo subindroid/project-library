@@ -5,6 +5,7 @@ import AdminLayout from './components/admin/AdminLayout'
 
 // 공통
 import HomePage from './pages/home/HomePage'
+import RouteError from './components/common/RouteError'
 
 // 도서관 · 행사
 import LibraryListPage from './pages/library/LibraryListPage'
@@ -52,6 +53,7 @@ const router = createBrowserRouter([
   {
     path: '/',
     element: <App />,
+    errorElement: <RouteError />, // 화면 오류 · 없는 주소 → 호롱이 안내 (라우터 기본 영어 화면 대신)
     children: [
       { index: true, element: <HomePage /> },                        // S1
 
@@ -96,6 +98,7 @@ const router = createBrowserRouter([
   {
     path: '/admin',
     element: <AdminLayout />,
+    errorElement: <RouteError />,
     children: [
       { index: true, element: <AdminDashboardPage /> },         // A1
       { path: 'libraries', element: <AdminLibraryPage /> },     // A2
