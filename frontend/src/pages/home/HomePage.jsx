@@ -14,9 +14,7 @@ import { searchLibraries } from '../../api/libraryApi'
 import { getDistricts } from '../../api/districtApi'
 import { getMyLocation, isInSeoul, loadLastDistrict } from '../../utils/location'
 import { Search } from 'lucide-react'
-
-// TODO(API): 공지 API 생기면 진짜 최신 공지 제목으로 바꾸기
-const notice = '서로 서비스 오픈 안내'
+import { getNotices } from '../../api/noticeApi'
 
 // 홈 '지금 열린 도서관' 셀 범위 정하기 (11/25 승은)
 // ① 위치를 이미 허용 + 서울 안 → 내 주변 2km (홈에서 권한 창은 안 띄움: permissions로 상태만 봄, 퀴즈 1)
@@ -68,6 +66,21 @@ export default function HomePage() {
       ignore = true
     }
   }, [isLoggedIn])
+
+    // 공지 줄 = 최신 공지 1개 (COMMON-05 size=1). 없거나 실패면 칸 숨김
+  const [notice, setNotice] = useState(null)
+  useEffect(() => {
+    let ignore = false
+    getNotices({ page: 0, size: 1 })
+      .then((data) => {
+        if (!ignore) setNotice(data.items[0] ?? null)
+      })
+      .catch(() => {})
+    return () => {
+      ignore = true
+    }
+  }, [])
+
   const [eventCount, setEventCount] = useState(null) // null = 받는 중·실패 → '-'
   // 지금 열린 도서관: { label: 범위 이름, count: 수 }. count null = 받는 중·실패 → '-곳'
   const [openInfo, setOpenInfo] = useState({ label: null, count: null })
@@ -148,7 +161,7 @@ export default function HomePage() {
       <HomeHeader />
       <div className="flex flex-col gap-4 p-4">
         {/* 여기에 칸을 위에서부터 하나씩 추가 */}
-        <NoticeBanner title={notice} />
+        <NoticeBanner notice={notice} />
         <HeroCard openCount={openInfo.count} openScope={openInfo.label} todayBook={todayBook} />
         <EventSummaryCard count={eventCount} />
         <RecommendCard />
