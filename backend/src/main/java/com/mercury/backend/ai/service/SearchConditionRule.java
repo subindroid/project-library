@@ -8,10 +8,8 @@ import java.util.Set;
 
 import com.mercury.backend.ai.dto.AiSearchAnswer;
 import com.mercury.backend.ai.dto.AiSearchResponse.AiConditions;
-import com.mercury.backend.ai.dto.AiSearchResponse.KeywordConditions;
 import com.mercury.backend.global.exception.BusinessException;
 import com.mercury.backend.global.exception.ErrorCode;
-import com.mercury.backend.library.dto.DistrictResponse;
 import com.mercury.backend.library.dto.LibrarySearchCondition;
 import com.mercury.backend.library.dto.LibrarySearchCondition.Quick;
 import com.mercury.backend.library.service.LibrarySearchFilter;
@@ -19,9 +17,9 @@ import com.mercury.backend.library.service.LibrarySearchFilter;
 /*
  * [7.2] 말로 검색 규칙 모음 (static → 스프링·DB 없이 테스트, AiPickRule과 같음)
  *  ① 문장 검사: 비었으면 400 INVALID_INPUT {field: sentence}, 200자 넘으면 400 SENTENCE_TOO_LONG (NFR-07)
- *  ② AI 답 → 검색 조건: 허용값 밖이면 IllegalArgumentException → 부른 쪽이 키워드 검색으로 (REQ-AI-02 ①)
+ *  ② AI 답 → 검색 조건: 허용값 밖이면 IllegalArgumentException → 부른 쪽이 503 AI_FAILED로 (11/27 결정)
  *  ③ 화면에 보일 한 줄 summary ("평일 · 19:00~21:00 · 마포구")
- *  ④ AI 실패 때 문장에서 구·도서관 이름 뽑기 (추천 규칙 초안 7-3)
+ *  [11/27] AI 실패 때 키워드 검색으로 넘기던 ④는 뺐어요 → 실패 = 바로 실패 화면 (503 AI_FAILED)
  */
 public final class SearchConditionRule {
 
@@ -115,47 +113,6 @@ public final class SearchConditionRule {
         return String.join(" · ", parts);
     }
 
-    /*
-     * ④ AI 실패 → 문장에서 직접 (추천 규칙 초안 7-3)
-     *   구: 25개 구 이름("마포구") 또는 "구"를 뺀 이름("마포")이 들어 있으면. 여럿이면 문장에서 먼저 나온 것
-     *       ("중구"는 "중"만으로는 너무 흔해서 "중구"로만)
-     *   이름: "도서관"이 들어 있는 낱말("정독도서관에서" → "정독도서관"). 낱말이 "도서관" 하나뿐이면 아님
-     *   둘 다 없으면: 문장 앞 50자를 그대로 keyword로 (대부분 0건 → 화면 "조건에 맞는 도서관이 없어요") [제안]
-     */
-    public static KeywordConditions fallback(String sentence, List<DistrictResponse> districts) {
-        String district = null;
-        int first = Integer.MAX_VALUE;
-        for (DistrictResponse d : districts) {
-            int at = indexOfDistrict(sentence, d.name());
-            if (at >= 0 && at < first) {
-                first = at;
-                district = d.code();
-            }
-        }
-
-        String keyword = null;
-        for (String word : sentence.split("\\s+")) {
-            int at = word.indexOf("도서관");
-            if (at > 0) {                                    // 0이면 "도서관…"으로 시작 = 이름 부분이 없음
-                keyword = word.substring(0, at + "도서관".length()).replaceAll("^[^0-9a-zA-Z가-힣]+", "");
-                break;
-            }
-        }
-        if (district == null && keyword == null) {
-            keyword = cut(sentence, MAX_KEYWORD);
-        }
-        return new KeywordConditions(district, keyword);
-    }
-
-    /* ④의 summary: "마포구 도서관" / "'정독도서관' 검색" / "마포구 · '작은도서관' 검색" */
-    public static String fallbackSummary(KeywordConditions c, Map<String, String> nameByCode) {
-        String name = c.district() == null ? null : nameByCode.get(c.district());
-        if (c.keyword() == null) {
-            return name + " 도서관";
-        }
-        return (name == null ? "" : name + " · ") + "'" + c.keyword() + "' 검색";
-    }
-
     // ---- 작은 도우미 ----
 
     /* 목록 값이 허용값 안인지 + 같은 값 하나로 + 허용값 순서로 (["FRI","MON","MON"] → ["MON","FRI"]) */
@@ -192,25 +149,7 @@ public final class SearchConditionRule {
         return String.join("·", names) + "요일";
     }
 
-    private static int indexOfDistrict(String sentence, String name) {
-        int at = sentence.indexOf(name);
-        String shortName = name.substring(0, name.length() - 1);        // "마포구" → "마포"
-        if (at < 0 && shortName.length() >= 2) {
-            at = sentence.indexOf(shortName);
-        }
-        return at;
-    }
-
     private static String blankToNull(String s) {
         return s == null || s.isBlank() ? null : s.strip();
-    }
-
-    /* 앞 n글자. LIB-01이 length()로 50자를 세서 같은 방법으로. 이모지(자바 글자 2칸)가 반으로 잘리면 그 앞에서 자름 */
-    private static String cut(String s, int n) {
-        if (s.length() <= n) {
-            return s;
-        }
-        int end = Character.isHighSurrogate(s.charAt(n - 1)) ? n - 1 : n;
-        return s.substring(0, end).strip();
     }
 }

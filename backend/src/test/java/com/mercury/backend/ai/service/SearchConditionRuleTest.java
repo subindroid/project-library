@@ -10,10 +10,8 @@ import org.junit.jupiter.api.Test;
 
 import com.mercury.backend.ai.dto.AiSearchAnswer;
 import com.mercury.backend.ai.dto.AiSearchResponse.AiConditions;
-import com.mercury.backend.ai.dto.AiSearchResponse.KeywordConditions;
 import com.mercury.backend.global.exception.BusinessException;
 import com.mercury.backend.global.exception.ErrorCode;
-import com.mercury.backend.library.dto.DistrictResponse;
 
 /*
  * [7.2] 말로 검색 규칙 (static이라 스프링·DB 없이)
@@ -21,11 +19,6 @@ import com.mercury.backend.library.dto.DistrictResponse;
  */
 class SearchConditionRuleTest {
 
-    private static final List<DistrictResponse> DISTRICTS = List.of(
-            new DistrictResponse("0011", "마포구", List.of()),
-            new DistrictResponse("0017", "종로구", List.of()),
-            new DistrictResponse("0008", "강남구", List.of()),
-            new DistrictResponse("0024", "중구", List.of()));
     private static final Map<String, String> CODE_BY_NAME = Map.of("마포구", "0011", "종로구", "0017", "강남구", "0008",
             "중구", "0024");
     private static final Map<String, String> NAME_BY_CODE = Map.of("0011", "마포구", "0017", "종로구", "0008", "강남구",
@@ -106,33 +99,6 @@ class SearchConditionRuleTest {
         assertThat(SearchConditionRule.daysLabel(List.of("WED"))).isEqualTo("수요일");
         assertThat(SearchConditionRule.daysLabel(List.of("MON", "WED"))).isEqualTo("월·수요일");
         assertThat(SearchConditionRule.daysLabel(SearchConditionRule.DAY_CODES)).isEqualTo("매일");
-    }
-
-    // ---- ④ AI 실패 → 문장에서 직접 ----
-
-    @Test
-    void 키워드_검색_구와_도서관_이름() {
-        KeywordConditions a = SearchConditionRule.fallback("퇴근하고 평일 저녁에 갈 수 있는 마포 도서관", DISTRICTS);
-        assertThat(a).isEqualTo(new KeywordConditions("0011", null));                // "마포" → 마포구, "도서관"만은 이름 아님
-        assertThat(SearchConditionRule.fallbackSummary(a, NAME_BY_CODE)).isEqualTo("마포구 도서관");
-
-        KeywordConditions b = SearchConditionRule.fallback("정독도서관에서 공부하고 싶어", DISTRICTS);
-        assertThat(b).isEqualTo(new KeywordConditions(null, "정독도서관"));            // 조사 "에서"는 뗌
-        assertThat(SearchConditionRule.fallbackSummary(b, NAME_BY_CODE)).isEqualTo("'정독도서관' 검색");
-
-        KeywordConditions c = SearchConditionRule.fallback("강남구 \"작은도서관\" 찾아줘, 종로도 좋아", DISTRICTS);
-        assertThat(c).isEqualTo(new KeywordConditions("0008", "작은도서관"));           // 먼저 나온 구, 따옴표는 뗌
-        assertThat(SearchConditionRule.fallbackSummary(c, NAME_BY_CODE)).isEqualTo("강남구 · '작은도서관' 검색");
-    }
-
-    @Test
-    void 중구는_중구로만_찾고_아무것도_없으면_문장_앞_50자() {
-        assertThat(SearchConditionRule.fallback("집중해서 공부할 곳", DISTRICTS).district()).isNull();   // "중" 아님
-        assertThat(SearchConditionRule.fallback("중구 도서관", DISTRICTS).district()).isEqualTo("0024");
-
-        KeywordConditions none = SearchConditionRule.fallback("맛집 추천해줘", DISTRICTS);
-        assertThat(none).isEqualTo(new KeywordConditions(null, "맛집 추천해줘"));
-        assertThat(SearchConditionRule.fallback("가".repeat(80), DISTRICTS).keyword()).hasSize(50);   // LIB-01 50자
     }
 
     private static AiSearchAnswer answer(List<String> days, String from, String to, List<String> quick,
