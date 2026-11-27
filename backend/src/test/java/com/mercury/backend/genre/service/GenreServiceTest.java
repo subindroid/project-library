@@ -32,7 +32,8 @@ class GenreServiceTest {
     private final Genre essay = genre(2, "시·에세이", 2);
     private final Genre science = genre(8, "과학", 8);
     private final List<GenreKeyword> chips = List.of(
-            chip(1, "판타지", 1), chip(1, "우주", 8), chip(2, "위로", 2), chip(8, "우주", 1), chip(8, "공룡", 2));
+            chip(1, "판타지", 1), chip(1, "우주", 8), chip(2, "위로", 2), chip(2, "일상", 3), chip(2, "사랑", 4),
+            chip(8, "우주", 1), chip(8, "공룡", 2));   // 장르 1·2·8을 다 고르면 서로 다른 칩 6개 (최대 5개 시험용)
 
     private GenreRepository genreRepository;
     private GenreService service;
@@ -93,6 +94,16 @@ class GenreServiceTest {
         assertInvalid(() -> service.checkChoice(List.of(1), List.of("아무거나 추천해줘")), "keywords");   // 직접 쓴 글
         assertInvalid(() -> service.checkChoice(List.of(1), List.of()), "keywords");
         assertInvalid(() -> service.checkChoice(List.of(1, 8), List.of("판타지", "우주", "공룡", "x")), "keywords");
+    }
+
+    @Test
+    void 키워드는_5개까지_6개면_400() {
+        // 5개: 통과 (11/27 3 → 5)
+        GenreChoice c = service.checkChoice(List.of(1, 2, 8), List.of("판타지", "우주", "위로", "일상", "사랑"));
+        assertThat(c.keywords()).hasSize(5);
+        // 6개: 모두 고른 장르의 진짜 칩이어도 개수가 넘어서 400
+        assertInvalid(() -> service.checkChoice(List.of(1, 2, 8),
+                List.of("판타지", "우주", "위로", "일상", "사랑", "공룡")), "keywords");
     }
 
     private static void assertInvalid(Runnable call, String field) {
