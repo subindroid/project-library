@@ -34,3 +34,8 @@ export const KAKAO_REAUTH_URL = '/api/auth/kakao/login?purpose=reauth'
 
 // API-ME-03 탈퇴 (본인 확인 5분 안, 넘으면 403 REAUTH_REQUIRED). 성공하면 서버가 세션을 끊음
 export const withdraw = () => client.delete('/me')
+
+
+// API-ME-02 내 정보 수정 (보낸 칸만 바뀜, 퀴즈 1). 프로필 칸은 본인 확인 10분 안, 넘으면 403 REAUTH_REQUIRED
+// body 예) { gender: 'MALE' } · { nickname, profileType, profileColor }. 응답 = /api/me와 같은 모양 (퀴즈 4)
+export const updateMe = (body) => client.patch('/me', body)
