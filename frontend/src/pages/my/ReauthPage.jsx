@@ -27,7 +27,7 @@ const COPY = {
     emailButton: '확인하고 탈퇴',
   },
 }
-const WRONG_PASSWORD = ['PASSWORD_MISMATCH', 'LOGIN_FAILED'] // 서버가 아직 LOGIN_FAILED로 줌 (수빈께 말함)
+const WRONG_PASSWORD = ['PASSWORD_MISMATCH'] // 본인 확인 비밀번호 틀림 (11/9 결정, 서버 고침)
 
 export default function ReauthPage() {
   const navigate = useNavigate()
