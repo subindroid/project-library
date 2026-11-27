@@ -1,5 +1,8 @@
 package com.mercury.backend.auth.controller;
 
+import java.time.Clock;
+import java.time.LocalDateTime;
+
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -15,10 +18,13 @@ import com.mercury.backend.auth.dto.EmailCodeVerifyRequest;
 import com.mercury.backend.auth.dto.EmailCodeVerifyResponse;
 import com.mercury.backend.auth.dto.LoginRequest;
 import com.mercury.backend.auth.dto.PasswordResetRequest;
+import com.mercury.backend.auth.dto.ReauthRequest;
 import com.mercury.backend.auth.dto.SignupRequest;
 import com.mercury.backend.auth.service.EmailAuthService;
 import com.mercury.backend.auth.service.EmailCheckService;
 import com.mercury.backend.auth.service.EmailVerificationService;
+import com.mercury.backend.auth.service.ReauthService;
+import com.mercury.backend.auth.service.ReauthSession;
 import com.mercury.backend.auth.service.SessionLoginService;
 import com.mercury.backend.auth.service.VerifiedEmailSession;
 import com.mercury.backend.global.common.ApiResponse;
@@ -43,6 +49,8 @@ public class AuthController {
     private final EmailVerificationService emailVerificationService;
     private final EmailAuthService emailAuthService;
     private final SessionLoginService sessionLoginService;
+    private final ReauthService reauthService;   // [6.7]
+    private final Clock clock;                   // [6.7] 본인 확인한 시각 (TimeConfig의 서울 시계)
 
     /* API-AUTH-07 GET /api/auth/email-check?email=… */
     @GetMapping("/api/auth/email-check")
@@ -104,6 +112,19 @@ public class AuthController {
         emailAuthService.resetPassword(request, verifiedEmail);
 
         VerifiedEmailSession.clear(session, VerificationPurpose.PASSWORD_RESET);   // 다 썼으니 지움
+        return ApiResponse.ok(null);
+    }
+
+    /*
+     * [6.7] API-AUTH-09 POST /api/auth/reauth 본인 확인 (이메일 회원: 비밀번호)
+     * 맞으면 세션에 "회원 N번이 지금 확인함"을 적어요 → 10분 안에 내 정보 수정, 5분 안에 탈퇴 가능
+     * 응답 data는 null [제안] (화면은 200이면 다음 화면으로)
+     */
+    @PostMapping("/api/auth/reauth")
+    public ApiResponse<Void> reauth(@Valid @RequestBody ReauthRequest request,
+            @AuthenticationPrincipal Long memberId, HttpSession session) {
+        reauthService.checkPassword(memberId, request.password());     // 틀리면 여기서 오류 → 아래 줄은 안 감
+        ReauthSession.mark(session, memberId, LocalDateTime.now(clock));
         return ApiResponse.ok(null);
     }
 
