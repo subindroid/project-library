@@ -1,5 +1,8 @@
 package com.mercury.backend.member.service;
 
+import java.time.Clock;
+import java.time.LocalDateTime;
+import java.time.temporal.ChronoUnit;
 import java.util.Map;
 
 import org.springframework.dao.DataIntegrityViolationException;
@@ -16,12 +19,14 @@ import com.mercury.backend.member.domain.ProfileType;
 import com.mercury.backend.member.domain.Provider;
 import com.mercury.backend.member.dto.MeResponse;
 import com.mercury.backend.member.dto.MeUpdateRequest;
+import com.mercury.backend.member.repository.FavoriteLibraryRepository;
 import com.mercury.backend.member.repository.MemberRepository;
+import com.mercury.backend.notification.service.PushSubscriptionService;
 
 import lombok.RequiredArgsConstructor;
 
 /*
- * API-ME-01 내 정보, [6.7] ME-02 내 정보 수정
+ * API-ME-01 내 정보, [6.7] ME-02 내 정보 수정, ME-03 탈퇴
  * 본인 확인(REAUTH_REQUIRED) 검사는 세션을 보는 일이라 MeController가 먼저 해요. 여기는 값 검사·저장만
  */
 @Service
@@ -31,6 +36,9 @@ public class MeService {
 
     private final MemberRepository memberRepository;
     private final NicknameService nicknameService;   // [6.7]
+    private final FavoriteLibraryRepository favoriteLibraryRepository;   // [6.7] 탈퇴 때 즐겨찾기 지우기 (같은 member 패키지)
+    private final PushSubscriptionService pushSubscriptionService;       // [6.7] 탈퇴 때 푸시 구독 지우기 (notification 패키지)
+    private final Clock clock;                                           // [6.7] 탈퇴 시각
 
     /* 비로그인(memberId null)·없는 회원·탈퇴 회원이면 null → 응답 data: null (11/4 확정: 401 아님) */
     public MeResponse getMe(Long memberId) {
@@ -95,6 +103,24 @@ public class MeService {
             throw new BusinessException(ErrorCode.NICKNAME_DUPLICATED);
         }
         return MeResponse.from(member);
+    }
+
+    /*
+     * [6.7] API-ME-03 탈퇴 (ERD v9 4-1 "탈퇴 처리", 한 트랜잭션)
+     * 1·2. member: withdrawn = TRUE + 개인정보 비우기 (Member.withdraw)
+     * 3.   favorite_library·push_subscription 그 회원 줄 삭제 (행을 안 지우니 DB CASCADE가 안 일어나서 직접)
+     * 4.   reading_log(별점·리뷰)는 그대로 → 리뷰 목록에서 "탈퇴한 회원"으로 보임 (ReviewResponse, 6.6)
+     * 세션 끊기는 컨트롤러가 해요 (세션은 HTTP 쪽 일이라)
+     * 중간에 오류가 나면 @Transactional이 1~3을 전부 되돌려요 (반쯤 탈퇴한 회원이 안 생김)
+     */
+    @Transactional
+    public void withdraw(Long memberId) {
+        Member member = activeMember(memberId);
+        LocalDateTime now = LocalDateTime.now(clock).truncatedTo(ChronoUnit.SECONDS);   // DB DATETIME은 초까지라
+
+        member.withdraw(now);
+        favoriteLibraryRepository.deleteAllByMemberId(memberId);
+        pushSubscriptionService.deleteAllOf(memberId);
     }
 
     /*

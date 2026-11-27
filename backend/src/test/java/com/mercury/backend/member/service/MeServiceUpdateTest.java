@@ -38,7 +38,8 @@ class MeServiceUpdateTest {
     private final MemberRepository memberRepository = mock(MemberRepository.class);
     private final ForbiddenWordRepository forbiddenWordRepository = mock(ForbiddenWordRepository.class);
     private final MeService service = new MeService(memberRepository,
-            new NicknameService(memberRepository, new ForbiddenWordChecker(forbiddenWordRepository)));
+            new NicknameService(memberRepository, new ForbiddenWordChecker(forbiddenWordRepository)),
+            null, null, null);   // [3단계] 탈퇴용 부품 3개(즐겨찾기 저장소·푸시·시계)는 수정에서 안 써서 null
 
     MeServiceUpdateTest() {
         when(forbiddenWordRepository.findAll()).thenReturn(List.of());   // 금칙어 없음

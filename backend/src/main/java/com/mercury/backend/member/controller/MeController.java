@@ -4,12 +4,14 @@ import java.time.Clock;
 import java.time.LocalDateTime;
 
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.mercury.backend.auth.service.ReauthSession;
+import com.mercury.backend.auth.service.SessionLoginService;
 import com.mercury.backend.global.common.ApiResponse;
 import com.mercury.backend.global.exception.BusinessException;
 import com.mercury.backend.global.exception.ErrorCode;
@@ -18,6 +20,7 @@ import com.mercury.backend.member.dto.MeUpdateRequest;
 import com.mercury.backend.member.service.MeService;
 import com.mercury.backend.readinglog.service.ReadingLogQueryService;
 
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpSession;
 import lombok.RequiredArgsConstructor;
 
@@ -37,6 +40,7 @@ public class MeController {
     private final MeService meService;
     private final ReadingLogQueryService readingLogQueryService;
     private final Clock clock;   // [6.7] 본인 확인 유효 시간 계산용
+    private final SessionLoginService sessionLoginService;   // [6.7] 탈퇴 뒤 세션 끊기 (로그아웃과 같은 일)
 
     /*
      * API-ME-01 GET /api/me
@@ -66,6 +70,23 @@ public class MeController {
             ReauthSession.require(session, memberId, LocalDateTime.now(clock), ReauthSession.FOR_EDIT);
         }
         return ApiResponse.ok(withLibrary(meService.update(memberId, request), memberId));
+    }
+
+    /*
+     * [6.7] API-ME-03 DELETE /api/me 탈퇴
+     * 순서: ① 로그인 (401) ② 5분 안 본인 확인 (403) ③ 탈퇴 처리 (한 트랜잭션) ④ 세션 끊기 → 200, data null
+     * ④를 ③ 뒤에 두는 이유: ③이 실패하면 로그인은 그대로 남아야 다시 시도할 수 있어서
+     * 배포 서버(Spring Session JDBC)는 invalidate 때 SPRING_SESSION 행도 같이 지워져요 (API v2 ME-03 [11/12])
+     */
+    @DeleteMapping("/api/me")
+    public ApiResponse<Void> withdraw(@AuthenticationPrincipal Long memberId, HttpServletRequest request) {
+        if (memberId == null) {
+            throw new BusinessException(ErrorCode.LOGIN_REQUIRED);
+        }
+        ReauthSession.require(request.getSession(false), memberId, LocalDateTime.now(clock), ReauthSession.FOR_WITHDRAW);
+        meService.withdraw(memberId);
+        sessionLoginService.logout(request);
+        return ApiResponse.ok(null);
     }
 
     private MeResponse withLibrary(MeResponse me, Long memberId) {

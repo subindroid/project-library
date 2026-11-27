@@ -190,6 +190,29 @@ public class Member extends BaseTimeEntity {
         }
     }
 
+    // ===== [6.7] 탈퇴 (API-ME-03, ERD v9 4-1 "탈퇴 처리" 1·2번) =====
+
+    public static final String WITHDRAWN_NICKNAME_PREFIX = "탈퇴회원_";
+
+    /*
+     * 행은 지우지 않고 탈퇴 표시 + 개인정보 비우기. 남기는 것: provider·gender·age_group·role·created_at (11/4 확정)
+     * 닉네임 = "탈퇴회원_" + 번호 → 닉네임 UQ에 안 걸리고, 같은 닉네임으로 남이 다시 가입할 수 있어요
+     * (NicknameService가 "탈퇴회원_"으로 시작하는 닉네임은 막아 둬서 산 사람과 겹칠 일이 없어요)
+     * 이메일·카카오 번호가 NULL이 돼서 같은 이메일·카카오로 새로 가입할 수 있어요 (새 회원 번호)
+     */
+    public void withdraw(LocalDateTime now) {
+        this.withdrawn = true;
+        this.withdrawnAt = now;
+        this.email = null;
+        this.password = null;
+        this.providerId = null;
+        this.profileImageUrl = null;      // 내 사진 파일 지우기는 가이드 ②(사진)에서 더해요
+        this.profileType = ProfileType.HORONGI;
+        this.profileColor = null;
+        this.nickname = WITHDRAWN_NICKNAME_PREFIX + id;
+        resetLoginFailures();             // 잠금 칸도 비움 (탈퇴 회원은 어차피 로그인 못 함)
+    }
+
     /* 지금 잠겨 있나 */
     public boolean isLocked(LocalDateTime now) {
         return lockedUntil != null && now.isBefore(lockedUntil);
