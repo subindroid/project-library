@@ -19,6 +19,7 @@ import {
 } from '../../utils/location'
 
 const MAX_PICK = 3 // 장르·키워드 최대 3개 (AI-02 검증)
+const MAX_DISTRICTS = 3 // 5/5 구 최대 3개 (LIB-04 districts)
 const ANY = 'ANY' // '상관없음' 칩
 
 const GENDERS = [
@@ -132,7 +133,8 @@ export default function RecommendPage() {
 
   // 5/5 어디서: 'NEAR' · 'DISTRICT' · 'ANY' (지난번 답, 없으면 구 고르기)
   const [placeMode, setPlaceMode] = useState(() => loadWizardLocationChoice() ?? 'DISTRICT')
-  const [district, setDistrict] = useState(loadLastDistrict) // '' = 아직 안 고름
+  // 고른 구들 (칸마다 하나, '' = 아직 안 고름). 처음엔 마지막으로 고른 구 한 칸 (퀴즈 1)
+  const [pickedDistricts, setPickedDistricts] = useState(() => [loadLastDistrict() || ''])
   const [districts, setDistricts] = useState([])
   const [location, setLocation] = useState(null) // 내 위치 { lat, lng } (서울 안일 때만)
   const [locating, setLocating] = useState(false)
@@ -206,28 +208,30 @@ export default function RecommendPage() {
       .finally(() => setLocating(false))
   }
 
-  // 5/5에 들어왔는데 지난번 답이 '내 위치'면 바로 위치 받기 (이미 허용했으면 창 없이 바로 됨)
-  useEffect(() => {
-    if (step === 'place' && placeMode === 'NEAR' && location == null && !locating && !locationFailed) tryLocation()
-    // tryLocation은 매번 새로 만들어지는 함수라 넣지 않음
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [step, placeMode])
-
   const choosePlace = (mode) => {
     setPlaceMode(mode)
     if (mode === 'NEAR' && location == null) tryLocation() // 누를 때만 권한 물음
   }
+
+  // 구 칸: 고르기 · [+ 구 추가하기](최대 3칸, 퀴즈 3) · ✕ 지우기
+  const changeDistrict = (index, code) => setPickedDistricts((list) => list.map((c, i) => (i === index ? code : c)))
+  const addDistrict = () => setPickedDistricts((list) => (list.length < MAX_DISTRICTS ? [...list, ''] : list))
+  const removeDistrict = (index) => setPickedDistricts((list) => list.filter((_, i) => i !== index))
 
   const stepIndex = STEPS.indexOf(step) // 0~4
   const goBack = () => {
     setOver(null)
     setStep(stepIndex <= 0 ? 'intro' : STEPS[stepIndex - 1])
   }
+
   const goNext = () => {
     setOver(null)
-    setStep(STEPS[stepIndex + 1])
+    const next = STEPS[stepIndex + 1]
+    setStep(next)
+    // 5/5에 들어갈 때 지난번 답이 '내 위치'면 바로 위치 받기 (이미 허용했으면 창 없이 바로 됨)
+    // effect 안에서 하면 lint set-state-in-effect 경고 → 넘어가는 순간에 함
+    if (next === 'place' && placeMode === 'NEAR' && location == null && !locating && !locationFailed) tryLocation()
   }
-
   // 단계마다 [다음]을 누를 수 있는 조건
   const canNext = {
     genre: picked.genreIds.length > 0,
@@ -235,13 +239,18 @@ export default function RecommendPage() {
     profile: picked.gender != null && picked.ageGroup != null,
     time: picked.days.length > 0 && picked.slots.length > 0,
     place:
-      placeMode === 'NEAR' ? location != null && !locating : placeMode === 'DISTRICT' ? district !== '' : true,
+      placeMode === 'NEAR'
+        ? location != null && !locating
+        : placeMode === 'DISTRICT'
+          ? pickedDistricts.some((code) => code !== '') // 하나라도 골랐으면 (퀴즈 4)
+          : true,
   }[step]
 
   // 5/5 → S10 로딩
   const submit = () => {
     saveWizardLocationChoice(placeMode)
-    if (placeMode === 'DISTRICT') saveLastDistrict(district) // S2·소장 시트와 같이 기억
+    const chosenDistricts = [...new Set(pickedDistricts.filter(Boolean))] // 빈칸 빼고, 겹치면 하나만 (퀴즈 4)
+    if (placeMode === 'DISTRICT') saveLastDistrict(chosenDistricts[0]) // S2·소장 시트와 같이 기억 (첫 칸)
     const genreNames = picked.genreIds.map((id) => genres?.find((g) => g.id === id)?.name).filter(Boolean)
     navigate('/recommend/loading', {
       state: {
@@ -257,7 +266,7 @@ export default function RecommendPage() {
           days: picked.days.includes(ANY) ? ALL_DAYS : picked.days,
           slots: picked.slots.includes(ANY) ? ALL_SLOTS : picked.slots,
           location: placeMode === 'NEAR' ? location : null,
-          districts: placeMode === 'DISTRICT' ? [district] : [],
+          districts: placeMode === 'DISTRICT' ? chosenDistricts : [],
           anyPlace: placeMode === 'ANY', // true면 결과에서 '갈 수 있는 도서관' 칸 없이 책만
         },
         // S10-2 조건 태그용 이름 ('선택 안 함'은 안 보임, 노출 정책 S10-2)
@@ -454,7 +463,36 @@ export default function RecommendPage() {
             extra={
               <div className="flex flex-col gap-1 pl-8">
                 {locationFailed && <p className="text-xs text-[#C62828]">위치를 쓸 수 없어요. 구를 골라 주세요</p>}
-                <Dropdown label="구" value={district} options={districtOptions} onChange={setDistrict} />
+                {pickedDistricts.map((code, index) => {
+                  // 다른 칸에서 고른 구는 이 칸 목록에서 뺌 (퀴즈 2)
+                  const taken = pickedDistricts.filter((c, i) => i !== index && c)
+                  const options = districtOptions.filter((o) => !taken.includes(o.value))
+                  return (
+                    <div key={index} className="flex items-center gap-2">
+                      <Dropdown
+                        label={`구 ${index + 1}`}
+                        value={code}
+                        options={options}
+                        onChange={(value) => changeDistrict(index, value)}
+                      />
+                      {index > 0 && (
+                        <button
+                          type="button"
+                          onClick={() => removeDistrict(index)}
+                          aria-label={`구 ${index + 1} 지우기`}
+                          className="flex h-10 w-10 shrink-0 items-center justify-center text-[#9E9E9E]"
+                        >
+                          <X size={18} aria-hidden="true" />
+                        </button>
+                      )}
+                    </div>
+                  )
+                })}
+                {pickedDistricts.length < MAX_DISTRICTS && (
+                  <button type="button" onClick={addDistrict} className="self-start py-1 text-sm text-[#616161]">
+                    + 구 추가하기
+                  </button>
+                )}
               </div>
             }
           >
