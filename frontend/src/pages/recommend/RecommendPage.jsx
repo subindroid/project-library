@@ -368,14 +368,9 @@ export default function RecommendPage() {
       if (current.error) {
         return <EmptyState message={current.error.message} actionLabel="다시 시도" onAction={() => setKeywordResult(null)} />
       }
-      // 같은 키워드가 여러 장르에 있으면(예: 소설·시의 '사랑') 먼저 나온 장르에만 (11/25)
-      const seen = new Set()
-      const groups = current.groups
-        .map((group) => ({
-          ...group,
-          keywords: group.keywords.filter((k) => (seen.has(k) ? false : seen.add(k))),
-        }))
-        .filter((group) => group.keywords.length > 0)
+      // 같은 키워드가 여러 장르에 있으면(예: 소설·과학의 '우주') 양쪽 다 보여 줌 (11/27, 11/25 숨기기 대체)
+      // 키워드는 장르와 짝 없이 한 줄로 보내서(AI-02) 같은 칩 → 어느 쪽을 눌러도 둘 다 켜지고 1개로 셈
+      const groups = current.groups.filter((group) => group.keywords.length > 0)
       return (
         <>
           <h2 className="text-lg font-bold text-[#212121]">요즘 끌리는 키워드는요?</h2>
