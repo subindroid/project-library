@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useLocation, useNavigate } from 'react-router-dom'
 import { ChevronLeft, MapPin, X } from 'lucide-react'
 import Chip from '../../components/common/Chip'
 import Dropdown from '../../components/common/Dropdown'
@@ -114,7 +114,9 @@ export default function RecommendPage() {
   const navigate = useNavigate()
   const { me } = useAuth()
 
-  const [step, setStep] = useState('intro') // intro · genre · keyword · profile · time · place
+  // S10-2 [다시 추천 받기]로 오면 S9-0을 건너뛰고 1/5부터 (빈 상태)
+  const restart = useLocation().state?.restart === true
+  const [step, setStep] = useState(restart ? 'genre' : 'intro') // intro · genre · keyword · profile · time · place
   const [picked, setPicked] = useState({
     genreIds: [],
     keywords: [],
@@ -206,13 +208,6 @@ export default function RecommendPage() {
       .finally(() => setLocating(false))
   }
 
-  // 5/5에 들어왔는데 지난번 답이 '내 위치'면 바로 위치 받기 (이미 허용했으면 창 없이 바로 됨)
-  useEffect(() => {
-    if (step === 'place' && placeMode === 'NEAR' && location == null && !locating && !locationFailed) tryLocation()
-    // tryLocation은 매번 새로 만들어지는 함수라 넣지 않음
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [step, placeMode])
-
   const choosePlace = (mode) => {
     setPlaceMode(mode)
     if (mode === 'NEAR' && location == null) tryLocation() // 누를 때만 권한 물음
@@ -225,7 +220,11 @@ export default function RecommendPage() {
   }
   const goNext = () => {
     setOver(null)
-    setStep(STEPS[stepIndex + 1])
+    const next = STEPS[stepIndex + 1]
+    setStep(next)
+    // 5/5에 들어갈 때 지난번 답이 '내 위치'면 바로 위치 받기 (이미 허용했으면 창 없이 바로 됨)
+    // (예전엔 effect에서 했는데 lint set-state-in-effect 경고 → 넘어가는 순간에)
+    if (next === 'place' && placeMode === 'NEAR' && location == null && !locating && !locationFailed) tryLocation()
   }
 
   // 단계마다 [다음]을 누를 수 있는 조건
