@@ -36,6 +36,9 @@ import tools.jackson.databind.json.JsonMapper;
  *   external.openai.model            OPENAI_MODEL, 기본 gpt-6-luna (10/29·11/2 테스트 모델)
  *   external.openai.timeout-seconds  OPENAI_TIMEOUT_SECONDS, 기본 50 (화면이 60초에 실패 화면이라, 카카오 확인 몫을 남김)
  *   external.openai.reasoning-effort OPENAI_REASONING_EFFORT, 기본 빈칸 = 안 보냄 (승은 시험용, 모델이 받는지는 [추정])
+ *
+ * [7.2] 부르는 쪽마다 기다리는 시간·추론 정도가 달라서 chatJson(…, ChatOptions)를 더했어요
+ *   말로 검색 = 30초(AI-01, 11/27), AI 책찾기 = 22·32초(AI-07), AI 추천 = 위 설정값 그대로(옛 chatJson)
  */
 @Slf4j
 @Component
@@ -44,6 +47,7 @@ public class OpenAiClient {
     private static final String DEFAULT_BASE_URL = "https://api.openai.com";
 
     private final RestClient restClient;
+    private final Duration defaultTimeout;      // [7.2] 설정값 (ChatOptions에 시간이 없을 때)
     private final JsonMapper jsonMapper;
     private final String apiKey;
     private final String model;
@@ -55,10 +59,8 @@ public class OpenAiClient {
             @Value("${external.openai.timeout-seconds:50}") int timeoutSeconds,
             @Value("${external.openai.reasoning-effort:}") String reasoningEffort,
             @Value("${external.openai.base-url:" + DEFAULT_BASE_URL + "}") String baseUrl) {
-        SimpleClientHttpRequestFactory factory = new SimpleClientHttpRequestFactory();
-        factory.setConnectTimeout(Duration.ofSeconds(5));
-        factory.setReadTimeout(Duration.ofSeconds(timeoutSeconds));   // AI가 다 쓸 때까지 기다리는 최대 시간
-        this.restClient = RestClient.builder().baseUrl(baseUrl).requestFactory(factory).build();
+        this.defaultTimeout = Duration.ofSeconds(timeoutSeconds);
+        this.restClient = RestClient.builder().baseUrl(baseUrl).requestFactory(factory(defaultTimeout)).build();
         this.jsonMapper = jsonMapper;
         this.apiKey = apiKey;
         this.model = model;
@@ -79,14 +81,28 @@ public class OpenAiClient {
      * 실패하면 OpenAiException (시간 초과·HTTP 오류·거절·잘림·키 없음)
      */
     public OpenAiChatResult chatJson(String system, String user, String schemaName, Map<String, Object> schema) {
+        return chatJson(system, user, schemaName, schema, ChatOptions.DEFAULT);       // [7.1] 설정값 그대로
+    }
+
+    /*
+     * [7.2] 같은 일 + 이번 호출만 다른 시간·추론 정도 (ChatOptions의 칸이 null이면 설정값)
+     * 예) 말로 검색: chatJson(system, user, "search_conditions", schema, new ChatOptions(Duration.ofSeconds(30), null))
+     */
+    public OpenAiChatResult chatJson(String system, String user, String schemaName, Map<String, Object> schema,
+            ChatOptions options) {
         if (!hasKey()) {
             throw new OpenAiException("OpenAI 키(external.openai.api-key ← .env의 OPENAI_API_KEY)가 비어 있어요.");
         }
-        String requestBody = jsonMapper.writeValueAsString(requestBody(system, user, schemaName, schema));
+        String effort = options.reasoningEffort() != null ? options.reasoningEffort() : reasoningEffort;
+        String requestBody = jsonMapper.writeValueAsString(requestBody(system, user, schemaName, schema, effort));
+        // 시간이 설정값과 다르면 이번 호출만 쓰는 RestClient (mutate = 주소·설정은 그대로 복사하고 기다리는 시간만 바꿈)
+        RestClient client = options.timeout() == null || options.timeout().equals(defaultTimeout)
+                ? restClient
+                : restClient.mutate().requestFactory(factory(options.timeout())).build();
         long start = System.nanoTime();
         String body;
         try {
-            byte[] bytes = restClient.post()
+            byte[] bytes = client.post()
                     .uri("/v1/chat/completions")
                     .header("Authorization", "Bearer " + apiKey)
                     .contentType(MediaType.APPLICATION_JSON)
@@ -110,8 +126,17 @@ public class OpenAiClient {
         return parse(body, elapsed);
     }
 
+    /* 연결 5초 + 답을 기다리는 최대 시간 (답이 한 번에 와서 사실상 "AI가 다 쓸 때까지" 시간) */
+    private static SimpleClientHttpRequestFactory factory(Duration readTimeout) {
+        SimpleClientHttpRequestFactory factory = new SimpleClientHttpRequestFactory();
+        factory.setConnectTimeout(Duration.ofSeconds(5));
+        factory.setReadTimeout(readTimeout);
+        return factory;
+    }
+
     /* 보낼 JSON (Map → 글자). 순서를 지키려고 LinkedHashMap (로그로 볼 때 읽기 쉽게) */
-    Map<String, Object> requestBody(String system, String user, String schemaName, Map<String, Object> schema) {
+    Map<String, Object> requestBody(String system, String user, String schemaName, Map<String, Object> schema,
+            String reasoningEffort) {
         Map<String, Object> jsonSchema = new LinkedHashMap<>();
         jsonSchema.put("name", schemaName);
         jsonSchema.put("strict", true);                 // 모양을 꼭 지키게

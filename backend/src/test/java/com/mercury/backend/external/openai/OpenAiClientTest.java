@@ -7,6 +7,7 @@ import java.io.IOException;
 import java.io.OutputStream;
 import java.net.InetSocketAddress;
 import java.nio.charset.StandardCharsets;
+import java.time.Duration;
 import java.util.Map;
 import java.util.concurrent.atomic.AtomicReference;
 
@@ -109,6 +110,26 @@ class OpenAiClientTest {
         assertThatThrownBy(() -> c.chatJson("규칙", "요청", "x", SCHEMA)).hasMessageContaining("잘림");
         answer.set("{\"choices\":[]}");
         assertThatThrownBy(() -> c.chatJson("규칙", "요청", "x", SCHEMA)).hasMessageContaining("비어");
+    }
+
+    @Test
+    void 이번_호출만_시간을_줄이면_그_시간에_끊김() {
+        sleepMillis.set(2_000);
+        OpenAiClient c = client("sk-test", 5, "");                          // 설정값은 5초
+        ChatOptions oneSecond = new ChatOptions(Duration.ofSeconds(1), null);
+        assertThatThrownBy(() -> c.chatJson("규칙", "요청", "x", SCHEMA, oneSecond))
+                .isInstanceOf(OpenAiException.class).hasMessageContaining("시간 초과");
+        sleepMillis.set(0);
+        assertThat(c.chatJson("규칙", "요청", "x", SCHEMA).content()).isEqualTo("{\"books\":[]}");   // 옛 방법은 그대로
+    }
+
+    @Test
+    void 이번_호출만_추론_정도를_바꿈() {
+        OpenAiClient c = client("sk-test", 5, "medium");
+        c.chatJson("규칙", "요청", "x", SCHEMA, new ChatOptions(null, "low"));
+        assertThat(receivedBody.get()).contains("\"reasoning_effort\":\"low\"");
+        c.chatJson("규칙", "요청", "x", SCHEMA, ChatOptions.DEFAULT);              // null = 설정값
+        assertThat(receivedBody.get()).contains("\"reasoning_effort\":\"medium\"");
     }
 
     @Test
