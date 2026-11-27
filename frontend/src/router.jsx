@@ -39,6 +39,8 @@ import FavoriteLibrariesPage from './pages/my/FavoriteLibrariesPage'
 import ReadingLogPage from './pages/book/ReadingLogPage'
 import NotificationSettingPage from './pages/my/NotificationSettingPage'
 import NoticeListPage from './pages/notice/NoticeListPage'
+import ReauthPage from './pages/my/ReauthPage'
+import MyEditPage from './pages/my/MyEditPage'
 
 // 관리자 (PC 화면, App 밖)
 import AdminDashboardPage from './pages/admin/AdminDashboardPage'
@@ -86,7 +88,9 @@ const router = createBrowserRouter([
           { path: 'books/:isbn/reviews', element: <BookReviewsPage /> },    // S12-3
                     { path: 'books/:isbn/log', element: <ReadingLogWritePage /> },     // S13-1
           { path: 'me', element: <MyPage /> },
-          { path: 'me/favorites', element: <FavoriteLibrariesPage /> },     // S8-4                              // S8
+          { path: 'me/verify', element: <ReauthPage /> },               // S8-2 · S8-3 (?for=edit | withdraw)
+          { path: 'me/edit', element: <MyEditPage /> },                 // S8-1
+          { path: 'me/favorites', element: <FavoriteLibrariesPage /> },
           { path: 'me/reading-logs', element: <ReadingLogPage /> },         // S13
           { path: 'me/notifications', element: <NotificationSettingPage /> }, // S15
         ],
