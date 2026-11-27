@@ -145,6 +145,51 @@ public class Member extends BaseTimeEntity {
         this.role = role;
     }
 
+    // ===== [6.7] 내 정보 수정 (API-ME-02). 값 검사는 MeService가 끝낸 뒤에 부름 =====
+
+    public void changeNickname(String nickname) {
+        this.nickname = nickname;
+    }
+
+    public void changeGender(Gender gender) {
+        this.gender = gender;
+    }
+
+    public void changeAgeGroup(AgeGroup ageGroup) {
+        this.ageGroup = ageGroup;
+    }
+
+    /*
+     * 프로필 종류 바꾸기 (HORONGI·NONE·KAKAO만. PHOTO는 사진 올리기 ME-04로만)
+     * ERD 4-1: HORONGI·NONE이면 profile_image_url = NULL
+     * KAKAO: 이미 KAKAO면 사진 주소 그대로, 다른 종류에서 KAKAO로 오면 주소가 없으니 NULL
+     *        → 다음 카카오 로그인 때 updateKakaoImage가 채워 줘요. 그 전에는 화면이 호롱이로 보여요 [제안]
+     */
+    public void changeProfileType(ProfileType type) {
+        if (type == ProfileType.KAKAO && this.profileType == ProfileType.KAKAO) {
+            return;
+        }
+        this.profileType = type;
+        this.profileImageUrl = null;
+    }
+
+    public void changeProfileColor(String profileColor) {
+        this.profileColor = profileColor;
+    }
+
+    /* 알림 켜기·끄기 (NOTI-03). null = 안 보낸 칸이라 그대로 */
+    public void changePush(Boolean event, Boolean popular, Boolean review) {
+        if (event != null) {
+            this.pushEventEnabled = event;
+        }
+        if (popular != null) {
+            this.pushPopularEnabled = popular;
+        }
+        if (review != null) {
+            this.pushReviewEnabled = review;
+        }
+    }
+
     /* 지금 잠겨 있나 */
     public boolean isLocked(LocalDateTime now) {
         return lockedUntil != null && now.isBefore(lockedUntil);

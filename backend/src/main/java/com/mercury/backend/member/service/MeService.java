@@ -1,20 +1,36 @@
 package com.mercury.backend.member.service;
 
+import java.util.Map;
+
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.mercury.backend.global.exception.BusinessException;
+import com.mercury.backend.global.exception.ErrorCode;
+import com.mercury.backend.member.domain.AgeGroup;
+import com.mercury.backend.member.domain.Gender;
+import com.mercury.backend.member.domain.Member;
+import com.mercury.backend.member.domain.ProfileColor;
+import com.mercury.backend.member.domain.ProfileType;
+import com.mercury.backend.member.domain.Provider;
 import com.mercury.backend.member.dto.MeResponse;
+import com.mercury.backend.member.dto.MeUpdateRequest;
 import com.mercury.backend.member.repository.MemberRepository;
 
 import lombok.RequiredArgsConstructor;
 
-/* API-ME-01 내 정보 */
+/*
+ * API-ME-01 내 정보, [6.7] ME-02 내 정보 수정
+ * 본인 확인(REAUTH_REQUIRED) 검사는 세션을 보는 일이라 MeController가 먼저 해요. 여기는 값 검사·저장만
+ */
 @Service
 @RequiredArgsConstructor
 @Transactional(readOnly = true)
 public class MeService {
 
     private final MemberRepository memberRepository;
+    private final NicknameService nicknameService;   // [6.7]
 
     /* 비로그인(memberId null)·없는 회원·탈퇴 회원이면 null → 응답 data: null (11/4 확정: 401 아님) */
     public MeResponse getMe(Long memberId) {
@@ -25,5 +41,87 @@ public class MeService {
                 .filter(m -> !m.isWithdrawn())
                 .map(MeResponse::from)
                 .orElse(null);
+    }
+
+    /*
+     * [6.7] API-ME-02 보낸 칸만 바꾸기
+     * 검사 순서: 닉네임 → 성별·연령대 → 프로필 종류 → 배경색 (하나라도 틀리면 아무것도 안 바뀜: 바꾸기 전에 다 검사)
+     * 바꾼 값은 트랜잭션이 끝날 때 UPDATE (JPA 변경 감지: save를 안 불러도 됨)
+     */
+    @Transactional
+    public MeResponse update(Long memberId, MeUpdateRequest request) {
+        Member member = activeMember(memberId);
+
+        // 1. 먼저 전부 검사 (중간에 틀리면 앞에서 바꾼 것만 남는 일이 없게)
+        String nickname = request.nickname() == null ? null : nicknameService.validate(request.nickname(), memberId);
+        if (request.gender() == Gender.ALL) {          // ALL은 인기 순위 전용 (가입 때와 같은 규칙)
+            throw invalid("gender");
+        }
+        if (request.ageGroup() == AgeGroup.ALL) {
+            throw invalid("ageGroup");
+        }
+        checkProfileType(member, request.profileType());
+        String color = null;
+        if (request.profileColor() != null) {
+            color = ProfileColor.normalize(request.profileColor());
+            if (color == null) {                       // 9개 밖의 색
+                throw invalid("profileColor");
+            }
+        }
+
+        // 2. 바꾸기 (null = 안 보낸 칸 → 그대로)
+        if (nickname != null) {
+            member.changeNickname(nickname);
+        }
+        if (request.gender() != null) {
+            member.changeGender(request.gender());
+        }
+        if (request.ageGroup() != null) {
+            member.changeAgeGroup(request.ageGroup());
+        }
+        if (request.profileType() != null) {
+            member.changeProfileType(request.profileType());
+        }
+        if (color != null) {
+            member.changeProfileColor(color);
+        }
+        member.changePush(request.pushEventEnabled(), request.pushPopularEnabled(), request.pushReviewEnabled());
+
+        // 3. 지금 바로 DB에 보내 봄(flush): 검사와 저장 사이에 누가 같은 닉네임을 가져갔으면 UQ에 걸림 → 409
+        //    (flush 안 하면 메서드가 끝난 뒤에 터져서 500이 돼요. 6.6 ReadingLogWriter와 같은 방법)
+        try {
+            memberRepository.flush();
+        } catch (DataIntegrityViolationException e) {
+            throw new BusinessException(ErrorCode.NICKNAME_DUPLICATED);
+        }
+        return MeResponse.from(member);
+    }
+
+    /*
+     * 프로필 종류 규칙 (API v2 ME-02)
+     * - PHOTO는 여기서 못 바꿈 (사진 올리기 ME-04로만)
+     * - KAKAO는 카카오 회원만
+     */
+    private static void checkProfileType(Member member, ProfileType type) {
+        if (type == ProfileType.PHOTO) {
+            throw invalid("profileType");
+        }
+        if (type == ProfileType.KAKAO && member.getProvider() != Provider.KAKAO) {
+            throw invalid("profileType");
+        }
+    }
+
+    /* 비로그인·탈퇴(다른 기기에서 탈퇴하고 세션만 남은 경우) → 401 LOGIN_REQUIRED */
+    private Member activeMember(Long memberId) {
+        if (memberId == null) {
+            throw new BusinessException(ErrorCode.LOGIN_REQUIRED);
+        }
+        return memberRepository.findById(memberId)
+                .filter(m -> !m.isWithdrawn())
+                .orElseThrow(() -> new BusinessException(ErrorCode.LOGIN_REQUIRED));
+    }
+
+    private static BusinessException invalid(String field) {
+        return new BusinessException(ErrorCode.INVALID_INPUT, Map.of("field", field));
     }
 }
