@@ -24,6 +24,7 @@ public final class KakaoSession {
 
     private static final String STATE = "KAKAO_STATE";
     private static final String PENDING = "KAKAO_PENDING_SIGNUP";
+    private static final String REAUTH = "KAKAO_REAUTH";   // [6.7] 이번 카카오 로그인은 "본인 확인용"이라는 표시
     private static final SecureRandom RANDOM = new SecureRandom();
 
     /* 가입 대기 정보 (세션에 넣는 모양) */
@@ -71,5 +72,22 @@ public final class KakaoSession {
 
     public static void clearPending(HttpSession session) {
         session.removeAttribute(PENDING);
+    }
+
+    // ===== [6.7] 본인 확인용 카카오 로그인 (API-AUTH-01 ?purpose=reauth) =====
+
+    /* 카카오로 보내기 전에: "이번 건 본인 확인" 표시 */
+    public static void markReauth(HttpSession session) {
+        session.setAttribute(REAUTH, Boolean.TRUE);
+    }
+
+    /*
+     * 콜백에서: 본인 확인용이었나? 꺼내면서 지움 (한 번만 쓰게)
+     * 성공·실패와 상관없이 콜백 맨 앞에서 부르면, 실패한 표시가 다음 로그인까지 남지 않아요
+     */
+    public static boolean takeReauth(HttpSession session) {
+        boolean reauth = Boolean.TRUE.equals(session.getAttribute(REAUTH));
+        session.removeAttribute(REAUTH);
+        return reauth;
     }
 }

@@ -40,6 +40,12 @@ public class MemberService {
         return memberRepository.save(member);
     }
 
+    /* [6.7] 탈퇴 안 한 회원을 번호로 찾기 (본인 확인 AUTH-09) */
+    @Transactional(readOnly = true)
+    public Optional<Member> findActive(Long memberId) {
+        return memberRepository.findById(memberId).filter(m -> !m.isWithdrawn());
+    }
+
     /* 탈퇴 안 한 카카오 회원을 카카오 회원번호로 찾기 (카카오 로그인) */
     @Transactional(readOnly = true)
     public Optional<Member> findActiveByKakaoId(String kakaoId) {

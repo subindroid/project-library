@@ -7,6 +7,7 @@ import Popup from '../../components/common/Popup'
 import Skeleton from '../../components/common/Skeleton'
 import EmptyState from '../../components/common/EmptyState'
 import { useAuth } from '../../context/AuthContext'
+import { useToast } from '../../context/ToastContext'
 import { getGenreKeywords, getGenres } from '../../api/recommendApi'
 import { getDistricts } from '../../api/districtApi'
 import {
@@ -18,7 +19,9 @@ import {
   saveWizardLocationChoice,
 } from '../../utils/location'
 
-const MAX_PICK = 3 // 장르·키워드 최대 3개 (AI-02 검증)
+const MAX_GENRES = 3 // 장르 최대 3개 (AI-02 검증)
+const MAX_KEYWORDS = 5 // 키워드 최대 5개, 고른 장르 합쳐서 (11/27 3 → 5)
+const MAX_DISTRICTS = 3 // 5/5 구 최대 3개 (LIB-04 districts)
 const ANY = 'ANY' // '상관없음' 칩
 
 const GENDERS = [
@@ -64,8 +67,8 @@ function HorongiFigure({ size = 120 }) {
   )
 }
 
-// 칩 여러 개(최대 n개) 켜고 끄기 → { next, over }. over = 이미 n개라 더 못 켬
-function toggleLimited(list, value, max = MAX_PICK) {
+// 칩 여러 개(최대 max개) 켜고 끄기 → { next, over }. over = 이미 max개라 더 못 켬
+function toggleLimited(list, value, max) {
   if (list.includes(value)) return { next: list.filter((v) => v !== value), over: false }
   if (list.length >= max) return { next: list, over: true }
   return { next: [...list, value], over: false }
@@ -77,10 +80,10 @@ function toggleWithAny(list, value) {
   return rest.includes(value) ? rest.filter((v) => v !== value) : [...rest, value]
 }
 
-function LimitNote({ show }) {
+function LimitNote({ show, max }) {
   if (!show) return null
-  // 문구표 추천: 칩 3개를 넘겨 누름 → 자리(말풍선 아래)
-  return <p className="text-xs text-[#C62828]">최대 {MAX_PICK}개까지 고를 수 있어요</p>
+  // 문구표 추천: 칩을 최대 개수 넘게 누름 → 자리(말풍선 아래)
+  return <p className="text-xs text-[#C62828]">최대 {max}개까지 고를 수 있어요</p>
 }
 
 // 5/5 '어디서' 고르기 한 줄 (라디오처럼 하나만)
@@ -113,6 +116,7 @@ function PlaceOption({ selected, onSelect, children, extra }) {
 export default function RecommendPage() {
   const navigate = useNavigate()
   const { me } = useAuth()
+  const showToast = useToast()
 
   // S10-2 [다시 추천 받기]로 오면 S9-0을 건너뛰고 1/5부터 (빈 상태)
   const restart = useLocation().state?.restart === true
@@ -125,16 +129,18 @@ export default function RecommendPage() {
     days: [],
     slots: [],
   })
-  const [over, setOver] = useState(null) // 3개 넘게 누른 칸 ('genre' · 'keyword')
+  const [over, setOver] = useState(null) // 최대 개수 넘게 누른 칸 ('genre' · 'keyword')
   const [exitOpen, setExitOpen] = useState(false)
 
   const [genres, setGenres] = useState(null) // [{ id, name }]
   const [genreError, setGenreError] = useState(null)
-  const [keywordResult, setKeywordResult] = useState(null) // { key, groups }
+  const [genreTry, setGenreTry] = useState(0) // [다시 시도]마다 +1 → 장르 effect가 다시 돎 (#92 리뷰 필수)
+  const [keywordResult, setKeywordResult] = useState(null) // { key, groups, error }
 
   // 5/5 어디서: 'NEAR' · 'DISTRICT' · 'ANY' (지난번 답, 없으면 구 고르기)
   const [placeMode, setPlaceMode] = useState(() => loadWizardLocationChoice() ?? 'DISTRICT')
-  const [district, setDistrict] = useState(loadLastDistrict) // '' = 아직 안 고름
+  // 고른 구들 (칸마다 하나, '' = 아직 안 고름). 처음엔 마지막으로 고른 구 한 칸
+  const [pickedDistricts, setPickedDistricts] = useState(() => [loadLastDistrict() || ''])
   const [districts, setDistricts] = useState([])
   const [location, setLocation] = useState(null) // 내 위치 { lat, lng } (서울 안일 때만)
   const [locating, setLocating] = useState(false)
@@ -142,7 +148,7 @@ export default function RecommendPage() {
 
   const update = (changes) => setPicked((prev) => ({ ...prev, ...changes }))
 
-  // 1/5 장르 목록 (처음 한 번)
+  // 1/5 장르 목록 (처음 한 번 + [다시 시도])
   useEffect(() => {
     if (step !== 'genre' || genres) return
     let ignore = false
@@ -156,7 +162,7 @@ export default function RecommendPage() {
     return () => {
       ignore = true
     }
-  }, [step, genres])
+  }, [step, genres, genreTry])
 
   // 2/5 키워드: 고른 장르가 바뀌면 다시 받음 → 받은 목록에 없는 키워드(뺀 장르의 것)는 지움
   const keywordKey = picked.genreIds.join(',')
@@ -166,25 +172,25 @@ export default function RecommendPage() {
     getGenreKeywords(picked.genreIds)
       .then((groups) => {
         if (ignore) return
-        setKeywordResult({ key: keywordKey, groups })
+        setKeywordResult({ key: keywordKey, groups, error: null })
         const all = groups.flatMap((g) => g.keywords)
         setPicked((prev) => ({ ...prev, keywords: prev.keywords.filter((k) => all.includes(k)) }))
       })
-      .catch(() => {
-        if (!ignore) setKeywordResult({ key: keywordKey, groups: [] })
+      .catch((err) => {
+        if (!ignore) setKeywordResult({ key: keywordKey, groups: null, error: err })
       })
     return () => {
       ignore = true
     }
   }, [step, keywordKey, keywordResult, picked.genreIds])
 
-  // 5/5 구 목록
+  // 5/5 구 목록. 실패하면 토스트 (#92 리뷰 제안 2)
   useEffect(() => {
     if (step !== 'place' || districts.length > 0) return
     getDistricts()
       .then(setDistricts)
-      .catch(() => {})
-  }, [step, districts.length])
+      .catch(() => showToast('구 목록을 불러오지 못했어요. 다시 들어와 주세요'))
+  }, [step, districts.length, showToast])
 
   // 위치 받기: 서울 안이면 씀. 거부·실패·서울 밖이면 구 고르기로 바꾸고 안내
   const tryLocation = () => {
@@ -213,6 +219,11 @@ export default function RecommendPage() {
     if (mode === 'NEAR' && location == null) tryLocation() // 누를 때만 권한 물음
   }
 
+  // 구 칸: 고르기 · [+ 구 추가하기](최대 3칸) · ✕ 지우기
+  const changeDistrict = (index, code) => setPickedDistricts((list) => list.map((c, i) => (i === index ? code : c)))
+  const addDistrict = () => setPickedDistricts((list) => (list.length < MAX_DISTRICTS ? [...list, ''] : list))
+  const removeDistrict = (index) => setPickedDistricts((list) => list.filter((_, i) => i !== index))
+
   const stepIndex = STEPS.indexOf(step) // 0~4
   const goBack = () => {
     setOver(null)
@@ -223,7 +234,7 @@ export default function RecommendPage() {
     const next = STEPS[stepIndex + 1]
     setStep(next)
     // 5/5에 들어갈 때 지난번 답이 '내 위치'면 바로 위치 받기 (이미 허용했으면 창 없이 바로 됨)
-    // (예전엔 effect에서 했는데 lint set-state-in-effect 경고 → 넘어가는 순간에)
+    // effect 안에서 하면 lint set-state-in-effect 경고 → 넘어가는 순간에 함
     if (next === 'place' && placeMode === 'NEAR' && location == null && !locating && !locationFailed) tryLocation()
   }
 
@@ -234,13 +245,18 @@ export default function RecommendPage() {
     profile: picked.gender != null && picked.ageGroup != null,
     time: picked.days.length > 0 && picked.slots.length > 0,
     place:
-      placeMode === 'NEAR' ? location != null && !locating : placeMode === 'DISTRICT' ? district !== '' : true,
+      placeMode === 'NEAR'
+        ? location != null && !locating
+        : placeMode === 'DISTRICT'
+          ? pickedDistricts.some((code) => code !== '') // 하나라도 골랐으면
+          : true,
   }[step]
 
   // 5/5 → S10 로딩
   const submit = () => {
     saveWizardLocationChoice(placeMode)
-    if (placeMode === 'DISTRICT') saveLastDistrict(district) // S2·소장 시트와 같이 기억
+    const chosenDistricts = [...new Set(pickedDistricts.filter(Boolean))] // 빈칸 빼고, 겹치면 하나만
+    if (placeMode === 'DISTRICT') saveLastDistrict(chosenDistricts[0]) // S2·소장 시트와 같이 기억 (첫 칸)
     const genreNames = picked.genreIds.map((id) => genres?.find((g) => g.id === id)?.name).filter(Boolean)
     navigate('/recommend/loading', {
       state: {
@@ -256,7 +272,7 @@ export default function RecommendPage() {
           days: picked.days.includes(ANY) ? ALL_DAYS : picked.days,
           slots: picked.slots.includes(ANY) ? ALL_SLOTS : picked.slots,
           location: placeMode === 'NEAR' ? location : null,
-          districts: placeMode === 'DISTRICT' ? [district] : [],
+          districts: placeMode === 'DISTRICT' ? chosenDistricts : [],
           anyPlace: placeMode === 'ANY', // true면 결과에서 '갈 수 있는 도서관' 칸 없이 책만
         },
         // S10-2 조건 태그용 이름 ('선택 안 함'은 안 보임, 노출 정책 S10-2)
@@ -308,19 +324,30 @@ export default function RecommendPage() {
   // ── 단계별 본문 ──
   const renderStep = () => {
     if (step === 'genre') {
-      if (genreError) return <EmptyState message={genreError.message} actionLabel="다시 시도" onAction={() => setGenreError(null)} />
+      if (genreError) {
+        return (
+          <EmptyState
+            message={genreError.message}
+            actionLabel="다시 시도"
+            onAction={() => {
+              setGenreError(null)
+              setGenreTry((n) => n + 1)
+            }}
+          />
+        )
+      }
       if (!genres) return <Skeleton className="h-24 w-full" />
       return (
         <>
           <h2 className="text-lg font-bold text-[#212121]">어떤 장르를 좋아해요?</h2>
-          <p className="text-sm text-[#616161]">최대 3개까지 골라 주세요</p>
+          <p className="text-sm text-[#616161]">최대 {MAX_GENRES}개까지 골라 주세요</p>
           <div className="flex flex-wrap gap-2">
             {genres.map((g) => (
               <Chip
                 key={g.id}
                 on={picked.genreIds.includes(g.id)}
                 onClick={() => {
-                  const { next, over: isOver } = toggleLimited(picked.genreIds, g.id)
+                  const { next, over: isOver } = toggleLimited(picked.genreIds, g.id, MAX_GENRES)
                   update({ genreIds: next })
                   setOver(isOver ? 'genre' : null)
                 }}
@@ -329,17 +356,21 @@ export default function RecommendPage() {
               </Chip>
             ))}
           </div>
-          <LimitNote show={over === 'genre'} />
+          <LimitNote show={over === 'genre'} max={MAX_GENRES} />
         </>
       )
     }
 
     if (step === 'keyword') {
-      const rawGroups = keywordResult?.key === keywordKey ? keywordResult.groups : null
-      if (!rawGroups) return <Skeleton className="h-32 w-full" />
+      const current = keywordResult?.key === keywordKey ? keywordResult : null
+      if (!current) return <Skeleton className="h-32 w-full" />
+      // 실패: 안내 + [다시 시도]. 결과를 비우면 이름표가 안 맞아서 effect가 다시 돎 (#92 리뷰 제안 1)
+      if (current.error) {
+        return <EmptyState message={current.error.message} actionLabel="다시 시도" onAction={() => setKeywordResult(null)} />
+      }
       // 같은 키워드가 여러 장르에 있으면(예: 소설·시의 '사랑') 먼저 나온 장르에만 (11/25)
       const seen = new Set()
-      const groups = rawGroups
+      const groups = current.groups
         .map((group) => ({
           ...group,
           keywords: group.keywords.filter((k) => (seen.has(k) ? false : seen.add(k))),
@@ -348,7 +379,7 @@ export default function RecommendPage() {
       return (
         <>
           <h2 className="text-lg font-bold text-[#212121]">요즘 끌리는 키워드는요?</h2>
-          <p className="text-sm text-[#616161]">최대 3개까지 골라 주세요</p>
+          <p className="text-sm text-[#616161]">최대 {MAX_KEYWORDS}개까지 골라 주세요</p>
           {groups.map((group) => (
             <div key={group.genreId} className="flex flex-col gap-2">
               <p className="text-xs font-bold text-[#616161]">{group.genreName}</p>
@@ -358,7 +389,7 @@ export default function RecommendPage() {
                     key={k}
                     on={picked.keywords.includes(k)}
                     onClick={() => {
-                      const { next, over: isOver } = toggleLimited(picked.keywords, k)
+                      const { next, over: isOver } = toggleLimited(picked.keywords, k, MAX_KEYWORDS)
                       update({ keywords: next })
                       setOver(isOver ? 'keyword' : null)
                     }}
@@ -369,7 +400,7 @@ export default function RecommendPage() {
               </div>
             </div>
           ))}
-          <LimitNote show={over === 'keyword'} />
+          <LimitNote show={over === 'keyword'} max={MAX_KEYWORDS} />
         </>
       )
     }
@@ -453,7 +484,36 @@ export default function RecommendPage() {
             extra={
               <div className="flex flex-col gap-1 pl-8">
                 {locationFailed && <p className="text-xs text-[#C62828]">위치를 쓸 수 없어요. 구를 골라 주세요</p>}
-                <Dropdown label="구" value={district} options={districtOptions} onChange={setDistrict} />
+                {pickedDistricts.map((code, index) => {
+                  // 다른 칸에서 고른 구는 이 칸 목록에서 뺌
+                  const taken = pickedDistricts.filter((c, i) => i !== index && c)
+                  const options = districtOptions.filter((o) => !taken.includes(o.value))
+                  return (
+                    <div key={index} className="flex items-center gap-2">
+                      <Dropdown
+                        label={`구 ${index + 1}`}
+                        value={code}
+                        options={options}
+                        onChange={(value) => changeDistrict(index, value)}
+                      />
+                      {index > 0 && (
+                        <button
+                          type="button"
+                          onClick={() => removeDistrict(index)}
+                          aria-label={`구 ${index + 1} 지우기`}
+                          className="flex h-10 w-10 shrink-0 items-center justify-center text-[#9E9E9E]"
+                        >
+                          <X size={18} aria-hidden="true" />
+                        </button>
+                      )}
+                    </div>
+                  )
+                })}
+                {pickedDistricts.length < MAX_DISTRICTS && (
+                  <button type="button" onClick={addDistrict} className="self-start py-1 text-sm text-[#616161]">
+                    + 구 추가하기
+                  </button>
+                )}
               </div>
             }
           >

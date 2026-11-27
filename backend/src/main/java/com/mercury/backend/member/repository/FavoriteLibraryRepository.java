@@ -27,4 +27,9 @@ public interface FavoriteLibraryRepository extends JpaRepository<FavoriteLibrary
     @Modifying
     @Query("delete from FavoriteLibrary f where f.memberId = :memberId and f.library.id = :libraryId")
     int deleteByMemberAndLibrary(@Param("memberId") Long memberId, @Param("libraryId") Long libraryId);
+
+    // [6.7] 탈퇴: 이 회원의 즐겨찾기 전부 지우기. 지운 줄 수를 돌려줌
+    @Modifying
+    @Query("delete from FavoriteLibrary f where f.memberId = :memberId")
+    int deleteAllByMemberId(@Param("memberId") Long memberId);
 }

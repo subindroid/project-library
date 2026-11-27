@@ -76,7 +76,12 @@ public class NicknameService {
 
     /* 가입 때: 문제가 있으면 오류. 화면이 [확인]을 건너뛰었거나 그 사이 누가 가져갔을 수 있어서 한 번 더 */
     public String validate(String nickname) {
-        switch (check(nickname)) {
+        return validate(nickname, null);
+    }
+
+    /* [6.7] 내 정보 수정 때: 내 닉네임을 그대로 보내면 통과 (myMemberId = 로그인한 회원) */
+    public String validate(String nickname, Long myMemberId) {
+        switch (check(nickname, myMemberId)) {
             case INVALID -> throw new BusinessException(ErrorCode.INVALID_INPUT, Map.of("field", "nickname"));
             case FORBIDDEN -> throw new BusinessException(ErrorCode.FORBIDDEN_WORD);
             case DUPLICATE -> throw new BusinessException(ErrorCode.NICKNAME_DUPLICATED);
