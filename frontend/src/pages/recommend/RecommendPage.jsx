@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
-import { ChevronLeft, MapPin, X } from 'lucide-react'
+import { MapPin, X } from 'lucide-react'
 import Chip from '../../components/common/Chip'
 import Dropdown from '../../components/common/Dropdown'
 import Popup from '../../components/common/Popup'
@@ -528,9 +528,8 @@ export default function RecommendPage() {
     <div className="flex min-h-[80vh] flex-col">
       {/* 위: ← 이전 단계 · n/5 · ✕ 그만두기 */}
       <header className="flex h-14 items-center justify-between border-b border-[#EEEEEE] px-2">
-        <button type="button" onClick={goBack} aria-label="이전 단계" className="flex h-11 w-11 items-center justify-center">
-          <ChevronLeft size={22} aria-hidden="true" />
-        </button>
+        {/* [이전]은 아래 [다음] 옆으로 (#96 리뷰, 원래 SB) → 여기는 자리만 맞춤 */}
+        <span className="h-11 w-11" aria-hidden="true" />
         <p className="text-sm font-bold text-[#212121]">
           추천 받기 {stepIndex + 1}/{STEPS.length}
         </p>
@@ -544,13 +543,19 @@ export default function RecommendPage() {
       </div>
 
       <div className="flex flex-1 flex-col gap-3 p-4">{renderStep()}</div>
-
-      <div className="p-4">
+      <div className="flex gap-2 p-4">
+        <button
+          type="button"
+          onClick={goBack}
+          className="h-12 w-28 shrink-0 rounded-xl border border-[#D9D9D9] bg-white text-base font-bold text-[#212121]"
+        >
+          이전
+        </button>
         <button
           type="button"
           onClick={isLast ? submit : goNext}
           disabled={!canNext}
-          className="h-12 w-full rounded-xl bg-[#212121] text-base font-bold text-white disabled:bg-[#BDBDBD]"
+          className="h-12 flex-1 rounded-xl bg-[#212121] text-base font-bold text-white disabled:bg-[#BDBDBD]"
         >
           {isLast ? '추천 받기' : '다음'}
         </button>

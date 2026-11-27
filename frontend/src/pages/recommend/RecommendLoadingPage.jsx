@@ -72,7 +72,8 @@ export default function RecommendLoadingPage() {
 
   const current = ai?.key === attempt ? ai : null
   const books = current?.data?.books ?? []
-  const done = current?.data != null && books.length > 0
+  // 60초가 지난 뒤에 온 답은 버림 → 실패 화면이 다시 "찾았어요"로 안 바뀜 (#96 리뷰)
+  const done = current?.data != null && books.length > 0 && current.doneAt < 60
   const failed = !done && (current?.error != null || current?.data != null || elapsed >= 60) // 0권도 실패로
 
   const goResult = (mode) =>
