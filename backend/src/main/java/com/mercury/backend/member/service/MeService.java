@@ -26,7 +26,7 @@ import com.mercury.backend.notification.service.PushSubscriptionService;
 import lombok.RequiredArgsConstructor;
 
 /*
- * API-ME-01 내 정보, [6.7] ME-02 내 정보 수정, ME-03 탈퇴
+ * API-ME-01 내 정보, [6.7] ME-02 내 정보 수정, ME-03 탈퇴, [6.7 사진] ME-04·05의 DB 부분 (applyPhoto, removePhoto)
  * 본인 확인(REAUTH_REQUIRED) 검사는 세션을 보는 일이라 MeController가 먼저 해요. 여기는 값 검사·저장만
  */
 @Service
@@ -39,6 +39,7 @@ public class MeService {
     private final FavoriteLibraryRepository favoriteLibraryRepository;   // [6.7] 탈퇴 때 즐겨찾기 지우기 (같은 member 패키지)
     private final PushSubscriptionService pushSubscriptionService;       // [6.7] 탈퇴 때 푸시 구독 지우기 (notification 패키지)
     private final Clock clock;                                           // [6.7] 탈퇴 시각
+    private final ProfileImageStorage profileImageStorage;               // [6.7 사진] 내 사진 파일 지우기
 
     /* 비로그인(memberId null)·없는 회원·탈퇴 회원이면 null → 응답 data: null (11/4 확정: 401 아님) */
     public MeResponse getMe(Long memberId) {
@@ -59,6 +60,7 @@ public class MeService {
     @Transactional
     public MeResponse update(Long memberId, MeUpdateRequest request) {
         Member member = activeMember(memberId);
+        String oldPhoto = member.photoUrl();           // [6.7 사진] 바꾸기 전 내 사진 주소 (없으면 null)
 
         // 1. 먼저 전부 검사 (중간에 틀리면 앞에서 바꾼 것만 남는 일이 없게)
         String nickname = request.nickname() == null ? null : nicknameService.validate(request.nickname(), memberId);
@@ -102,6 +104,10 @@ public class MeService {
         } catch (DataIntegrityViolationException e) {
             throw new BusinessException(ErrorCode.NICKNAME_DUPLICATED);
         }
+        // [6.7 사진] 내 사진(PHOTO)에서 호롱이·카카오 등으로 바꿨으면 옛 사진 파일은 저장이 확정된 뒤 지움
+        if (oldPhoto != null && member.photoUrl() == null) {
+            profileImageStorage.deleteAfterCommit(oldPhoto);
+        }
         return MeResponse.from(member);
     }
 
@@ -117,10 +123,50 @@ public class MeService {
     public void withdraw(Long memberId) {
         Member member = activeMember(memberId);
         LocalDateTime now = LocalDateTime.now(clock).truncatedTo(ChronoUnit.SECONDS);   // DB DATETIME은 초까지라
+        String oldPhoto = member.photoUrl();           // [6.7 사진] 탈퇴하면 사진 파일도 삭제 (ERD 4-1 2번)
 
         member.withdraw(now);
         favoriteLibraryRepository.deleteAllByMemberId(memberId);
         pushSubscriptionService.deleteAllOf(memberId);
+        if (oldPhoto != null) {
+            profileImageStorage.deleteAfterCommit(oldPhoto);
+        }
+    }
+
+    /*
+     * [6.7 사진] API-ME-04의 DB 부분: 새 사진 주소로 바꾸고, 전에 쓰던 내 사진 파일은 확정 뒤 지움
+     * 사진 검사·파일 저장은 ProfileImageService가 이걸 부르기 전에 끝냄 (오래 걸리는 일을 트랜잭션 밖에서 하려고)
+     */
+    @Transactional
+    public MeResponse.Profile applyPhoto(Long memberId, String imageUrl) {
+        Member member = activeMember(memberId);
+        String oldPhoto = member.photoUrl();
+        member.changeToPhoto(imageUrl);
+        if (oldPhoto != null) {
+            profileImageStorage.deleteAfterCommit(oldPhoto);
+        }
+        return profileOf(member);
+    }
+
+    /* [6.7 사진] API-ME-05 내 사진 지우기 → 호롱이. 내 사진이 아니었으면 아무것도 안 바뀜 */
+    @Transactional
+    public MeResponse.Profile removePhoto(Long memberId) {
+        Member member = activeMember(memberId);
+        String oldPhoto = member.photoUrl();
+        member.removePhoto();
+        if (oldPhoto != null) {
+            profileImageStorage.deleteAfterCommit(oldPhoto);
+        }
+        return profileOf(member);
+    }
+
+    /* [6.7 사진] 사진 올리기 전에 "탈퇴 안 한 회원인가"만 빠르게 (Moderation을 부르기 전에 막으려고) */
+    public void checkActive(Long memberId) {
+        activeMember(memberId);
+    }
+
+    private static MeResponse.Profile profileOf(Member member) {
+        return MeResponse.from(member).profile();
     }
 
     /*

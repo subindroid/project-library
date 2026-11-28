@@ -9,6 +9,7 @@ import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+import java.nio.file.Path;
 import java.time.Clock;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
@@ -16,6 +17,7 @@ import java.time.ZonedDateTime;
 import java.util.Optional;
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 import org.springframework.jdbc.core.JdbcOperations;
 import org.springframework.test.util.ReflectionTestUtils;
 
@@ -40,12 +42,16 @@ class MeServiceWithdrawTest {
     private static final LocalDateTime NOW = LocalDateTime.of(2026, 11, 27, 14, 0, 30);
     private static final Long ME = 1024L;
 
+    @TempDir
+    static Path uploadDir;   // [6.7 사진] 사진 파일 저장소용 임시 폴더 (static: 필드 초기화 때 쓰려고 클래스에 하나)
+
     private final MemberRepository memberRepository = mock(MemberRepository.class);
     private final FavoriteLibraryRepository favoriteRepository = mock(FavoriteLibraryRepository.class);
+    private final ProfileImageStorage storage = new ProfileImageStorage(uploadDir.toString());
     private final JdbcOperations jdbc = mock(JdbcOperations.class);
     private final Clock clock = Clock.fixed(ZonedDateTime.of(NOW, SEOUL).toInstant(), SEOUL);
     private final MeService service = new MeService(memberRepository, null,
-            favoriteRepository, new PushSubscriptionService(jdbc), clock);
+            favoriteRepository, new PushSubscriptionService(jdbc), clock, storage);
 
     private Member kakaoMember() {
         Member m = Member.createKakao("12345", "http://k.kakaocdn.net/p.jpg", "카카오호롱이",
