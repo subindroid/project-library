@@ -6,6 +6,9 @@
 
 # 백엔드
 backend/target/
+# [6.7] 프로필 사진 저장 폴더 (사람들이 올린 사진이라 깃에 안 올림)
+backend/uploads/
+uploads/
 *.class
 
 # 프론트
