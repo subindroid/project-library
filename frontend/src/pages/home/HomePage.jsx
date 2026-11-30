@@ -15,6 +15,7 @@ import { getDistricts } from '../../api/districtApi'
 import { getMyLocation, isInSeoul, loadLastDistrict } from '../../utils/location'
 import { Search } from 'lucide-react'
 import { getNotices } from '../../api/noticeApi'
+import Skeleton from '../../components/common/Skeleton'
 
 // 홈 '지금 열린 도서관' 셀 범위 정하기 (11/25 승은)
 // ① 위치를 이미 허용 + 서울 안 → 내 주변 2km (홈에서 권한 창은 안 띄움: permissions로 상태만 봄, 퀴즈 1)
@@ -67,15 +68,18 @@ export default function HomePage() {
     }
   }, [isLoggedIn])
 
-    // 공지 줄 = 최신 공지 1개 (COMMON-05 size=1). 없거나 실패면 칸 숨김
-  const [notice, setNotice] = useState(null)
+  // 공지 줄 = 최신 공지 1개 (COMMON-05 size=1)
+  // undefined = 받는 중(스켈레톤) / null = 없음·실패(칸 숨김) (퀴즈 1, 수빈 제안: 툭 튀어나오지 않게)
+  const [notice, setNotice] = useState(undefined)
   useEffect(() => {
     let ignore = false
     getNotices({ page: 0, size: 1 })
       .then((data) => {
         if (!ignore) setNotice(data.items[0] ?? null)
       })
-      .catch(() => {})
+      .catch(() => {
+        if (!ignore) setNotice(null)
+      })
     return () => {
       ignore = true
     }
@@ -161,7 +165,7 @@ export default function HomePage() {
       <HomeHeader />
       <div className="flex flex-col gap-4 p-4">
         {/* 여기에 칸을 위에서부터 하나씩 추가 */}
-        <NoticeBanner notice={notice} />
+        {notice === undefined ? <Skeleton className="h-11 w-full rounded-xl" /> : <NoticeBanner notice={notice} />}
         <HeroCard openCount={openInfo.count} openScope={openInfo.label} todayBook={todayBook} />
         <EventSummaryCard count={eventCount} />
         <RecommendCard />

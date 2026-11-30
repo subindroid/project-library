@@ -289,10 +289,15 @@ export default function RecommendPage() {
   // ── S9-0 추천 시작 ──
   if (step === 'intro') {
     return (
-      <div className="flex min-h-[80vh] flex-col items-center justify-center gap-5 p-6 text-center">
+      <div className="flex flex-col">
+        {/* 상단바: 행사·마이페이지처럼 제목 줄 (수빈 제안, 하단 탭 첫 화면이라 ← 없음) */}
+        <header className="flex h-14 items-center justify-center border-b border-[#EEEEEE]">
+          <h1 className="text-base font-bold text-[#212121]">추천</h1>
+        </header>
+      <div className="flex min-h-[75vh] flex-col items-center justify-center gap-5 p-6 text-center">
         <HorongiFigure size={110} />
         <div className="flex flex-col gap-2">
-          <h1 className="text-xl font-bold text-[#212121]">호롱이가 책을 골라 드려요</h1>
+          <h2 className="text-xl font-bold text-[#212121]">호롱이가 책을 골라 드려요</h2>
           <p className="text-sm text-[#616161]">
             질문 5개에 답하면 취향에 맞는 책 5권과
             <br />
@@ -318,9 +323,9 @@ export default function RecommendPage() {
           </button>
         )}
       </div>
+      </div>
     )
   }
-
   // ── 단계별 본문 ──
   const renderStep = () => {
     if (step === 'genre') {

@@ -50,6 +50,13 @@ export default function App() {
   }, [showToast])
 
   const showSplash = !alreadyShown && (loaded ? !(timeUp || tapped) : true)
+  // 걷힌 뒤에도 0.5초는 화면에 남겨서 서서히 사라지게 (퀴즈 2)
+  const [splashMounted, setSplashMounted] = useState(!alreadyShown)
+  useEffect(() => {
+    if (showSplash || !splashMounted) return
+    const timer = setTimeout(() => setSplashMounted(false), 500)
+    return () => clearTimeout(timer)
+  }, [showSplash, splashMounted])
 
   // [11/12] 스플래시가 걷히면 "봤음" 기록
   useEffect(() => {
@@ -64,8 +71,9 @@ export default function App() {
       <BottomTab />
       {/* S1-1 설치 안내: 스플래시가 걷힌 뒤에 */}
       <PwaInstallPopup ready={!showSplash} />
-      {showSplash && (
+      {splashMounted && (
         <Splash
+          leaving={!showSplash}
           slow={timeUp && !loaded}
           onClose={() => {
             if (loaded) setTapped(true)

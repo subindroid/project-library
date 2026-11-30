@@ -11,6 +11,8 @@ import { useAuth } from '../../context/AuthContext'
 import { useToast } from '../../context/ToastContext'
 import useWithdraw from '../../hooks/useWithdraw'
 import { takeReauthPurpose } from '../../utils/reauthPurpose'
+import useInstallPrompt from '../../hooks/useInstallPrompt'
+import { isIOS, isStandalone, promptInstall } from '../../utils/installPrompt'
 
 // API 코드 → 화면 글자
 const PROVIDER_LABEL = { KAKAO: '카카오 로그인', LOCAL: '이메일 로그인' }
@@ -34,6 +36,15 @@ export default function MyPage() {
 
   const [popupOpen, setPopupOpen] = useState(false)
   const [withdrawPopupOpen, setWithdrawPopupOpen] = useState(false)
+  // [앱으로 설치하기]: 앱으로 열었으면 메뉴 자체를 안 보여 줌 (퀴즈 3)
+  const [standalone] = useState(isStandalone)
+  const installEvent = useInstallPrompt()
+  const [installGuideOpen, setInstallGuideOpen] = useState(false)
+  // 신호가 있으면(안드로이드 크롬) 바로 설치 창, 없으면 방법 안내 팝업
+  const handleInstall = () => {
+    if (installEvent) promptInstall()
+    else setInstallGuideOpen(true)
+  }
   const [searchParams, setSearchParams] = useSearchParams()
   const withdrawNow = useWithdraw()
   const reauthHandled = useRef(false) // 개발 모드에서 effect가 두 번 돌아도 한 번만 처리
@@ -217,6 +228,11 @@ export default function MyPage() {
           <Link to="/notices" className={menuClass}>
             공지사항 <ChevronRight size={18} className="text-[#9E9E9E]" aria-hidden="true" />
           </Link>
+          {!standalone && (
+            <button type="button" onClick={handleInstall} className={`${menuClass} w-full text-left`}>
+              앱으로 설치하기 <ChevronRight size={18} className="text-[#9E9E9E]" aria-hidden="true" />
+            </button>
+          )}
           {/* 관리자만 보이는 입구 (관리자 화면은 PC용) */}
           {me?.role === 'ADMIN' && (
             <Link to="/admin" className={menuClass}>
@@ -256,6 +272,19 @@ export default function MyPage() {
           setWithdrawPopupOpen(false)
           navigate('/me/verify?for=withdraw')
         }}
+      />
+      
+      {/* 설치 신호가 없을 때: 브라우저마다 설치 방법 안내 */}
+      <Popup
+        open={installGuideOpen}
+        message={
+          isIOS()
+            ? '아래 공유 버튼 → 홈 화면에 추가를 눌러 주세요\n알림을 받으려면 설치가 필요해요 (iOS 16.4 이상)'
+            : '브라우저 메뉴(⋮)에서 "앱 설치" 또는 "홈 화면에 추가"를 눌러 주세요'
+        }
+        cancelLabel={null}
+        confirmLabel="확인"
+        onConfirm={() => setInstallGuideOpen(false)}
       />
     </div>
   )
