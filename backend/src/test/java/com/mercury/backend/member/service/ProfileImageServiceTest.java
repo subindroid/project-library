@@ -28,7 +28,6 @@ import javax.imageio.ImageIO;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
-import org.springframework.jdbc.core.JdbcOperations;
 import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.test.util.ReflectionTestUtils;
 
@@ -43,6 +42,7 @@ import com.mercury.backend.member.domain.ProfileType;
 import com.mercury.backend.member.dto.MeResponse;
 import com.mercury.backend.member.repository.FavoriteLibraryRepository;
 import com.mercury.backend.member.repository.MemberRepository;
+import com.mercury.backend.notification.repository.PushSubscriptionRepository;
 import com.mercury.backend.notification.service.PushSubscriptionService;
 
 /*
@@ -68,7 +68,7 @@ class ProfileImageServiceTest {
     private void setUp() {
         storage = new ProfileImageStorage(uploadDir.toString());
         MeService meService = new MeService(memberRepository, null,
-                mock(FavoriteLibraryRepository.class), new PushSubscriptionService(mock(JdbcOperations.class)),
+                mock(FavoriteLibraryRepository.class), new PushSubscriptionService(mock(PushSubscriptionRepository.class)),
                 Clock.fixed(ZonedDateTime.of(NOW, SEOUL).toInstant(), SEOUL), storage);
         service = new ProfileImageService(meService, new ProfileImageProcessor(), storage, moderation);
         member = Member.createLocal("reader@example.com", "{bcrypt}x", "책읽는호롱이",

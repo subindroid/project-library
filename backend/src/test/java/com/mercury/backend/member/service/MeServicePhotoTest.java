@@ -16,7 +16,6 @@ import java.util.Optional;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
-import org.springframework.jdbc.core.JdbcOperations;
 import org.springframework.test.util.ReflectionTestUtils;
 
 import com.mercury.backend.global.exception.ErrorCode;
@@ -28,6 +27,7 @@ import com.mercury.backend.member.dto.MeResponse;
 import com.mercury.backend.member.dto.MeUpdateRequest;
 import com.mercury.backend.member.repository.FavoriteLibraryRepository;
 import com.mercury.backend.member.repository.MemberRepository;
+import com.mercury.backend.notification.repository.PushSubscriptionRepository;
 import com.mercury.backend.notification.service.PushSubscriptionService;
 import com.mercury.backend.readinglog.repository.ForbiddenWordRepository;
 import com.mercury.backend.readinglog.service.ForbiddenWordChecker;
@@ -56,7 +56,7 @@ class MeServicePhotoTest {
         storage = new ProfileImageStorage(uploadDir.toString());
         service = new MeService(memberRepository,
                 new NicknameService(memberRepository, new ForbiddenWordChecker(forbiddenWordRepository)),
-                mock(FavoriteLibraryRepository.class), new PushSubscriptionService(mock(JdbcOperations.class)),
+                mock(FavoriteLibraryRepository.class), new PushSubscriptionService(mock(PushSubscriptionRepository.class)),
                 Clock.fixed(ZonedDateTime.of(NOW, SEOUL).toInstant(), SEOUL), storage);
     }
 
