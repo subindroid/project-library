@@ -1,11 +1,11 @@
-import { useEffect, useState } from 'react'
-import { getSyncLogs, requestSyncJob } from '../../api/adminApi'
+import { Fragment, useEffect, useState } from 'react'
+import { getSyncIssues, getSyncLogs, requestSyncJob } from '../../api/adminApi'
 import { useToast } from '../../context/ToastContext'
 import Popup from '../../components/common/Popup'
 
 // A1 수집 기록 (관리자)
-// 지금 하는 것: ③ 수동 실행(진짜 API) ④ 최근 30일 수집 기록(mock)
-// 아직 안 하는 것(서버 API 없음): 맨 위 요약 카드 · ② 외부 API 호출량(ADM-01), ⑤ 파싱 실패 · ⑥ 미매칭 행사(ADM-03)
+// 지금 하는 것: ③ 수동 실행 ④ 최근 30일 수집 기록 (API-ADM-02) + 기록별 제외·보정 보기 (ADM-03)
+// 아직 안 하는 것: 맨 위 요약 카드 · ② 외부 API 호출량(ADM-01), ⑤ 파싱 실패 · ⑥ 미매칭 행사
 const JOBS = [
   { type: 'LIBRARY', label: '도서관' },
   { type: 'EVENT', label: '행사' },
@@ -26,7 +26,7 @@ const SYNC_TYPE_TEXT = {
   TODAY_BOOK: '오늘의 책',
 }
 
-const STUCK_MS = 2 * 60 * 60 * 1000 // 2시간 넘게 RUNNING = 멈춘 것 (서버 규칙과 같음)
+const ISSUE_TYPE_TEXT = { EXCLUDED: '제외', FIXED: '보정' }
 
 // "2026-11-25T05:00:00+09:00" → "11.25 05:00"
 const toTime = (iso) => (iso ? `${iso.slice(5, 10).replace('-', '.')} ${iso.slice(11, 16)}` : '-')
@@ -39,7 +39,9 @@ export default function AdminDashboardPage() {
   const [retry, setRetry] = useState(0)
   const [result, setResult] = useState({ key: null, data: null, failed: false })
   const loading = result.key !== retry
-  const [now] = useState(() => Date.now()) // 화면 열린 시각 (그리는 중에 Date.now() 부르면 lint가 싫어함)
+
+  // 펼친 기록의 제외·보정 목록. id = 펼친 기록 (이름표 역할도: 다른 걸 펼치면 늦게 온 답은 버림)
+  const [issues, setIssues] = useState({ id: null, items: null, failed: false })
 
   useEffect(() => {
     let ignore = false
@@ -63,6 +65,38 @@ export default function AdminDashboardPage() {
       .then(() => showToast(`${target.label} 수집을 시작했어요. 끝나면 수집 기록에 남아요`))
       .catch((err) => showToast(err.message)) // 409면 "같은 수집이 이미 실행 중이에요."
       .finally(() => setSending(null))
+  }
+
+  // [보기]: 누를 때 그 기록 하나만 불러옴. 같은 걸 다시 누르면 접음
+  const toggleIssues = (id) => {
+    if (issues.id === id) {
+      setIssues({ id: null, items: null, failed: false })
+      return
+    }
+    setIssues({ id, items: null, failed: false })
+    getSyncIssues(id)
+      .then((list) => setIssues((prev) => (prev.id === id ? { id, items: list, failed: false } : prev)))
+      .catch(() => setIssues((prev) => (prev.id === id ? { id, items: null, failed: true } : prev)))
+  }
+
+  // 펼친 줄 아래 내용 (불러오는 중 / 실패 / 0건 / 목록)
+  const renderIssues = () => {
+    if (issues.failed) return <p className="text-[#D32F2F]">목록을 불러오지 못했어요. [보기]를 다시 눌러 주세요</p>
+    if (issues.items == null) return <p className="text-[#9E9E9E]">불러오는 중…</p>
+    if (issues.items.length === 0) return <p className="text-[#9E9E9E]">제외·보정한 것이 없어요</p>
+    return (
+      <ul className="flex flex-col gap-1">
+        {issues.items.map((issue) => (
+          <li key={issue.id} className="break-all">
+            <span className={issue.issueType === 'EXCLUDED' ? 'text-[#D32F2F]' : 'text-[#B26A00]'}>
+              {ISSUE_TYPE_TEXT[issue.issueType] ?? issue.issueType}
+            </span>
+            {' · '}
+            {issue.ruleCode} · {issue.targetKey ?? '-'} · {issue.reason}
+          </li>
+        ))}
+      </ul>
+    )
   }
 
   const items = result.data?.items ?? []
@@ -96,7 +130,6 @@ export default function AdminDashboardPage() {
       <section className="rounded-xl border border-[#E0E0E0] bg-white p-5">
         <div className="mb-3 flex items-center gap-2">
           <h2 className="text-base font-bold">최근 30일 수집 기록</h2>
-          <span className="rounded bg-[#FFF4E5] px-2 py-0.5 text-xs text-[#B26A00]">예시 데이터</span>
           <button
             type="button"
             onClick={() => setRetry((n) => n + 1)}
@@ -134,29 +167,50 @@ export default function AdminDashboardPage() {
               </thead>
               <tbody>
                 {items.map((log) => {
-                  const stuck =
-                    log.status === 'RUNNING' && now - new Date(log.startedAt).getTime() > STUCK_MS
+                  const stuck = log.stale // 2시간 넘게 RUNNING (서버가 계산)
                   const bad = log.status === 'FAILED' || stuck
                   const done = log.status === 'SUCCESS'
+                  const issueCount = log.excludedCount + log.fixedCount
+                  const open = issues.id === log.id
                   return (
-                    <tr key={log.id} className={`border-b border-[#F0F0F0] ${bad ? 'bg-[#FFF4E5]' : ''}`}>
-                      <td className="px-3 py-3">
-                        {SYNC_TYPE_TEXT[log.syncType] ?? log.syncType}
-                        {log.triggerType === 'MANUAL' && (
-                          <span className="ml-1 text-xs text-[#9E9E9E]">(수동)</span>
-                        )}
-                      </td>
-                      <td className="px-3 py-3">{toTime(log.startedAt)}</td>
-                      <td className="px-3 py-3">{toTime(log.endedAt)}</td>
-                      <td className="px-3 py-3 text-right">{done ? log.receivedCount.toLocaleString() : '-'}</td>
-                      <td className="px-3 py-3 text-right">{done ? log.savedCount.toLocaleString() : '-'}</td>
-                      <td className="px-3 py-3 text-right">{done ? log.excludedCount.toLocaleString() : '-'}</td>
-                      <td className={`px-3 py-3 ${bad ? 'text-[#D32F2F]' : ''}`}>
-                        {done && '성공'}
-                        {log.status === 'FAILED' && `실패 · ${log.errorMessage ?? '원인 없음'}`}
-                        {log.status === 'RUNNING' && (stuck ? '실행 중 (2시간 넘음 · 확인 필요)' : '실행 중')}
-                      </td>
-                    </tr>
+                    <Fragment key={log.id}>
+                      <tr className={`border-b border-[#F0F0F0] ${bad ? 'bg-[#FFF4E5]' : ''}`}>
+                        <td className="px-3 py-3">
+                          {SYNC_TYPE_TEXT[log.syncType] ?? log.syncType}
+                          {log.triggerType === 'MANUAL' && (
+                            <span className="ml-1 text-xs text-[#9E9E9E]">(수동)</span>
+                          )}
+                        </td>
+                        <td className="px-3 py-3">{toTime(log.startedAt)}</td>
+                        <td className="px-3 py-3">{toTime(log.endedAt)}</td>
+                        <td className="px-3 py-3 text-right">{done ? log.receivedCount.toLocaleString() : '-'}</td>
+                        <td className="px-3 py-3 text-right">{done ? log.savedCount.toLocaleString() : '-'}</td>
+                        <td className="px-3 py-3 text-right">{done ? log.excludedCount.toLocaleString() : '-'}</td>
+                        <td className={`px-3 py-3 ${bad ? 'text-[#D32F2F]' : ''}`}>
+                          {done && '성공'}
+                          {log.status === 'FAILED' && `실패 · ${log.errorMessage ?? '원인 없음'}`}
+                          {log.status === 'RUNNING' && (stuck ? '실행 중 (2시간 넘음 · 확인 필요)' : '실행 중')}
+                          {/* 제외·보정이 있을 때만 [보기] */}
+                          {issueCount > 0 && (
+                            <button
+                              type="button"
+                              onClick={() => toggleIssues(log.id)}
+                              aria-expanded={open}
+                              className="ml-2 text-xs text-[#1565C0] underline"
+                            >
+                              {open ? '접기' : `보기 (${issueCount})`}
+                            </button>
+                          )}
+                        </td>
+                      </tr>
+                      {open && (
+                        <tr className="border-b border-[#F0F0F0] bg-[#FAFAFA]">
+                          <td colSpan={7} className="px-3 py-3 text-xs">
+                            {renderIssues()}
+                          </td>
+                        </tr>
+                      )}
+                    </Fragment>
                   )
                 })}
               </tbody>
