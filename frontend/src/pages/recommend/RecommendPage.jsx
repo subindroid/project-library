@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { MapPin, X } from 'lucide-react'
 import Chip from '../../components/common/Chip'
@@ -147,7 +147,7 @@ export default function RecommendPage() {
   const [locating, setLocating] = useState(false)
   const [locationFailed, setLocationFailed] = useState(false)
   const [districtName, setDistrictName] = useState(null) // 내 위치의 구 이름 ("현재 위치: 마포구", 못 찾으면 null)
-
+  const locationTokenRef = useRef(0) // 이름표: 위치를 여러 번 찾으면 마지막 것의 구 이름만 씀 (#105 리뷰 3)
   const update = (changes) => setPicked((prev) => ({ ...prev, ...changes }))
 
   // 1/5 장르 목록 (처음 한 번 + [다시 시도])
@@ -199,14 +199,20 @@ export default function RecommendPage() {
     setLocating(true)
     setLocationFailed(false)
     setDistrictName(null)
+    locationTokenRef.current += 1
+    const token = locationTokenRef.current
     getMyLocation()
       .then((loc) => {
         if (isInSeoul(loc)) {
           setLocation(loc)
           // 위치가 엉뚱하게 잡혔는지 알아챌 수 있게 구 이름도 (못 찾으면 원래 문구 그대로)
           getDistrictName(loc)
-            .then(setDistrictName)
-            .catch(() => setDistrictName(null))
+            .then((name) => {
+              if (token === locationTokenRef.current) setDistrictName(name) // 늦게 온 앞 요청 답은 버림
+            })
+            .catch(() => {
+              if (token === locationTokenRef.current) setDistrictName(null)
+            })
         } else {
           setLocation(null)
           setLocationFailed(true)

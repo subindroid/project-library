@@ -9,6 +9,7 @@ import EmptyState from '../../components/common/EmptyState'
 import HorongiFigure from '../../components/common/HorongiFigure'
 import PageHeader from '../../components/common/PageHeader'
 import { useAuth } from '../../context/AuthContext'
+import { AI_BOOK_LAST_KEY, AI_BOOK_RECENT_KEY } from '../../utils/aiBookSearchStorage'
 
 // S14 책 검색: 탭 [제목·저자로] / [기억나는 내용으로](S14-2)
 // 탭은 주소 ?tab=memory 에 둠 → S12 갔다가 뒤로 와도 같은 탭
@@ -30,7 +31,7 @@ const NOT_FOUND_TEXT = {
 }
 
 // 최근 검색 3개는 기기에 (SB ④ 기기 저장). [{ mode, text }]
-const RECENT_KEY = 'aiBookSearchRecent'
+const RECENT_KEY = AI_BOOK_RECENT_KEY
 function loadRecent() {
   try {
     const list = JSON.parse(localStorage.getItem(RECENT_KEY))
@@ -48,7 +49,7 @@ function saveRecent(list) {
 }
 
 // 마지막 결과는 이 탭에만 (AI는 느리고 돈이 들어서, S12 갔다 와도 다시 안 부르게)
-const LAST_KEY = 'aiBookSearchLast'
+const LAST_KEY = AI_BOOK_LAST_KEY
 function loadLast() {
   try {
     return JSON.parse(sessionStorage.getItem(LAST_KEY))
@@ -191,13 +192,19 @@ function MemorySearch() {
       )
     }
     if (error) {
-      return <EmptyState message={error.message} actionLabel="다시 시도" onAction={() => search(mode, trimmed)} />
+      const message = FAIL_CODES.includes(error.code) ? FAIL_TEXT : error.message
+      return <EmptyState message={message} actionLabel="다시 시도" onAction={() => search(mode, trimmed)} />
     }
     if (!result) return null
     const { matches = [], similar = [] } = result
     if (matches.length === 0 && similar.length === 0) {
       return <EmptyState message={NOT_FOUND_TEXT[result.mode] ?? NOT_FOUND_TEXT.PLOT} />
     }
+    
+// 실패 문구: 서버 AI_FAILED 기본 문구는 추천 화면용이라 화면에서 따로 (#105 리뷰 1). 시간 초과(NETWORK_ERROR)도 같이
+const FAIL_CODES = ['AI_FAILED', 'NETWORK_ERROR']
+const FAIL_TEXT = '책을 찾지 못했어요\n다시 시도해 주세요'
+
     return (
       <>
         <p className="mt-4 rounded-lg bg-[#F5F5F5] px-3 py-2 text-xs text-[#616161]">
