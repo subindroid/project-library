@@ -1,9 +1,14 @@
 package com.mercury.backend.sync.repository;
 
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 
 import com.mercury.backend.sync.domain.DataSyncLog;
 import com.mercury.backend.sync.domain.SyncStatus;
@@ -16,4 +21,18 @@ public interface DataSyncLogRepository extends JpaRepository<DataSyncLog, Long> 
 
     // 이 종류의 마지막 성공 기록 (안전장치: 지난번 받은 건수와 비교)
     Optional<DataSyncLog> findFirstBySyncTypeAndStatusOrderByStartedAtDesc(SyncType syncType, SyncStatus status);
+
+    /*
+     * [8.2] 관리자 수집 기록 (API-ADM-02): from 이후 시작한 기록, 최근 것부터
+     * type·status가 null이면 그 조건은 안 씀 (회원 목록 searchActive와 같은 방법)
+     */
+    @Query("""
+            select l from DataSyncLog l
+            where l.startedAt >= :from
+              and (:type is null or l.syncType = :type)
+              and (:status is null or l.status = :status)
+            order by l.startedAt desc, l.id desc
+            """)
+    Page<DataSyncLog> searchSince(@Param("from") LocalDateTime from, @Param("type") SyncType type,
+            @Param("status") SyncStatus status, Pageable pageable);
 }

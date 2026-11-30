@@ -21,4 +21,7 @@ public interface LibraryCodeLinkRepository extends JpaRepository<LibraryCodeLink
 
     // [6.5] 한 출처의 확인된(CONFIRMED) 연결 전부 (소장 조회: 정보나루 libCode → 우리 도서관 번호, 규칙 C3)
     List<LibraryCodeLink> findAllBySourceAndStatus(ExternalSource source, LinkStatus status);
+
+    // [8.2] 한 도서관에 붙은 외부 코드 전부 (관리자 도서관 상세 API-ADM-06)
+    List<LibraryCodeLink> findAllByLibraryIdOrderByIdAsc(Long libraryId);
 }

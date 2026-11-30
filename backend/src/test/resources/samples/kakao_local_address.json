@@ -1,0 +1,13 @@
+{
+  "meta": { "total_count": 1, "pageable_count": 1, "is_end": true },
+  "documents": [
+    {
+      "address_name": "서울 마포구 성산동 250-6",
+      "address_type": "REGION_ADDR",
+      "x": "126.908427",
+      "y": "37.563532",
+      "address": { "address_name": "서울 마포구 성산동 250-6", "region_1depth_name": "서울", "region_2depth_name": "마포구" },
+      "road_address": { "address_name": "서울 마포구 성미산로 128", "zone_no": "03935" }
+    }
+  ]
+}
