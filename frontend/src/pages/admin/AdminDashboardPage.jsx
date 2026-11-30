@@ -1,5 +1,6 @@
 import { Fragment, useEffect, useState } from 'react'
-import { getSyncIssues, getSyncLogs, requestSyncJob } from '../../api/adminApi'
+import { Link } from 'react-router-dom'
+import { getAdminDashboard, getSyncIssues, getSyncLogs, requestSyncJob } from '../../api/adminApi'
 import { useToast } from '../../context/ToastContext'
 import Popup from '../../components/common/Popup'
 
@@ -26,6 +27,150 @@ const SYNC_TYPE_TEXT = {
   TODAY_BOOK: '오늘의 책',
 }
 
+
+// 외부 API 이름 → 화면 글자 (서버 ApiName)
+const API_NAME_TEXT = {
+  NARU_HOLDING: '정보나루 · 소장 조회',
+  NARU_DETAIL: '정보나루 · 책 상세',
+  NARU_BATCH: '정보나루 · 새벽 수집',
+  NARU_SPARE: '정보나루 · 여유',
+  NLK: '국립중앙도서관',
+  KAKAO_BOOK: '카카오 책 검색',
+  KAKAO_LOCAL: '카카오 주소 검색',
+  AI: 'AI (OpenAI)',
+  MODERATION: '사진 검사 (OpenAI)',
+  HOLIDAY: '공휴일',
+  SEOUL: '서울 열린데이터',
+}
+
+// 오늘 날짜 "2026-11-30" (서울). 행사 목록 from=오늘 용
+const todayText = () => {
+  const d = new Date()
+  const pad = (n) => String(n).padStart(2, '0')
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`
+}
+
+// 요약 카드 한 칸
+function SummaryCard({ title, value, sub, warn }) {
+  return (
+    <div className={`flex-1 rounded-xl border bg-white p-4 ${warn ? 'border-[#F5C26B]' : 'border-[#E0E0E0]'}`}>
+      <p className="text-xs text-[#616161]">{title}</p>
+      <p className={`mt-1 text-2xl font-bold ${warn ? 'text-[#B26A00]' : ''}`}>{value}</p>
+      <div className="mt-1 text-xs text-[#616161]">{sub}</div>
+    </div>
+  )
+}
+
+// ① 요약 카드 3개 + ② 외부 API 오늘 호출량 (ADM-01). 숫자를 누르면 같은 기준으로 그 목록 화면으로 (퀴즈 1)
+// "AI 오늘" 카드(SB)는 선택 기능 ADM-09라 API 없음 → 뺌
+function DashboardSummary({ data, failed, onRetry, today }) {
+  if (failed) {
+    return (
+      <section className="flex items-center gap-3 rounded-xl border border-[#E0E0E0] bg-white p-5 text-sm text-[#616161]">
+        요약을 불러오지 못했어요.
+        <button type="button" onClick={onRetry} className="rounded-lg border border-[#D9D9D9] px-3 py-1">
+          다시 시도
+        </button>
+      </section>
+    )
+  }
+  if (!data) {
+    return <section className="rounded-xl border border-[#E0E0E0] bg-white p-5 text-sm text-[#9E9E9E]">불러오는 중…</section>
+  }
+
+  const warned = data.apiUsage.filter((u) => u.warning) // 서버 계산 (퀴즈 2)
+  const stopped = data.apiUsage.filter((u) => u.stoppedAt)
+  const t = data.todo
+  const todoTotal = t.parseFail + t.unmatchedEvents + t.feeUnknownEvents + t.codeLinkReview
+  const linkClass = 'underline hover:text-[#212121]'
+
+  return (
+    <>
+      <div className="flex gap-3">
+        <SummaryCard
+          title="80% 넘은 API"
+          value={`${warned.length}개`}
+          warn={warned.length > 0}
+          sub={warned.map((u) => API_NAME_TEXT[u.apiName] ?? u.apiName).join(' · ') || '없음'}
+        />
+        <SummaryCard
+          title="오늘 중단된 API"
+          value={`${stopped.length}개`}
+          warn={stopped.length > 0}
+          sub={
+            stopped.map((u) => `${API_NAME_TEXT[u.apiName] ?? u.apiName} · ${u.stoppedAt.slice(11, 16)}부터`).join(' / ') ||
+            '없음'
+          }
+        />
+        <SummaryCard
+          title="처리할 일"
+          value={`${todoTotal}건`}
+          warn={todoTotal > 0}
+          sub={
+            <>
+              <Link to="/admin/libraries?parseFail=true" className={linkClass}>
+                파싱 실패 {t.parseFail}
+              </Link>
+              {' · '}
+              <Link to={`/admin/events?matchStatus=UNMATCHED&hidden=false&from=${today}`} className={linkClass}>
+                미매칭 행사 {t.unmatchedEvents}
+              </Link>
+              {' · '}
+              <Link to={`/admin/events?feeUnknown=true&hidden=false&from=${today}`} className={linkClass}>
+                요금 빈칸 {t.feeUnknownEvents}
+              </Link>
+              {' · '}
+              <Link to="/admin/libraries?view=code-links" className={linkClass}>
+                코드 연결 확인 {t.codeLinkReview}
+              </Link>
+            </>
+          }
+        />
+      </div>
+
+      <section className="rounded-xl border border-[#E0E0E0] bg-white p-5">
+        <h2 className="mb-3 text-base font-bold">외부 API 오늘 호출량</h2>
+        {data.apiUsage.length === 0 ? (
+          <p className="py-6 text-center text-sm text-[#9E9E9E]">오늘 부른 외부 API가 아직 없어요</p>
+        ) : (
+          <table className="w-full table-fixed text-left text-sm">
+            <thead className="border-y border-[#E0E0E0] bg-[#FAFAFA] text-xs text-[#616161]">
+              <tr>
+                <th className="w-[40%] px-3 py-2 font-medium">API</th>
+                <th className="px-3 py-2 text-right font-medium">오늘</th>
+                <th className="px-3 py-2 text-right font-medium">한도</th>
+                <th className="px-3 py-2 text-right font-medium">비율</th>
+              </tr>
+            </thead>
+            <tbody>
+              {data.apiUsage.map((u) => (
+                <tr key={u.apiName} className={`border-b border-[#F0F0F0] ${u.warning || u.stoppedAt ? 'bg-[#FFF4E5]' : ''}`}>
+                  <td className="px-3 py-2">{API_NAME_TEXT[u.apiName] ?? u.apiName}</td>
+                  <td className="px-3 py-2 text-right">{u.callCount.toLocaleString()}</td>
+                  <td className="px-3 py-2 text-right">{u.dailyLimit?.toLocaleString() ?? '-'}</td>
+                  <td className={`px-3 py-2 text-right ${u.warning || u.stoppedAt ? 'text-[#B26A00]' : ''}`}>
+                    {u.stoppedAt
+                      ? `오늘 중단됨 ${u.stoppedAt.slice(11, 16)}`
+                      : u.dailyLimit
+                        ? `${Math.round((u.callCount / u.dailyLimit) * 100)}%${u.warning ? ' ⚠' : ''}`
+                        : '-'}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        )}
+        {/* 정보나루 합계 (용도별 몫을 다 더한 것, NFR-10) */}
+        <p className={`mt-3 text-xs ${data.naruTotal.warning ? 'text-[#B26A00]' : 'text-[#9E9E9E]'}`}>
+          정보나루 오늘 합계 {data.naruTotal.callCount.toLocaleString()}회 · 경고 {data.naruTotal.warnAt.toLocaleString()} ·
+          멈춤 {data.naruTotal.stopAt.toLocaleString()}
+          {data.naruTotal.warning && ' ⚠'}
+        </p>
+      </section>
+    </>
+  )
+}
+
 const ISSUE_TYPE_TEXT = { EXCLUDED: '제외', FIXED: '보정' }
 
 // "2026-11-25T05:00:00+09:00" → "11.25 05:00"
@@ -42,6 +187,24 @@ export default function AdminDashboardPage() {
 
   // 펼친 기록의 제외·보정 목록. id = 펼친 기록 (이름표 역할도: 다른 걸 펼치면 늦게 온 답은 버림)
   const [issues, setIssues] = useState({ id: null, items: null, failed: false })
+
+  // ① 요약 (ADM-01). [새로고침]을 누르면 기록이랑 같이 다시 받음
+  const [dash, setDash] = useState({ key: null, data: null, failed: false })
+  const [today] = useState(todayText) // 화면 열린 날 (그리는 중에 new Date() 안 부르게)
+
+  useEffect(() => {
+    let ignore = false
+    getAdminDashboard()
+      .then((data) => {
+        if (!ignore) setDash({ key: retry, data, failed: false })
+      })
+      .catch(() => {
+        if (!ignore) setDash((prev) => ({ key: retry, data: prev.data, failed: true }))
+      })
+    return () => {
+      ignore = true
+    }
+  }, [retry])
 
   useEffect(() => {
     let ignore = false
@@ -105,6 +268,12 @@ export default function AdminDashboardPage() {
     <div className="flex flex-col gap-5">
       <h1 className="text-2xl font-bold">수집 기록</h1>
 
+      <DashboardSummary
+        data={dash.data}
+        failed={dash.failed && dash.key === retry}
+        onRetry={() => setRetry((n) => n + 1)}
+        today={today}
+      />
       {/* ③ 수동 실행 */}
       <section className="rounded-xl border border-[#E0E0E0] bg-white p-5">
         <h2 className="mb-3 text-base font-bold">수동 실행</h2>
@@ -223,7 +392,7 @@ export default function AdminDashboardPage() {
       </section>
 
       <p className="text-xs text-[#9E9E9E]">
-        요약 카드 · 외부 API 호출량 · 파싱 실패 도서관 · 미매칭 행사는 서버 기능이 생기면 붙일 예정이에요.
+        AI 사용 현황(선택 기능)은 서버 기능이 생기면 붙일 예정이에요.
       </p>
 
       <Popup

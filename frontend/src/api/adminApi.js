@@ -45,3 +45,9 @@ export const replaceLibraryHours = (id, body) => client.put(`/admin/libraries/${
 
 // API-ADM-18 주소 → 좌표 후보 최대 5개 (저장 안 함). 한 줄 = { address, roadAddress, lat, lng, inSeoul }
 export const geocodeAddress = (address) => client.get('/admin/geocode', { params: { address } })
+
+// A1 첫 화면 요약 (API-ADM-01)
+// data = { apiUsage: [{ apiName, callCount, dailyLimit, stoppedAt, warning }], naruTotal: { callCount, warnAt, stopAt, warning },
+//          todo: { parseFail, unmatchedEvents, feeUnknownEvents, codeLinkReview }, lastSync: [...] }
+// warning = 한도의 80% 이상 (서버 계산). 오늘 한 번도 안 부른 API는 apiUsage에 없음
+export const getAdminDashboard = () => client.get('/admin/dashboard')
