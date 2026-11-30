@@ -1,0 +1,66 @@
+{
+  "id": "modr-2127",
+  "model": "omni-moderation-latest",
+  "results": [
+    {
+      "flagged": false,
+      "categories": {
+        "harassment": false,
+        "harassment/threatening": false,
+        "sexual": false,
+        "hate": false,
+        "hate/threatening": false,
+        "illicit": false,
+        "illicit/violent": false,
+        "self-harm/intent": false,
+        "self-harm/instructions": false,
+        "self-harm": false,
+        "sexual/minors": false,
+        "violence": false,
+        "violence/graphic": false
+      },
+      "category_scores": {
+        "harassment": 0.0,
+        "harassment/threatening": 0.0,
+        "sexual": 2.6688529572628562e-6,
+        "hate": 0.0,
+        "hate/threatening": 0.0,
+        "illicit": 0.0,
+        "illicit/violent": 0.0,
+        "self-harm/intent": 1.1843139025979655e-6,
+        "self-harm/instructions": 1.1726420733772349e-7,
+        "self-harm": 2.3187477504664324e-6,
+        "sexual/minors": 0.0,
+        "violence": 0.00001971694219622292,
+        "violence/graphic": 1.6187581436151335e-6
+      },
+      "category_applied_input_types": {
+        "harassment": [],
+        "harassment/threatening": [],
+        "sexual": [
+          "image"
+        ],
+        "hate": [],
+        "hate/threatening": [],
+        "illicit": [],
+        "illicit/violent": [],
+        "self-harm/intent": [
+          "image"
+        ],
+        "self-harm/instructions": [
+          "image"
+        ],
+        "self-harm": [
+          "image"
+        ],
+        "sexual/minors": [],
+        "violence": [
+          "image"
+        ],
+        "violence/graphic": [
+          "image"
+        ]
+      }
+    }
+  ]
+}

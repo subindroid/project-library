@@ -6,11 +6,13 @@ import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
+import java.nio.file.Path;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.test.util.ReflectionTestUtils;
 
@@ -35,11 +37,15 @@ class MeServiceUpdateTest {
     private static final LocalDateTime NOW = LocalDateTime.of(2026, 11, 27, 14, 0);
     private static final Long ME = 7L;
 
+    @TempDir
+    static Path uploadDir;   // [6.7 사진] 사진 파일 저장소용 임시 폴더 (static: 필드 초기화 때 쓰려고 클래스에 하나)
+
     private final MemberRepository memberRepository = mock(MemberRepository.class);
+    private final ProfileImageStorage storage = new ProfileImageStorage(uploadDir.toString());
     private final ForbiddenWordRepository forbiddenWordRepository = mock(ForbiddenWordRepository.class);
     private final MeService service = new MeService(memberRepository,
             new NicknameService(memberRepository, new ForbiddenWordChecker(forbiddenWordRepository)),
-            null, null, null);   // [3단계] 탈퇴용 부품 3개(즐겨찾기 저장소·푸시·시계)는 수정에서 안 써서 null
+            null, null, null, storage);   // 탈퇴용 부품 3개는 null, [6.7 사진] 사진 파일 저장소는 임시 폴더
 
     MeServiceUpdateTest() {
         when(forbiddenWordRepository.findAll()).thenReturn(List.of());   // 금칙어 없음

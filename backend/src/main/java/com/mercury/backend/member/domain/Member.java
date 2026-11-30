@@ -173,6 +173,25 @@ public class Member extends BaseTimeEntity {
         this.profileImageUrl = null;
     }
 
+    /* [6.7 사진] 내 사진으로 (API-ME-04). 주소 = ProfileImageStorage가 저장한 "/uploads/profile/…jpg" */
+    public void changeToPhoto(String imageUrl) {
+        this.profileType = ProfileType.PHOTO;
+        this.profileImageUrl = imageUrl;
+    }
+
+    /* [6.7 사진] 내 사진 지우기 (API-ME-05): 호롱이로. 내 사진이 아니면(카카오 사진·호롱이) 그대로 [제안] */
+    public void removePhoto() {
+        if (this.profileType == ProfileType.PHOTO) {
+            this.profileType = ProfileType.HORONGI;
+            this.profileImageUrl = null;
+        }
+    }
+
+    /* 지금 내 사진(PHOTO)의 주소. 아니면 null (파일을 지울지 볼 때) */
+    public String photoUrl() {
+        return this.profileType == ProfileType.PHOTO ? this.profileImageUrl : null;
+    }
+
     public void changeProfileColor(String profileColor) {
         this.profileColor = profileColor;
     }
@@ -206,7 +225,7 @@ public class Member extends BaseTimeEntity {
         this.email = null;
         this.password = null;
         this.providerId = null;
-        this.profileImageUrl = null;      // 내 사진 파일 지우기는 가이드 ②(사진)에서 더해요
+        this.profileImageUrl = null;      // 내 사진 파일은 MeService가 지워요 (가이드 ②)
         this.profileType = ProfileType.HORONGI;
         this.profileColor = null;
         this.nickname = WITHDRAWN_NICKNAME_PREFIX + id;
