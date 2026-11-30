@@ -10,6 +10,7 @@ import { useAuth } from '../../context/AuthContext'
 import { useToast } from '../../context/ToastContext'
 import { getGenreKeywords, getGenres } from '../../api/recommendApi'
 import { getDistricts } from '../../api/districtApi'
+import { getDistrictName } from '../../utils/kakaoMap'
 import {
   getMyLocation,
   isInSeoul,
@@ -145,6 +146,7 @@ export default function RecommendPage() {
   const [location, setLocation] = useState(null) // 내 위치 { lat, lng } (서울 안일 때만)
   const [locating, setLocating] = useState(false)
   const [locationFailed, setLocationFailed] = useState(false)
+  const [districtName, setDistrictName] = useState(null) // 내 위치의 구 이름 ("현재 위치: 마포구", 못 찾으면 null)
 
   const update = (changes) => setPicked((prev) => ({ ...prev, ...changes }))
 
@@ -196,10 +198,15 @@ export default function RecommendPage() {
   const tryLocation = () => {
     setLocating(true)
     setLocationFailed(false)
+    setDistrictName(null)
     getMyLocation()
       .then((loc) => {
         if (isInSeoul(loc)) {
           setLocation(loc)
+          // 위치가 엉뚱하게 잡혔는지 알아챌 수 있게 구 이름도 (못 찾으면 원래 문구 그대로)
+          getDistrictName(loc)
+            .then(setDistrictName)
+            .catch(() => setDistrictName(null))
         } else {
           setLocation(null)
           setLocationFailed(true)
@@ -472,7 +479,13 @@ export default function RecommendPage() {
             extra={
               <p className="flex items-center gap-1 pl-8 text-xs text-[#616161]">
                 <MapPin size={12} aria-hidden="true" />
-                {locating ? '위치 찾는 중…' : location ? '내 위치에서 가까운 도서관으로 찾아요' : ''}
+                {locating
+                  ? '위치 찾는 중…'
+                  : location
+                    ? districtName
+                      ? `현재 위치: ${districtName} · 가까운 도서관으로 찾아요`
+                      : '내 위치에서 가까운 도서관으로 찾아요'
+                    : ''}
               </p>
             }
           >
