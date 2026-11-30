@@ -39,3 +39,14 @@ export const withdraw = () => client.delete('/me')
 // API-ME-02 내 정보 수정 (보낸 칸만 바뀜, 퀴즈 1). 프로필 칸은 본인 확인 10분 안, 넘으면 403 REAUTH_REQUIRED
 // body 예) { gender: 'MALE' } · { nickname, profileType, profileColor }. 응답 = /api/me와 같은 모양 (퀴즈 4)
 export const updateMe = (body) => client.patch('/me', body)
+
+
+// API-ME-04 내 사진 올리기 (본인 확인 10분 안). FormData에 file, Content-Type은 안 적음 (브라우저가 경계까지 적음, 퀴즈 2)
+// 서버가 512 정사각형 jpg로 줄이고 OpenAI로 검사 → 통과하면 프로필이 PHOTO. data = { profile: { type, color, imageUrl } }
+// 오류: 400 IMAGE_INVALID(형식·5MB) / 400 IMAGE_REJECTED(부적절) / 502 EXTERNAL_API_ERROR(검사 못 함) / 403 REAUTH_REQUIRED
+// 검사(약 4초)가 있어서 30초까지 기다림
+export const uploadProfileImage = (file) => {
+  const form = new FormData()
+  form.append('file', file)
+  return client.post('/me/profile-image', form, { timeout: 30000 })
+}

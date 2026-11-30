@@ -4,7 +4,7 @@ import { KAKAO_REAUTH_URL, reauth } from '../../api/authApi'
 import { useAuth } from '../../context/AuthContext'
 import { useToast } from '../../context/ToastContext'
 import useWithdraw from '../../hooks/useWithdraw'
-import { saveReauthPurpose } from '../../utils/reauthPurpose'
+import { saveReauthPassed, saveReauthPurpose } from '../../utils/reauthPurpose'
 import HorongiFigure from '../../components/common/HorongiFigure'
 import PageHeader from '../../components/common/PageHeader'
 
@@ -56,7 +56,11 @@ export default function ReauthPage() {
     setError('')
     setSubmitting(true)
     reauth(password)
-      .then(() => (purpose === 'withdraw' ? withdrawNow() : navigate('/me/edit', { replace: true })))
+      .then(() => {
+        if (purpose === 'withdraw') return withdrawNow()
+        saveReauthPassed(me.id) // 9분 안에 다시 [수정] 누르면 안 물어봄
+        navigate('/me/edit', { replace: true })
+      })
       .catch((err) => {
         if (WRONG_PASSWORD.includes(err.code)) setError('비밀번호가 맞지 않아요.')
         else showToast(err.message)

@@ -1,7 +1,7 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { getDistricts } from '../../api/districtApi'
-import { searchLibraries } from '../../api/libraryApi'
+import { getSearchConditions, searchLibraries } from '../../api/libraryApi'
 import Chip from '../../components/common/Chip'
 import Dropdown from '../../components/common/Dropdown'
 import EmptyState from '../../components/common/EmptyState'
@@ -37,9 +37,14 @@ const TIME_PARAMS = {
 const DAY_OPTIONS = Object.keys(DAY_PARAMS)
 const TIME_OPTIONS = Object.keys(TIME_PARAMS)
 
-// API keyword는 1~50자
-// TODO(AI-01 7.7): 말로 검색 생기면 200자로 되돌리고, 50자 넘거나 문장이면 AI로 보내기 (SB S2 ②)
+// 검색칸 최대 = AI-01 문장 최대 200자 (넘으면 서버가 SENTENCE_TOO_LONG)
+const MAX_INPUT = 200
+// API keyword는 1~50자. 띄어쓰기 없고 50자 이하 = 그냥 키워드, 아니면 문장 → AI (SB S2 ②)
 const MAX_KEYWORD = 50
+const isSentence = (text) => text.length > MAX_KEYWORD || /\s/.test(text)
+
+// 말로 검색이 이 시간 넘으면 "조금만 더 기다려 주세요" (ms)
+const AI_SLOW_MS = 20000
 
 // 한 번에 받는 개수 (서버 기본값과 같음, 11/13 승은)
 const PAGE_SIZE = 20
@@ -86,6 +91,47 @@ function getLocationPermission() {
     .catch(() => 'unknown')
 }
 
+// 배열이든 'A,B' 글자든 null이든 → 배열
+const toList = (value) => (Array.isArray(value) ? value : value ? String(value).split(',') : [])
+
+// 내 주변 켜져 있고 위치 있으면 위치 + 반경 2km 붙이기
+// sort는 안 보내도 서버가 위치 있으면 가까운 순 (위치 없이 DISTANCE 보내면 400)
+function addNearMe(params, nearMe, myLocation) {
+  if (!nearMe || !myLocation) return params
+  return { ...params, lat: myLocation.lat, lng: myLocation.lng, radiusKm: NEAR_ME_RADIUS_KM }
+}
+
+// AI 조건 → API 값 (AI-01 이름이 LIB-01과 같아서 그대로 옮김). [공공도서관만]은 화면 값 유지
+function buildAiParams(conditions, publicOnly) {
+  const params = {}
+  const word = conditions.keyword?.trim()
+  if (word) params.keyword = word
+  if (conditions.district) params.district = conditions.district
+  if (publicOnly) params.type = PUBLIC_TYPES.join(',')
+  const days = toList(conditions.days)
+  if (days.length > 0) params.days = days.join(',')
+  if (conditions.from && conditions.to) {
+    params.from = conditions.from
+    params.to = conditions.to
+  }
+  const quick = toList(conditions.quick)
+  if (quick.length > 0) params.quick = quick.join(',')
+  return params
+}
+
+// AI 요일 → 드롭다운 글자. 딱 맞는 게 없으면 '요일 전체' (검색은 AI 값 그대로, 요약 줄로 알려 줌)
+function findDayLabel(days) {
+  const joined = days.join(',')
+  return DAY_OPTIONS.find((label) => (DAY_PARAMS[label].days ?? '') === joined) ?? DAY_OPTIONS[0]
+}
+
+// AI 시간 → 드롭다운 글자. NIGHT면 '밤 21시 이후', 딱 맞는 게 없으면 '시간 전체' (예: 14:00~17:00)
+function findTimeLabel(from, to, quick) {
+  if (quick.includes('NIGHT')) return '밤 21시 이후'
+  if (!from || !to) return TIME_OPTIONS[0]
+  return TIME_OPTIONS.find((label) => TIME_PARAMS[label].from === from && TIME_PARAMS[label].to === to) ?? TIME_OPTIONS[0]
+}
+
 // 화면 조건 → API에 보낼 값 (안 고른 건 안 보냄)
 function buildSearchParams({ keyword, nowOpen, nearMe, publicOnly, day, time, districtCode }, myLocation) {
   const params = {}
@@ -111,13 +157,7 @@ function buildSearchParams({ keyword, nowOpen, nearMe, publicOnly, day, time, di
   // quick이 여러 개면 쉼표로 이어서 한 번에 (axios 기본은 quick[]=… 모양이라 서버가 못 읽음)
   if (quick.length > 0) params.quick = quick.join(',')
 
-  // 내 주변: 위치 + 반경 2km. sort는 안 보내도 서버가 위치 있으면 가까운 순 (위치 없이 DISTANCE 보내면 400)
-  if (nearMe && myLocation) {
-    params.lat = myLocation.lat
-    params.lng = myLocation.lng
-    params.radiusKm = NEAR_ME_RADIUS_KM
-  }
-  return params
+  return addNearMe(params, nearMe, myLocation)
 }
 
 // 글자 목록 → 드롭다운 모양 (글자가 값이자 이름)
@@ -185,7 +225,15 @@ export default function LibraryListPage() {
     const [locating, setLocating] = useState(false) // [내 주변] 위치 찾는 중 (칩 글자 바꾸고 못 누르게, 11/16)
   const [error, setError] = useState(null)
 
-  const tooLong = keyword.length > MAX_KEYWORD
+  // ── 말로 검색 (AI-01) ──
+  const [aiSummary, setAiSummary] = useState(saved?.aiSummary ?? '') // 결과 위 "말로 찾은 조건: …" (저장됨)
+  const [aiStatus, setAiStatus] = useState(null) // null | 'loading' | 'failed'
+  const [aiSlow, setAiSlow] = useState(false) // 20초 넘었나
+  const aiTokenRef = useRef(0) // 이름표: [그만두기]·새 요청 뒤에 늦게 온 답은 버림
+  const aiSentenceRef = useRef('') // [다시 시도]용
+
+  const tooLong = keyword.length > MAX_INPUT
+  const aiLoading = aiStatus === 'loading'
   const hasMore = results.length < totalCount
 
   // 첫 페이지 받기 ([찾기] / 다시 시도 / 돌아왔을 때)
@@ -214,7 +262,10 @@ export default function LibraryListPage() {
     let ignore = false
 
     const search = (conditions, location) => {
-      const params = buildSearchParams(conditions, location)
+      // 말로 찾은 검색이었으면 그때 AI 조건 그대로 (드롭다운에 없는 시간도 안 잃게)
+      const params = conditions.aiParams
+        ? addNearMe(conditions.aiParams, conditions.nearMe, location)
+        : buildSearchParams(conditions, location)
       setSearchParams(params)
       loadFirstPage(params)
     }
@@ -321,10 +372,104 @@ export default function LibraryListPage() {
       .finally(() => setLocating(false)) // 받든 실패하든 끝나면 원래 글자로
   }
 
+  // 20초 넘으면 안내 한 줄 추가 (setState는 타이머 안에서)
+  useEffect(() => {
+    if (!aiLoading) return
+    const timer = setTimeout(() => setAiSlow(true), AI_SLOW_MS)
+    return () => clearTimeout(timer)
+  }, [aiLoading])
+
+  // AI 답 → 위 칸들 채우고 그 조건으로 바로 검색
+  const applyAiConditions = (conditions, summary) => {
+    const quick = toList(conditions.quick)
+    const nextKeyword = conditions.keyword?.trim() ?? ''
+    const nextDay = findDayLabel(toList(conditions.days))
+    const nextTime = findTimeLabel(conditions.from, conditions.to, quick)
+    const nextNowOpen = quick.includes('OPEN_NOW')
+    const nextDistrict = conditions.district ?? ''
+
+    setKeyword(nextKeyword) // 문장 자리엔 AI가 뽑은 키워드 (없으면 빈칸). 문장 뜻은 요약 줄로
+    setDay(nextDay)
+    setTime(nextTime)
+    setNowOpen(nextNowOpen)
+    setDistrictCode(nextDistrict)
+    setAiStatus(null)
+    setAiSummary(summary)
+
+    const aiParams = buildAiParams(conditions, publicOnly)
+    const params = addNearMe(aiParams, nearMe, myLocation)
+    setSearchParams(params)
+    setSearched(true)
+    setResults([])
+    setError(null)
+    setLoading(true)
+    loadFirstPage(params)
+
+    // 돌아왔을 때도 AI 조건 그대로 다시 검색 (위치는 저장 X)
+    saveSearch({
+      keyword: nextKeyword,
+      nowOpen: nextNowOpen,
+      nearMe,
+      publicOnly,
+      day: nextDay,
+      time: nextTime,
+      districtCode: nextDistrict,
+      searched: true,
+      view,
+      aiParams,
+      aiSummary: summary,
+    })
+    if (nextDistrict) saveLastDistrict(nextDistrict)
+  }
+
+  // 문장 → AI에게 조건 묻기. 기다리는 동안 이전 결과는 그대로 두고 결과 자리만 "찾는 중"
+  const askAi = (sentence) => {
+    aiTokenRef.current += 1
+    const token = aiTokenRef.current
+    aiSentenceRef.current = sentence
+    setAiSlow(false)
+    setAiStatus('loading')
+    getSearchConditions(sentence)
+      .then((data) => {
+        if (token !== aiTokenRef.current) return // 그만뒀거나 새로 물어봄 → 버림
+        applyAiConditions(data.conditions ?? {}, data.summary ?? '')
+      })
+      .catch(() => {
+        if (token !== aiTokenRef.current) return
+        setAiStatus('failed') // AI_FAILED(503)·시간 초과 다 같은 안내
+      })
+  }
+
+  // [그만두기]: 이름표만 바꿔서 늦게 온 답 버림 → 이전 화면으로
+  const handleCancelAi = () => {
+    aiTokenRef.current += 1
+    setAiStatus(null)
+  }
+
   const handleSearch = () => {
-    // 찾는 중·더 보기 중엔 막음 (늦게 온 더 보기 결과가 새 결과 뒤에 붙는 것 방지, #39 리뷰)
-    if (tooLong || loading || loadingMore) return
-    const params = buildSearchParams({ keyword, nowOpen, nearMe, publicOnly, day, time, districtCode }, myLocation)
+    // 찾는 중·더 보기 중·AI 기다리는 중엔 막음 (늦게 온 더 보기 결과가 새 결과 뒤에 붙는 것 방지, #39 리뷰)
+    if (tooLong || loading || loadingMore || aiLoading) return
+
+    const text = keyword.trim()
+    const sentence = text !== '' && isSentence(text)
+
+    // 말로 검색 실패 뒤 검색칸을 안 건드리고 [찾기] = 직접 고른 칸으로 (수빈 리뷰 2)
+    // → 실패한 문장은 지우고 키워드 없이 찾음 (문장을 키워드로 보내면 0건이거나 50자 넘어 400)
+    const dropSentence = aiStatus === 'failed' && sentence
+    if (sentence && !dropSentence) {
+      askAi(text) // 문장(띄어쓰기 있음 또는 50자 넘음)이면 AI로
+      return
+    }
+    const searchKeyword = dropSentence ? '' : keyword
+    if (dropSentence) setKeyword('')
+
+    // 그냥 [찾기] → 말로 검색 흔적 지움
+    setAiStatus(null)
+    setAiSummary('')
+    const params = buildSearchParams(
+      { keyword: searchKeyword, nowOpen, nearMe, publicOnly, day, time, districtCode },
+      myLocation,
+    )
 
     setSearchParams(params)
     setSearched(true)
@@ -334,7 +479,7 @@ export default function LibraryListPage() {
     loadFirstPage(params)
 
     // 조건만 저장 (결과 X, 위치 X)
-    saveSearch({ keyword, nowOpen, nearMe, publicOnly, day, time, districtCode, searched: true, view })
+    saveSearch({ keyword: searchKeyword, nowOpen, nearMe, publicOnly, day, time, districtCode, searched: true, view })
     // 구를 골랐으면 기기에 기억 (다음에 위치 거부일 때 이 구로 채움)
     if (districtCode) saveLastDistrict(districtCode)
   }
@@ -377,6 +522,25 @@ export default function LibraryListPage() {
 
   // 결과 자리: 처음 → 로딩 → 오류 → 0건 → 목록/지도 순서로 먼저 거르기
   const renderResults = () => {
+    // 말로 검색 중 / 실패가 먼저
+    if (aiLoading) {
+      return (
+        <EmptyState
+          message={aiSlow ? '호롱이가 조건을 찾는 중…\n조금만 더 기다려 주세요' : '호롱이가 조건을 찾는 중…'}
+          actionLabel="그만두기"
+          onAction={handleCancelAi}
+        />
+      )
+    }
+    if (aiStatus === 'failed') {
+      return (
+        <EmptyState
+          message={'말로 찾지 못했어요\n위 조건으로 직접 골라 볼까요?'}
+          actionLabel="다시 시도"
+          onAction={() => askAi(aiSentenceRef.current)}
+        />
+      )
+    }
     if (!searched) {
       // ⑥ 처음 화면
       return <EmptyState message={'조건을 고르고 [찾기]를 눌러 주세요\n말로 검색해도 돼요'} />
@@ -443,14 +607,17 @@ export default function LibraryListPage() {
             type="search"
             enterKeyHint="search"
             value={keyword}
-            onChange={(e) => setKeyword(e.target.value)}
+            onChange={(e) => {
+              setKeyword(e.target.value)
+              if (aiStatus === 'failed') setAiStatus(null) // 고쳐 쓰면 새로 시작 (새 문장은 다시 AI로)
+            }}
             placeholder="키워드·구 또는 말로 검색"
             aria-label="도서관 검색"
             className={`h-11 w-full rounded-lg border px-3 text-sm ${
               tooLong ? 'border-[#D32F2F]' : 'border-[#D9D9D9]'
             }`}
           />
-          {tooLong && <p className="mt-1 text-xs text-[#D32F2F]">{MAX_KEYWORD}자 이내로 입력해 주세요.</p>}
+          {tooLong && <p className="mt-1 text-xs text-[#D32F2F]">{MAX_INPUT}자 이내로 입력해 주세요.</p>}
         </div>
 
         {/* ③ 빠른 칩 (type="button"이라 눌러도 찾기 안 됨) */}
@@ -487,17 +654,25 @@ export default function LibraryListPage() {
           <Dropdown label="구" value={districtCode} options={districtOptions} onChange={setDistrictCode} />
         </div>
 
-        {/* ⑤ 찾기 (50자 넘거나 찾는 중·더 보기 중이면 못 누름) */}
+        {/* ⑤ 찾기 (200자 넘거나 찾는 중·더 보기 중·AI 기다리는 중이면 못 누름) */}
         <button
           type="submit"
-          disabled={tooLong || loading || loadingMore}
+          disabled={tooLong || loading || loadingMore || aiLoading}
           className="h-12 rounded-lg bg-[#212121] text-sm font-medium text-white disabled:bg-[#BDBDBD]"
         >
           찾기
         </button>
       </form>
 
-      <section className="px-4">{renderResults()}</section>
+      <section className="px-4">
+        {/* 말로 찾은 결과면 무슨 조건으로 찾았는지 (드롭다운에 없는 시간도 여기서 보임) */}
+        {searched && !aiStatus && aiSummary && (
+          <p className="mb-3 break-keep rounded-lg bg-[#F5F5F5] px-3 py-2 text-xs text-[#616161]">
+            말로 찾은 조건: {aiSummary}
+          </p>
+        )}
+        {renderResults()}
+      </section>
     </div>
   )
 }

@@ -10,7 +10,7 @@ import Skeleton from '../../components/common/Skeleton'
 import { useAuth } from '../../context/AuthContext'
 import { useToast } from '../../context/ToastContext'
 import useWithdraw from '../../hooks/useWithdraw'
-import { takeReauthPurpose } from '../../utils/reauthPurpose'
+import { isReauthFresh, saveReauthPassed, takeReauthPurpose } from '../../utils/reauthPurpose'
 import useInstallPrompt from '../../hooks/useInstallPrompt'
 import { isIOS, isStandalone, promptInstall } from '../../utils/installPrompt'
 
@@ -61,9 +61,10 @@ export default function MyPage() {
     } else if (purpose === 'withdraw') {
       withdrawNow().catch((err) => showToast(err.message))
     } else if (purpose === 'edit') {
+      saveReauthPassed(me.id) // 카카오로 확인 통과
       navigate('/me/edit')
     }
-  }, [searchParams, setSearchParams, showToast, withdrawNow, navigate])
+  }, [searchParams, setSearchParams, showToast, withdrawNow, navigate, me.id])
 
   const [loggingOut, setLoggingOut] = useState(false)
 
@@ -185,7 +186,7 @@ export default function MyPage() {
           </div>
           <button
             type="button"
-            onClick={() => navigate('/me/verify?for=edit')}
+            onClick={() => navigate(isReauthFresh(me.id) ? '/me/edit' : '/me/verify?for=edit')}
             className="mt-3 h-10 w-full rounded-lg border border-[#D9D9D9] text-sm text-[#212121]"
           >
             수정

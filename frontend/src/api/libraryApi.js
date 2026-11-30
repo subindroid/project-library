@@ -12,3 +12,9 @@ export const getLibraryMarkers = (params) => client.get('/libraries/markers', { 
 // API-LIB-04 갈 수 있는 도서관 (마법사 결과 S10-2). params = { days, slots, lat, lng } 또는 { days, slots, districts }
 // days·slots는 둘 다 꼭 (상관없음이면 전부). data = { basis: LOCATION | DISTRICT, libraries: [{ id, name, districtName, distanceKm, matchedSlots, todayHours }] }
 export const getVisitableLibraries = (params) => client.get('/libraries/visitable', { params })
+
+// API-AI-01 말로 검색 (S2 ②). body = { sentence } (200자까지)
+// data = { conditions: { days, from, to, quick, district, keyword }, summary }. 실패하면 503 AI_FAILED
+// AI라 기본 10초로는 모자람 → 35초
+export const getSearchConditions = (sentence) =>
+  client.post('/ai/search-conditions', { sentence }, { timeout: 35000 })
