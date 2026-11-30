@@ -143,7 +143,10 @@ export default function RecommendLoadingPage() {
       찾은 책 보러가기
     </button>
   )
-  const notes = <TimeNotes elapsed={elapsed} canPopular={elapsed >= 40 && !done} onPopular={() => goResult('POPULAR')} />
+  // 결과가 오면 시간 안내(25초 "조금만 더" · 40초 인기 도서)는 다 숨김 → [찾은 책 보러가기]만
+  const notes = done ? null : (
+    <TimeNotes elapsed={elapsed} canPopular={elapsed >= 40} onPopular={() => goResult('POPULAR')} />
+  )
 
   // ── S10-1 호롱이 이야기 ──
   if (view === 'story') {
@@ -164,7 +167,9 @@ export default function RecommendLoadingPage() {
           <div className="flex aspect-[4/3] items-center justify-center rounded-2xl bg-tint">
             <HorongiFigure size={120} />
           </div>
-          <p className="text-base leading-relaxed text-[#212121]">{HORONGI_STORIES[storyIndex ?? 0]}</p>
+          <p className="break-keep text-center text-base leading-relaxed text-[#212121]">
+            {HORONGI_STORIES[storyIndex ?? 0]}
+          </p>
           {goButton}
           {notes}
         </div>
@@ -202,7 +207,6 @@ export default function RecommendLoadingPage() {
           <button
             type="button"
             onClick={openStory}
-            disabled={elapsed < 5}
             className="rounded-lg border border-[#D9D9D9] bg-white py-3 text-sm font-medium text-[#212121] disabled:opacity-40"
           >
             호롱이 이야기 보기
