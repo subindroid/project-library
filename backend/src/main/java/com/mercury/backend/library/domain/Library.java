@@ -223,4 +223,28 @@ public class Library extends BaseTimeEntity {
         this.closedNthRule = closedNthRule;
         this.updatedBy = adminId;
     }
+
+    /*
+     * [8.2] 서울 새 일련번호를 관리자가 승인할 때 새 도서관 만들기 (API-ADM-11 CONFIRM, R4)
+     * 값은 연결표 ext_*·ext_detail(지난 수집 값). 운영시간은 원문만 넣고 해석은 다음 주 수집이 해요
+     * (파서는 sync 패키지에 있어서 library가 부르면 고리가 생김) → 급하면 관리자가 ADM-09로 바로 입력
+     */
+    public static Library createFromSeoul(String name, LibraryType libraryType, District district, String address,
+            String phone, String homepageUrl, BigDecimal lat, BigDecimal lng, String hoursRaw, String closedRaw,
+            Long adminId) {
+        Library l = new Library();
+        l.source = LibrarySource.SEOUL;
+        l.name = name;
+        l.libraryType = libraryType;
+        l.district = district;
+        l.address = address;
+        l.phone = phone;
+        l.homepageUrl = homepageUrl;
+        l.lat = lat;
+        l.lng = lng;
+        l.hoursRaw = hoursRaw;
+        l.closedRaw = closedRaw;
+        l.updatedBy = adminId;
+        return l;
+    }
 }

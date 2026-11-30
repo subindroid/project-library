@@ -145,4 +145,34 @@ public class LibraryCodeLink extends BaseTimeEntity { // 외부 코드 하나 = 
         }
         return a.compareTo(b) == 0;
     }
+
+    /*
+     * [8.2] 관리자 승인 (API-ADM-11 CONFIRM·CHANGE)
+     * library = 붙일 도서관 (CONFIRM이면 원래 후보 또는 새로 만든 도서관, CHANGE면 관리자가 고른 도서관)
+     * manual = true면 사람이 직접 고른 것 → match_method = MANUAL
+     */
+    public void confirm(Library library, boolean manual, Long adminId, LocalDateTime now) {
+        this.library = library;
+        this.status = LinkStatus.CONFIRMED;
+        this.reviewReason = null;
+        if (manual) {
+            this.matchMethod = MatchMethod.MANUAL;
+        }
+        this.confirmedAt = now;
+        this.updatedBy = adminId;
+    }
+
+    /* [8.2] 거절·해제 (REJECT): 연결을 풀고 다시는 수집이 안 봐요(R4). 도서관은 그대로 둠(숨기지 않음) */
+    public void reject(Long adminId) {
+        this.library = null;
+        this.status = LinkStatus.REJECTED;
+        this.reviewReason = null;
+        this.updatedBy = adminId;
+    }
+
+    /* [8.2] 확인만 (ACKNOWLEDGE·APPLY 뒤): 사유만 지움, 연결은 그대로 */
+    public void clearReview(Long adminId) {
+        this.reviewReason = null;
+        this.updatedBy = adminId;
+    }
 }

@@ -45,6 +45,7 @@ public enum ErrorCode {
     SYNC_RUNNING(HttpStatus.CONFLICT, "같은 수집이 이미 실행 중이에요."),
     NOTICE_PUSH_ALREADY_SENT(HttpStatus.CONFLICT, "이미 알림을 보낸 공지예요."),
     SELF_ROLE_CHANGE(HttpStatus.CONFLICT, "자기 자신의 관리자 권한은 바꿀 수 없어요."),
+    CODE_LINK_TAKEN(HttpStatus.CONFLICT, "이 도서관에는 같은 출처 코드가 이미 연결돼 있어요."), // [8.2] ADM-11, UQ(library_id, source)
 
     // 423
     LOGIN_LOCKED(HttpStatus.LOCKED, "5분 뒤에 다시 시도해 주세요."), // 이메일 로그인 5번 연속 틀려서 잠김(NFR-08)
