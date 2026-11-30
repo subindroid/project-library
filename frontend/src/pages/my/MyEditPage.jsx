@@ -4,6 +4,7 @@ import { checkNickname, updateMe, uploadProfileImage } from '../../api/authApi'
 import { useAuth } from '../../context/AuthContext'
 import { useToast } from '../../context/ToastContext'
 import { prepareProfileImage } from '../../utils/prepareProfileImage'
+import { clearReauthPassed } from '../../utils/reauthPurpose'
 import Dropdown from '../../components/common/Dropdown'
 import PageHeader from '../../components/common/PageHeader'
 import Popup from '../../components/common/Popup'
@@ -158,16 +159,19 @@ export default function MyEditPage() {
   const handleSave = async () => {
     setSaving(true)
     try {
-      let profile = null
-      if (photoPending) ({ profile } = await uploadProfileImage(pendingPhoto.file))
-      let newMe = null
-      if (Object.keys(body).length > 0) newMe = await updateMe(body)
-      setMe(newMe ?? { ...me, profile }) // newMe에는 서버의 새 프로필(사진 포함)까지 들어 있음
+      if (photoPending) {
+        const { profile } = await uploadProfileImage(pendingPhoto.file)
+        // 사진은 이제 서버에 바뀜 → 화면도 바로 반영 (뒤의 ME-02가 실패해도, 다시 [저장]하면 사진은 안 올리고 남은 칸만, 수빈 리뷰 제안3)
+        setMe({ ...me, profile })
+        setPendingPhoto(null)
+      }
+      if (Object.keys(body).length > 0) setMe(await updateMe(body)) // 서버의 새 정보(사진 포함)
       showToast('저장했어요')
       navigate('/me', { replace: true })
     } catch (err) {
       setSaving(false)
       if (err.code === 'REAUTH_REQUIRED') {
+        clearReauthPassed() // 화면 기록도 지움 (다음 [수정] 때 확인 화면으로)
         showToast(err.message) // 본인 확인 10분이 지남 → 다시 확인
         navigate('/me/verify?for=edit', { replace: true })
       } else if (err.code === 'IMAGE_REJECTED') {

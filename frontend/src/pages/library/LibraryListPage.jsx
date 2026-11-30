@@ -450,17 +450,26 @@ export default function LibraryListPage() {
     // 찾는 중·더 보기 중·AI 기다리는 중엔 막음 (늦게 온 더 보기 결과가 새 결과 뒤에 붙는 것 방지, #39 리뷰)
     if (tooLong || loading || loadingMore || aiLoading) return
 
-    // 문장(띄어쓰기 있음 또는 50자 넘음)이면 AI로
     const text = keyword.trim()
-    if (text && isSentence(text)) {
-      askAi(text)
+    const sentence = text !== '' && isSentence(text)
+
+    // 말로 검색 실패 뒤 검색칸을 안 건드리고 [찾기] = 직접 고른 칸으로 (수빈 리뷰 2)
+    // → 실패한 문장은 지우고 키워드 없이 찾음 (문장을 키워드로 보내면 0건이거나 50자 넘어 400)
+    const dropSentence = aiStatus === 'failed' && sentence
+    if (sentence && !dropSentence) {
+      askAi(text) // 문장(띄어쓰기 있음 또는 50자 넘음)이면 AI로
       return
     }
+    const searchKeyword = dropSentence ? '' : keyword
+    if (dropSentence) setKeyword('')
 
     // 그냥 [찾기] → 말로 검색 흔적 지움
     setAiStatus(null)
     setAiSummary('')
-    const params = buildSearchParams({ keyword, nowOpen, nearMe, publicOnly, day, time, districtCode }, myLocation)
+    const params = buildSearchParams(
+      { keyword: searchKeyword, nowOpen, nearMe, publicOnly, day, time, districtCode },
+      myLocation,
+    )
 
     setSearchParams(params)
     setSearched(true)
@@ -470,7 +479,7 @@ export default function LibraryListPage() {
     loadFirstPage(params)
 
     // 조건만 저장 (결과 X, 위치 X)
-    saveSearch({ keyword, nowOpen, nearMe, publicOnly, day, time, districtCode, searched: true, view })
+    saveSearch({ keyword: searchKeyword, nowOpen, nearMe, publicOnly, day, time, districtCode, searched: true, view })
     // 구를 골랐으면 기기에 기억 (다음에 위치 거부일 때 이 구로 채움)
     if (districtCode) saveLastDistrict(districtCode)
   }
@@ -598,7 +607,10 @@ export default function LibraryListPage() {
             type="search"
             enterKeyHint="search"
             value={keyword}
-            onChange={(e) => setKeyword(e.target.value)}
+            onChange={(e) => {
+              setKeyword(e.target.value)
+              if (aiStatus === 'failed') setAiStatus(null) // 고쳐 쓰면 새로 시작 (새 문장은 다시 AI로)
+            }}
             placeholder="키워드·구 또는 말로 검색"
             aria-label="도서관 검색"
             className={`h-11 w-full rounded-lg border px-3 text-sm ${
