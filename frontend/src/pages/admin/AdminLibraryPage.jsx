@@ -6,6 +6,7 @@ import { useToast } from '../../context/ToastContext'
 import Dropdown from '../../components/common/Dropdown'
 import Popup from '../../components/common/Popup'
 import LibraryEditPanel from '../../components/admin/LibraryEditPanel'
+import LibraryCreatePanel from '../../components/admin/LibraryCreatePanel'
 
 // A2 도서관 관리 (관리자)
 // 1단계: 목록 · 검색(이름 · 구 · 종류 · 파싱 실패만) · 숨김 / 다시 보이기 (ADM-05 · ADM-08)
@@ -41,7 +42,8 @@ export default function AdminLibraryPage() {
   const [result, setResult] = useState({ key: null, data: null, failed: false })
   const [target, setTarget] = useState(null) // 숨김 / 다시 보이기 팝업에 띄울 도서관
   const [saving, setSaving] = useState(false)
-    const [editingId, setEditingId] = useState(null) // 상세 칸에 연 도서관 id
+  const [editingId, setEditingId] = useState(null) // 상세 칸에 연 도서관 id
+  const [creating, setCreating] = useState(false) // 도서관 추가 칸 열림 (상세 칸과 같은 자리, 하나만)
 
   // 이름표: 조건이 바뀌면 이름표도 바뀜 → 결과 이름표와 다르면 "불러오는 중" (A4와 같은 방법)
   const requestKey = `${query.keyword}|${query.districtCode}|${query.type}|${query.parseFail}|${query.page}|${retry}`
@@ -100,6 +102,14 @@ export default function AdminLibraryPage() {
       ...prev,
       data: { ...prev.data, items: prev.data.items.map((l) => (l.id === updated.id ? { ...l, ...updated } : l)) },
     }))
+  
+    
+  // 등록 성공: 추가 칸 닫고 → 목록 새로 → 새 도서관 상세 칸 열기 (운영시간 넣으라고, 퀴즈 3)
+  const handleCreated = (created) => {
+    setCreating(false)
+    setEditingId(created.id)
+    setRetry((n) => n + 1)
+  }
 
   // 숨김 / 다시 보이기: 지우지 않고 active만 바꿈 (즐겨찾기 지킴, 퀴즈 2)
   const handleConfirm = () => {
@@ -154,7 +164,16 @@ export default function AdminLibraryPage() {
           <div className="w-36">
             <Dropdown label="운영시간" value={query.parseFail} options={PARSE_OPTIONS} onChange={changeFilter('parseFail')} />
           </div>
-          {/* TODO(4단계): + 도서관 추가 */}
+          <button
+            type="button"
+            onClick={() => {
+              setEditingId(null)
+              setCreating(true)
+            }}
+            className="ml-auto h-10 rounded-lg border border-[#212121] px-4 text-sm"
+          >
+            + 도서관 추가
+          </button>
         </div>
 
         {result.failed && !loading ? (
@@ -206,7 +225,10 @@ export default function AdminLibraryPage() {
                     <td className="px-3 py-3 text-right">
                       <button
                         type="button"
-                        onClick={() => setEditingId(library.id)}
+                        onClick={() => {
+                          setCreating(false)
+                          setEditingId(library.id)
+                        }}
                         className="mr-1 rounded-md border border-[#D9D9D9] px-3 py-1 text-xs text-[#212121]"
                       >
                         수정
@@ -256,13 +278,17 @@ export default function AdminLibraryPage() {
         )}
       </section>
 
-      {editingId != null && (
-        <LibraryEditPanel
-          key={editingId}
-          libraryId={editingId}
-          onClose={() => setEditingId(null)}
-          onSaved={applyUpdated}
-        />
+      {creating ? (
+        <LibraryCreatePanel districts={districts} onClose={() => setCreating(false)} onCreated={handleCreated} />
+      ) : (
+        editingId != null && (
+          <LibraryEditPanel
+            key={editingId}
+            libraryId={editingId}
+            onClose={() => setEditingId(null)}
+            onSaved={applyUpdated}
+          />
+        )
       )}
       </div>
       
