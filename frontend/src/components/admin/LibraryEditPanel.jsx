@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { X } from 'lucide-react'
 import { geocodeAddress, getAdminLibrary, updateAdminLibrary } from '../../api/adminApi'
 import { useToast } from '../../context/ToastContext'
+import LibraryHoursEditor from './LibraryHoursEditor'
 
 // A2 상세 칸 (ADM-06 보기 · ADM-08 수정 · ADM-18 좌표 찾기)
 // 부르는 쪽이 key={도서관 id}를 줌 → 다른 도서관을 누르면 칸이 새로 만들어지고, 늦게 온 앞 도서관 응답은 버림 (퀴즈 4)
@@ -112,6 +113,12 @@ export default function LibraryEditPanel({ libraryId, onClose, onSaved }) {
     setGeo({ loading: false, items: null })
   }
 
+    // 운영시간 저장 뒤: 상세 값만 바꿈 (위 입력칸은 안 건드림 → 고치던 이름 등이 안 날아감) + 표 줄도
+  const handleHoursSaved = (updated) => {
+    setResult((prev) => ({ ...prev, data: updated }))
+    onSaved(updated)
+  }
+
   const handleSave = () => {
     if (error) {
       showToast(error)
@@ -219,6 +226,8 @@ export default function LibraryEditPanel({ libraryId, onClose, onSaved }) {
           {/* 운영시간 원문 (보기만, 3단계에서 직접 입력) */}
           <p className={labelClass}>운영시간 원문</p>
           <p className="mt-1 text-xs break-all whitespace-pre-line text-[#424242]">{library.hoursRaw || '-'}</p>
+          
+          <LibraryHoursEditor library={library} onSaved={handleHoursSaved} />
 
           <button
             type="button"
@@ -226,7 +235,7 @@ export default function LibraryEditPanel({ libraryId, onClose, onSaved }) {
             disabled={!dirty || saving}
             className="mt-5 h-10 w-full rounded-lg bg-[#212121] text-sm text-white disabled:bg-[#BDBDBD]"
           >
-            {saving ? '저장하는 중…' : '저장'}
+            {saving ? '저장하는 중…' : '기본 정보 저장'}
           </button>
         </>
       )}
