@@ -40,7 +40,8 @@ export default function AdminLayout() {
         setMe(null)
         navigate('/', { replace: true })
       })
-      
+  }
+
   const toggleSidebar = () => {
     const next = !sidebarOpen
     setSidebarOpen(next)
@@ -49,7 +50,6 @@ export default function AdminLayout() {
     } catch {
       // 못 쓰면 다음에 다시 열린 채로 시작할 뿐
     }
-  }
   }
 
   return (
