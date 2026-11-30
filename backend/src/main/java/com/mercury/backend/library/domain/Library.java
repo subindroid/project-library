@@ -183,4 +183,44 @@ public class Library extends BaseTimeEntity {
     private static String blankToNull(String s) {
         return s.isBlank() ? null : s.strip();
     }
+
+    /*
+     * [8.2] 관리자가 직접 추가 (API-ADM-07). source = MANUAL → 서울 수집이 안 건드려요 (규칙 M1)
+     * 운영시간은 아직 없음(hours_parse_ok = FALSE) → ADM-09로 넣으면 필터에 들어가요
+     */
+    public static Library createManual(String name, LibraryType libraryType, District district, String address,
+            String phone, String homepageUrl, BigDecimal lat, BigDecimal lng, LendingType lendingType,
+            String notice, Long adminId) {
+        Library l = new Library();
+        l.source = LibrarySource.MANUAL;
+        l.name = name;
+        l.libraryType = libraryType;
+        l.district = district;
+        l.address = address;
+        l.phone = phone == null ? null : blankToNull(phone);
+        l.homepageUrl = homepageUrl == null ? null : blankToNull(homepageUrl);
+        l.lat = lat;
+        l.lng = lng;
+        if (lendingType != null) {
+            l.lendingType = lendingType;      // 안 보내면 처음 값 LENDABLE 그대로
+        }
+        l.notice = notice == null ? null : blankToNull(notice);
+        l.updatedBy = adminId;
+        return l;
+    }
+
+    /*
+     * [8.2] 관리자가 운영시간·휴관일을 직접 넣음 (API-ADM-09)
+     * hours_manual = TRUE → 서울 수집이 파싱 칸·library_hours를 안 덮어씀 (규칙 1-1 조건부)
+     * hours_parse_ok = TRUE → 운영시간 필터에 들어감. hours_raw(원문)는 그대로 둠
+     * library_hours 줄은 서비스가 따로 지우고 새로 넣어요
+     */
+    public void applyManualHours(String closedWeekdays, Boolean closedOnHoliday, String closedNthRule, Long adminId) {
+        this.hoursManual = true;
+        this.hoursParseOk = true;
+        this.closedWeekdays = closedWeekdays;
+        this.closedOnHoliday = closedOnHoliday;
+        this.closedNthRule = closedNthRule;
+        this.updatedBy = adminId;
+    }
 }
