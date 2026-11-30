@@ -14,6 +14,7 @@ import com.mercury.backend.global.exception.ErrorCode;
 import com.mercury.backend.library.domain.District;
 import com.mercury.backend.library.domain.Library;
 import com.mercury.backend.library.domain.LibraryHours;
+import com.mercury.backend.library.domain.LibraryStatus;
 import com.mercury.backend.library.domain.LibraryType;
 import com.mercury.backend.library.dto.HoursData;
 import com.mercury.backend.library.dto.LibraryAdminView;
@@ -174,5 +175,11 @@ public class LibraryAdminService {
 
     static BusinessException invalid(String field) {
         return new BusinessException(ErrorCode.INVALID_INPUT, Map.of("field", field));
+    }
+
+    /* [6단계] 대시보드 "파싱 실패" 수 */
+    @Transactional(readOnly = true)
+    public long countParseFail() {
+        return libraryRepository.countByActiveTrueAndHoursParseOkFalseAndStatus(LibraryStatus.OPEN);
     }
 }

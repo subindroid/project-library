@@ -2,6 +2,7 @@ package com.mercury.backend.sync.service;
 
 import java.time.Clock;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
@@ -66,5 +67,15 @@ public class SyncLogQueryService {
 
     private static BusinessException invalid(String field) {
         return new BusinessException(ErrorCode.INVALID_INPUT, Map.of("field", field));
+    }
+
+    /* [6단계] 종류마다 가장 최근 기록 하나 (대시보드 API-ADM-01). 한 번도 안 돈 종류는 빠짐 */
+    @Transactional(readOnly = true)
+    public List<DataSyncLog> latestByType() {
+        List<DataSyncLog> result = new ArrayList<>();
+        for (SyncType type : SyncType.values()) {
+            logRepository.findFirstBySyncTypeOrderByStartedAtDesc(type).ifPresent(result::add);
+        }
+        return result;
     }
 }

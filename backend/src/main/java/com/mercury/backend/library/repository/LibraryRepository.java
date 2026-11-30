@@ -12,6 +12,7 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
 import com.mercury.backend.library.domain.Library;
+import com.mercury.backend.library.domain.LibraryStatus;
 import com.mercury.backend.library.domain.LibraryType;
 
 public interface LibraryRepository extends JpaRepository<Library, Long> {
@@ -54,4 +55,7 @@ public interface LibraryRepository extends JpaRepository<Library, Long> {
     Page<Library> adminSearch(@Param("keyword") String keyword, @Param("districtCode") String districtCode,
             @Param("type") LibraryType type, @Param("active") Boolean active, @Param("parseFail") boolean parseFail,
             Pageable pageable);
+
+    // [8.2] 대시보드 "파싱 실패" 수: 보이는 + 운영 중 + 운영시간 해석 실패 (목록 ?parseFail=true&active=true 와 같은 기준)
+    long countByActiveTrueAndHoursParseOkFalseAndStatus(LibraryStatus status);
 }
