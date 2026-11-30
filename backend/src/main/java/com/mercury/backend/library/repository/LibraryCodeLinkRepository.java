@@ -54,4 +54,12 @@ public interface LibraryCodeLinkRepository extends JpaRepository<LibraryCodeLink
 
     // [8.2] 이 도서관에 같은 출처의 다른 줄이 이미 붙어 있나 (UQ(library_id, source) 미리 확인)
     boolean existsByLibraryIdAndSourceAndIdNot(Long libraryId, ExternalSource source, Long id);
+
+    // [8.2] 대시보드 "코드 연결 확인 필요" 수 (findNeedReview와 같은 기준)
+    @Query("""
+            select count(c) from LibraryCodeLink c
+            where c.status <> com.mercury.backend.library.domain.LinkStatus.REJECTED
+              and (c.status = com.mercury.backend.library.domain.LinkStatus.SUGGESTED or c.reviewReason is not null)
+            """)
+    long countNeedReview();
 }

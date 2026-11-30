@@ -1,6 +1,7 @@
 package com.mercury.backend.usage.repository;
 
 import java.time.LocalDate;
+import java.util.List;
 import java.util.Optional;
 
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -27,4 +28,7 @@ public interface ApiUsageDailyRepository extends JpaRepository<ApiUsageDaily, Lo
             """, nativeQuery = true)
     int increase(@Param("apiName") String apiName, @Param("usageDate") LocalDate usageDate,
             @Param("dailyLimit") Integer dailyLimit);
+
+    // [8.2] 그날 줄 전부 (관리자 대시보드 API-ADM-01)
+    List<ApiUsageDaily> findByUsageDateOrderByApiNameAsc(LocalDate usageDate);
 }

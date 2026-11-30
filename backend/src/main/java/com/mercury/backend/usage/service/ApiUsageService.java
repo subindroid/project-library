@@ -4,6 +4,7 @@ import java.time.Clock;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.EnumMap;
+import java.util.List;
 import java.util.Map;
 
 import org.springframework.beans.factory.annotation.Value;
@@ -57,5 +58,11 @@ public class ApiUsageService {
         }
         repository.increase(apiName.name(), today, limit);
         return true;
+    }
+
+    /* [8.2] 오늘 외부 API 줄 전부 (관리자 대시보드 API-ADM-01). 아직 한 번도 안 부른 API는 줄이 없어요 */
+    @Transactional(readOnly = true)
+    public List<ApiUsageDaily> today() {
+        return repository.findByUsageDateOrderByApiNameAsc(LocalDate.now(clock));
     }
 }

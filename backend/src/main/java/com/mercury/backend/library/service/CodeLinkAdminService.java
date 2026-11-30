@@ -196,4 +196,10 @@ public class CodeLinkAdminService {
     private static BusinessException invalid(String field) {
         return new BusinessException(ErrorCode.INVALID_INPUT, Map.of("field", field));
     }
+
+    /* [6단계] 대시보드 "코드 연결 확인 필요" 수 */
+    @Transactional(readOnly = true)
+    public long countNeedReview() {
+        return codeLinkRepository.countNeedReview();
+    }
 }

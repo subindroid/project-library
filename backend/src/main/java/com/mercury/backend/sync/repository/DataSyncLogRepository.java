@@ -35,4 +35,7 @@ public interface DataSyncLogRepository extends JpaRepository<DataSyncLog, Long> 
             """)
     Page<DataSyncLog> searchSince(@Param("from") LocalDateTime from, @Param("type") SyncType type,
             @Param("status") SyncStatus status, Pageable pageable);
+
+    // [8.2] 이 종류의 가장 최근 기록 하나 (대시보드 "마지막 수집", 성공·실패 상관없이)
+    Optional<DataSyncLog> findFirstBySyncTypeOrderByStartedAtDesc(SyncType syncType);
 }

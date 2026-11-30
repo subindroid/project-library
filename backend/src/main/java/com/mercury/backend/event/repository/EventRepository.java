@@ -62,4 +62,9 @@ public interface EventRepository extends JpaRepository<Event, Long> {
     // [8.2] 관리자 보정 (API-ADM-13): 숨긴 행사도 고칠 수 있어야 해서 hidden 조건 없음
     @EntityGraph(attributePaths = "library")
     Optional<Event> findWithLibraryById(Long id);
+
+    // [8.2] 대시보드: 안 숨겼고 안 끝난 행사 중 미매칭 수 / 요금 빈칸 수
+    long countByHiddenFalseAndEndDateGreaterThanEqualAndMatchStatus(LocalDate today, MatchStatus matchStatus);
+
+    long countByHiddenFalseAndEndDateGreaterThanEqualAndFreeIsNull(LocalDate today);
 }

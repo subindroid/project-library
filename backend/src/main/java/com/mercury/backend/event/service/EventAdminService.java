@@ -102,4 +102,17 @@ public class EventAdminService {
     private static BusinessException invalid(String field) {
         return new BusinessException(ErrorCode.INVALID_INPUT, Map.of("field", field));
     }
+
+    /* [6단계] 대시보드: 안 끝난 행사 중 미매칭 수 */
+    @Transactional(readOnly = true)
+    public long countUnmatched() {
+        return eventRepository.countByHiddenFalseAndEndDateGreaterThanEqualAndMatchStatus(LocalDate.now(clock),
+                MatchStatus.UNMATCHED);
+    }
+
+    /* [6단계] 대시보드: 안 끝난 행사 중 요금 빈칸 수 */
+    @Transactional(readOnly = true)
+    public long countFeeUnknown() {
+        return eventRepository.countByHiddenFalseAndEndDateGreaterThanEqualAndFreeIsNull(LocalDate.now(clock));
+    }
 }
