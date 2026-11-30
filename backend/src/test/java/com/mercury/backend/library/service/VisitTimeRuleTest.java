@@ -47,7 +47,7 @@ class VisitTimeRuleTest {
 
     @Test
     void 자정_마감_23시59분59초는_24시로_봄() {
-        List<LibraryHours> hours = List.of(hours(7, "20:00", "23:59:59"));       // 일 20~24시: 저녁 시간대와 2시간 겹침
+        List<LibraryHours> hours = List.of(hours(7, "19:00", "23:59:59"));       // 일 19~24시: 저녁 18~21과 2시간 겹침
         assertThat(VisitTimeRule.matchedSlots(hours, choice("SUN", "EVENING"))).containsExactly("SUN_EVENING");
     }
 
