@@ -18,7 +18,6 @@ import java.util.Optional;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
-import org.springframework.jdbc.core.JdbcOperations;
 import org.springframework.test.util.ReflectionTestUtils;
 
 import com.mercury.backend.global.exception.ErrorCode;
@@ -30,11 +29,12 @@ import com.mercury.backend.member.domain.Provider;
 import com.mercury.backend.member.domain.Role;
 import com.mercury.backend.member.repository.FavoriteLibraryRepository;
 import com.mercury.backend.member.repository.MemberRepository;
+import com.mercury.backend.notification.repository.PushSubscriptionRepository;
 import com.mercury.backend.notification.service.PushSubscriptionService;
 
 /*
  * [6.7] API-ME-03 탈퇴 (ERD v9 4-1 탈퇴 처리 표 그대로인지)
- * 가짜는 인터페이스 3개: MemberRepository, FavoriteLibraryRepository, JdbcOperations
+ * 가짜는 인터페이스 3개: MemberRepository, FavoriteLibraryRepository, PushSubscriptionRepository ([7.5] JdbcOperations에서 바뀜)
  */
 class MeServiceWithdrawTest {
 
@@ -48,10 +48,10 @@ class MeServiceWithdrawTest {
     private final MemberRepository memberRepository = mock(MemberRepository.class);
     private final FavoriteLibraryRepository favoriteRepository = mock(FavoriteLibraryRepository.class);
     private final ProfileImageStorage storage = new ProfileImageStorage(uploadDir.toString());
-    private final JdbcOperations jdbc = mock(JdbcOperations.class);
+    private final PushSubscriptionRepository pushRepository = mock(PushSubscriptionRepository.class);
     private final Clock clock = Clock.fixed(ZonedDateTime.of(NOW, SEOUL).toInstant(), SEOUL);
     private final MeService service = new MeService(memberRepository, null,
-            favoriteRepository, new PushSubscriptionService(jdbc), clock, storage);
+            favoriteRepository, new PushSubscriptionService(pushRepository), clock, storage);
 
     private Member kakaoMember() {
         Member m = Member.createKakao("12345", "http://k.kakaocdn.net/p.jpg", "카카오호롱이",
@@ -108,7 +108,7 @@ class MeServiceWithdrawTest {
         service.withdraw(ME);
 
         verify(favoriteRepository).deleteAllByMemberId(ME);
-        verify(jdbc).update("DELETE FROM push_subscription WHERE member_id = ?", ME);
+        verify(pushRepository).deleteAllByMemberId(ME);
     }
 
     @Test
