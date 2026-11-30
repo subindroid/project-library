@@ -1,6 +1,7 @@
 package com.mercury.backend.event.repository;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
@@ -67,4 +68,18 @@ public interface EventRepository extends JpaRepository<Event, Long> {
     long countByHiddenFalseAndEndDateGreaterThanEqualAndMatchStatus(LocalDate today, MatchStatus matchStatus);
 
     long countByHiddenFalseAndEndDateGreaterThanEqualAndFreeIsNull(LocalDate today);
+
+    /*
+     * [7.5] NOTI-01 알릴 새 행사: 아직 안 알렸고(notified_at NULL), 도서관에 연결됐고(MATCHED),
+     * 안 숨겼고, 안 끝난 행사 + 도서관 (도서관 이름을 알림 제목에 써서 같이 읽음)
+     * 첫 수집 때 들어온 행사는 수집이 이미 notified_at을 채워서 여기 안 나와요 (ERD 4-9)
+     */
+    @EntityGraph(attributePaths = "library")
+    List<Event> findByNotifiedAtIsNullAndMatchStatusAndHiddenFalseAndEndDateGreaterThanEqual(
+            MatchStatus matchStatus, LocalDate today);
+
+    // [7.5] 알렸다고 표시 (다음 날 또 안 가게). 이미 표시된 행은 안 건드림
+    @Modifying
+    @Query("update Event e set e.notifiedAt = :now where e.id in :ids and e.notifiedAt is null")
+    int markNotified(@Param("ids") Collection<Long> ids, @Param("now") LocalDateTime now);
 }
