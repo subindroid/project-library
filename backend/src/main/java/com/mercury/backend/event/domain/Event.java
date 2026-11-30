@@ -137,4 +137,44 @@ public class Event {
         return new EventValues(title, placeRaw, lat, lng, startDate, endDate, timeRaw, target, free, feeRaw,
                 category, programText, linkUrl, imageUrl);
     }
+
+    /*
+     * [8.2] 관리자 보정 (API-ADM-13). 서비스가 "보낸 칸"만 골라서 불러요
+     * 도서관·제목·시간·요금 = 수집이 덮어쓰는 칸 → 고치면 manual_override = TRUE (수집이 이 행사를 건너뜀, E8)
+     * 대상·숨김 = 원래 수집이 안 건드리는 칸 → manual_override는 안 켬 [제안]
+     */
+    public void correctLibrary(Library library) {
+        this.library = library;
+        this.matchStatus = library == null ? MatchStatus.UNMATCHED : MatchStatus.MATCHED;   // 연결 풀면 '미매칭'으로
+        this.manualOverride = true;
+    }
+
+    public void correctTitle(String title) {
+        this.title = title;
+        this.manualOverride = true;
+    }
+
+    public void correctTimeRaw(String timeRaw) {
+        this.timeRaw = timeRaw;
+        this.manualOverride = true;
+    }
+
+    public void correctFree(Boolean free) {
+        this.free = free;                       // null = 다시 '확인 필요'
+        this.manualOverride = true;
+    }
+
+    public void changeTargetGroup(TargetGroup targetGroup) {
+        this.targetGroup = targetGroup;         // null = 규칙으로 계산 (effectiveTargetGroup)
+    }
+
+    public void changeHidden(boolean hidden) {
+        this.hidden = hidden;
+    }
+
+    /* 누가 언제 고쳤나 (event 표는 BaseTimeEntity가 아니라 손으로 적어요) */
+    public void touchByAdmin(Long adminId, LocalDateTime now) {
+        this.updatedBy = adminId;
+        this.updatedAt = now;
+    }
 }

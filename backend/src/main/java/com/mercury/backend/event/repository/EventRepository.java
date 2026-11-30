@@ -5,6 +5,8 @@ import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
@@ -12,6 +14,7 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
 import com.mercury.backend.event.domain.Event;
+import com.mercury.backend.event.domain.MatchStatus;
 
 public interface EventRepository extends JpaRepository<Event, Long> {
 
@@ -30,4 +33,33 @@ public interface EventRepository extends JpaRepository<Event, Long> {
     // [6.3] 상세 EVT-02 (끝난 행사도 열림, 숨긴 행사는 없음 취급)
     @EntityGraph(attributePaths = "library")
     Optional<Event> findByIdAndHiddenFalse(Long id);
+
+    /*
+     * [8.2] 관리자 행사 목록 (API-ADM-12): 숨긴 행사·끝난 행사도 나옴. 조건이 null이면 그 조건은 안 씀
+     *  keyword = 제목 또는 장소 원문 일부 / feeUnknown = true면 요금 빈칸(free IS NULL)만
+     *  from·to = 그 기간과 겹치는 행사 (끝나는 날 >= from, 시작일 <= to)
+     * 시작일 늦은 것부터 (새 행사가 위)
+     */
+    @EntityGraph(attributePaths = "library")
+    @Query("""
+            select e from Event e
+            where (:keyword is null
+                   or e.title like concat('%', :keyword, '%')
+                   or e.placeRaw like concat('%', :keyword, '%'))
+              and (:matchStatus is null or e.matchStatus = :matchStatus)
+              and (:feeUnknown = false or e.free is null)
+              and (:libraryId is null or e.library.id = :libraryId)
+              and (cast(:from as LocalDate) is null or e.endDate >= :from)
+              and (cast(:to as LocalDate) is null or e.startDate <= :to)
+              and (:hidden is null or e.hidden = :hidden)
+            order by e.startDate desc, e.id desc
+            """)
+    Page<Event> adminSearch(@Param("keyword") String keyword, @Param("matchStatus") MatchStatus matchStatus,
+            @Param("feeUnknown") boolean feeUnknown, @Param("libraryId") Long libraryId,
+            @Param("from") LocalDate from, @Param("to") LocalDate to, @Param("hidden") Boolean hidden,
+            Pageable pageable);
+
+    // [8.2] 관리자 보정 (API-ADM-13): 숨긴 행사도 고칠 수 있어야 해서 hidden 조건 없음
+    @EntityGraph(attributePaths = "library")
+    Optional<Event> findWithLibraryById(Long id);
 }
