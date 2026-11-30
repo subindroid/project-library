@@ -28,7 +28,8 @@ const LEAVES = [
 ]
 
 // S00 스플래시: 앱 켤 때 화면 전체를 덮는 덮개. 로딩이 끝났으면 탭하면 바로 걷힘
-export default function Splash({ slow, onClose }) {
+// leaving = 걷히는 중 → 0.5초 동안 서서히 투명해짐 (App이 끝나면 뺌, 수빈 제안: 밤에 확 밝아지지 않게)
+export default function Splash({ slow, onClose, leaving = false }) {
     // 시간대·창 크기는 처음 뜰 때 한 번만 계산해서 기억 (다시 그려도 안 바뀜)
   const [slot] = useState(() => getTimeSlot(new Date().getHours()))
   const [size] = useState(() => {
@@ -45,8 +46,11 @@ export default function Splash({ slow, onClose }) {
     <button
       type="button"
       onClick={onClose}
-      className="fixed inset-0 z-50 flex flex-col items-center justify-center gap-3"
+      className={`fixed inset-0 z-50 flex flex-col items-center justify-center gap-3 transition-opacity duration-500 ${
+        leaving ? 'pointer-events-none opacity-0' : 'opacity-100'
+      }`}
       style={{ backgroundColor: BG_COLORS[slot] }}
+      aria-hidden={leaving}
     >
       <div className="relative" style={{ width: size, height: size }}>
         <div className="splash-canvas" style={{ transform: `scale(${scale}) translate(-237px, -100px)` }}>

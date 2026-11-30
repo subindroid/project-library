@@ -30,7 +30,9 @@ public class ReauthService {
      * 이메일 회원: 비밀번호가 맞나
      * - 비로그인 → 401 LOGIN_REQUIRED
      * - 카카오 회원이 이걸 부름 → 400 INVALID_INPUT {field: provider} (카카오는 카카오 로그인으로 확인)
-     * - 비밀번호 틀림 → 401 LOGIN_FAILED. 로그인 잠금 횟수에는 안 넣어요 [제안: API v2 AUTH-09]
+     * - 비밀번호 틀림 → 400 PASSWORD_MISMATCH "비밀번호가 맞지 않아요." (11/9 결정 로그, #15)
+     *   401이 아닌 이유: 이미 로그인한 사람이라 화면의 401 처리(로그인 팝업)에 걸리면 안 돼서
+     *   로그인 잠금 횟수에는 안 넣어요 [제안: API v2 AUTH-09]
      */
     public void checkPassword(Long memberId, String rawPassword) {
         Member member = activeMember(memberId);
@@ -39,7 +41,7 @@ public class ReauthService {
         }
         // matches(입력한 글자, DB의 해시): 입력을 같은 방식으로 해시해서 비교해 줌 (해시를 풀지는 않음)
         if (!passwordEncoder.matches(rawPassword, member.getPassword())) {
-            throw new BusinessException(ErrorCode.LOGIN_FAILED);
+            throw new BusinessException(ErrorCode.PASSWORD_MISMATCH);
         }
     }
 

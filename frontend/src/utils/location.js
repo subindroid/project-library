@@ -38,3 +38,24 @@ export function saveLastDistrict(code) {
     // 저장 못 하는 브라우저면 넘어감
   }
 }
+
+// 추천 마법사 5/5 '어디서' 지난번 답 ('NEAR' 내 위치 근처 / 'DISTRICT' 구 고르기 / 'ANY' 상관없음)
+// 기기에만 저장 → 다음엔 미리 체크해 둠 (11/25: 위치 묻기 화면을 '어디서' 질문으로 합침, 결정 로그 11/4 보완)
+// 브라우저 권한 상태로 판단하지 않음 (크롬 '이번만 허용', 사파리 재질문 때문)
+const WIZARD_LOCATION_KEY = 'wizardLocationChoice'
+
+export function loadWizardLocationChoice() {
+  try {
+    return localStorage.getItem(WIZARD_LOCATION_KEY)
+  } catch {
+    return null
+  }
+}
+
+export function saveWizardLocationChoice(choice) {
+  try {
+    localStorage.setItem(WIZARD_LOCATION_KEY, choice)
+  } catch {
+    // 저장 못 하는 브라우저면 다음에 또 물음
+  }
+}

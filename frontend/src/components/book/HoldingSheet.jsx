@@ -26,6 +26,10 @@ function HoldingRow({ library }) {
           {library.openNow && ' · 지금 열림'}
         </p>
         {/* 국립중앙: 대출 불가 (퀴즈 6, 문구표) */}
+        {/* 추천 결과에서 연 시트: 고른 요일·시간에 열고 대출도 되는 곳 (BOOK-05 visitable, 7.1) */}
+        {library.visitable && (
+          <p className="mt-1 self-start text-xs font-medium text-[#2E7D32]">고른 시간에 갈 수 있어요</p>
+        )}
         {library.lendingType === 'IN_LIBRARY_ONLY' && (
           <p className="mt-1 text-xs text-[#9E9E9E]">관내 열람 전용(대출 불가)</p>
         )}
@@ -77,7 +81,10 @@ function Notes({ checkedAt }) {
 // S12-2 소장 도서관 시트 (API-BOOK-05). S12 · 나중에 S10-2 추천 카드 · AI 책찾기 카드 공통 (퀴즈 2)
 // 부모가 [소장 도서관 보기]를 처음 누를 때 이 부품을 붙임 → 붙을 때 한 번만 부름 (퀴즈 1)
 // 닫아도 부품은 남아 있어서, 다시 열면 받아 둔 결과를 그대로 보여 줌 (다시 안 부름)
-export default function HoldingSheet({ open, isbn13, title, onClose }) {
+// visit = { days, slots } (추천 결과에서만). 있으면 소장 조회에 같이 보내서 줄마다 '고른 시간에 갈 수 있어요' 배지
+export default function HoldingSheet({ open, isbn13, title, onClose, visit }) {
+  const visitDays = visit?.days?.join(',')
+  const visitSlots = visit?.slots?.join(',')
   const [attempt, setAttempt] = useState(0) // [다시 시도]마다 +1
   const [result, setResult] = useState(null) // { key, data, denied, error }
   const [shownCount, setShownCount] = useState(PAGE_SIZE)
@@ -102,7 +109,11 @@ export default function HoldingSheet({ open, isbn13, title, onClose }) {
       .catch(() => ({ location: null, denied: true, outside: false }))
       // ② 소장 조회
       .then(({ location, denied, outside }) =>
-        getBookLibraries(isbn13, location ?? {}).then((data) => ({ data, denied, outside })),
+        getBookLibraries(isbn13, {
+          ...(location ?? {}),
+          // 요일·시간은 둘 다 보내거나 둘 다 안 보냄 (하나만이면 400)
+          ...(visitDays && visitSlots ? { days: visitDays, slots: visitSlots } : {}),
+        }).then((data) => ({ data, denied, outside })),
       )
       .then(({ data, denied, outside }) => {
         if (!ignore) setResult({ key: requestKey, data, denied, outside, error: null })
@@ -114,7 +125,7 @@ export default function HoldingSheet({ open, isbn13, title, onClose }) {
     return () => {
       ignore = true
     }
-  }, [requestKey, isbn13])
+  }, [requestKey, isbn13, visitDays, visitSlots])
 
     // 구 이름 목록 (COMMON-02). 실패하면 '서울 전체'만 보임 (S2와 같음)
   useEffect(() => {

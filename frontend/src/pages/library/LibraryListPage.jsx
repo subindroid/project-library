@@ -31,7 +31,7 @@ const TIME_PARAMS = {
   '시간 전체': {},
   오전: { from: '09:00', to: '12:00' },
   오후: { from: '12:00', to: '18:00' },
-  저녁: { from: '18:00', to: '22:00' },
+  저녁: { from: '18:00', to: '21:00' }, // 11/30: 18~21로 통일 (밤 = 21시 이후와 안 겹치게, 말로 검색·LIB-04와 같음)
   '밤 21시 이후': { quick: 'NIGHT' },
 }
 const DAY_OPTIONS = Object.keys(DAY_PARAMS)

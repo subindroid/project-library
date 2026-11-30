@@ -15,7 +15,7 @@ import com.mercury.backend.library.domain.LibraryHours;
  * [7.1] "마법사에서 고른 요일·시간대에 갈 수 있나" 규칙 (LIB-04, BOOK-05 배지)
  *
  * 요일 3개: WEEKDAY(월~금) / SAT / SUN       ← API v2 LIB-04, 승은 마법사 DAYS와 같은 값
- * 시간대 3개: MORNING 09~12 / AFTERNOON 12~18 / EVENING 18~22
+ * 시간대 3개: MORNING 09~12 / AFTERNOON 12~18 / EVENING 18 ~ 21
  *
  * "갈 수 있다" = 고른 (요일, 시간대) 짝 중 하나라도, 그 요일의 운영 구간 하나가 그 시간대와 2시간 이상 겹침
  *   - 2시간 이상 "이어서" (추천 규칙 초안, API v2 LIB-04) → 점심시간으로 끊긴 두 구간을 더하지 않고 구간 하나씩 봐요
@@ -46,7 +46,7 @@ public final class VisitTimeRule {
 
     /* 시간대 → 시작·끝 (분). 18~22 = 1080~1320분 */
     public enum Slot {
-        MORNING(9, 12), AFTERNOON(12, 18), EVENING(18, 22);
+        MORNING(9, 12), AFTERNOON(12, 18), EVENING(18, 21);
 
         private final int start;
         private final int end;

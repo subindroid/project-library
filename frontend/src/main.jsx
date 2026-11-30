@@ -5,7 +5,10 @@ import router from './router'
 import './index.css'
 import ToastProvider from './components/common/ToastProvider'
 import AuthProvider from './components/auth/AuthProvider'
+import { initInstallPrompt } from './utils/installPrompt'
 
+// PWA 설치 신호는 화면 그리기 전에 받을 준비 (놓치면 다시 안 옴)
+initInstallPrompt()
 createRoot(document.getElementById('root')).render(
   <StrictMode>
     <ToastProvider>

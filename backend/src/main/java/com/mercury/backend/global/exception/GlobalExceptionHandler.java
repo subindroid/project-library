@@ -10,6 +10,7 @@ import org.springframework.web.bind.MissingServletRequestParameterException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
+import org.springframework.web.multipart.MultipartException;
 import org.springframework.web.servlet.resource.NoResourceFoundException;
 
 import com.mercury.backend.global.common.ApiResponse;
@@ -51,6 +52,14 @@ public class GlobalExceptionHandler {
     })
     public ResponseEntity<ApiResponse<Void>> handleBadRequest(Exception e) {
         return toResponse(ErrorCode.INVALID_INPUT, null);
+    }
+
+    // 3-1) [6.7 사진] 올린 파일 문제 -> IMAGE_INVALID
+    //   MaxUploadSizeExceededException: 5MB(application.properties multipart) 넘음 (MultipartException의 자식이라 같이 잡힘)
+    //   MultipartException: multipart/form-data가 아닌 요청 등
+    @ExceptionHandler(MultipartException.class)
+    public ResponseEntity<ApiResponse<Void>> handleMultipart(MultipartException e) {
+        return toResponse(ErrorCode.IMAGE_INVALID, null);
     }
 
     // 4) 없는 주소 -> NOT_FOUND : api/nothing 으로 확인 완료

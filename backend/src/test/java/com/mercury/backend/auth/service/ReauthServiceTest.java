@@ -56,11 +56,11 @@ class ReauthServiceTest {
     }
 
     @Test
-    void 비밀번호가_틀리면_401_LOGIN_FAILED_잠금_횟수는_그대로() {
+    void 비밀번호가_틀리면_400_PASSWORD_MISMATCH_잠금_횟수는_그대로() {
         Member m = local(1L);
         assertThatThrownBy(() -> service.checkPassword(1L, "wrong999"))
                 .isInstanceOf(BusinessException.class)
-                .extracting("errorCode").isEqualTo(ErrorCode.LOGIN_FAILED);
+                .extracting("errorCode").isEqualTo(ErrorCode.PASSWORD_MISMATCH);
         assertThat(m.getFailedLoginCount()).isZero();
     }
 

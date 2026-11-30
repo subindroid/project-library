@@ -33,7 +33,7 @@ import lombok.RequiredArgsConstructor;
 public class GenreService {
 
     static final int MAX_GENRES = 3;       // AI-04 ② 주제 최대 3개
-    static final int MAX_KEYWORDS = 3;     // AI-04 ③ 키워드 1~3개
+    static final int MAX_KEYWORDS = 5;     // AI-04 ③ 키워드 1~5개 (11/27 3 → 5, 장르는 3개 그대로)
 
     private final GenreRepository genreRepository;
     private final GenreKeywordRepository genreKeywordRepository;
@@ -58,7 +58,7 @@ public class GenreService {
 
     /*
      * AI-02 요청 값 검사 → AI에게 줄 이름들
-     * ① 장르 1~3개, 다 있는 번호 ② 키워드 1~3개, 고른 장르의 칩 중 하나 (직접 쓴 글자는 못 들어옴 = 프롬프트 보호, NFR-07)
+     * ① 장르 1~3개, 다 있는 번호 ② 키워드 1~5개, 고른 장르의 칩 중 하나 (직접 쓴 글자는 못 들어옴 = 프롬프트 보호, NFR-07)
      */
     public GenreChoice checkChoice(List<Integer> genreIds, List<String> keywords) {
         List<Genre> genres = findChosen(genreIds);
