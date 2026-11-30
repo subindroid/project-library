@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Search } from 'lucide-react'
+import { useSearchParams } from 'react-router-dom'
 import { getAdminLibraries, updateAdminLibrary } from '../../api/adminApi'
 import { getDistricts } from '../../api/districtApi'
 import { useToast } from '../../context/ToastContext'
@@ -37,7 +38,15 @@ export default function AdminLibraryPage() {
 
   const [districts, setDistricts] = useState([])
   const [draft, setDraft] = useState('') // 검색창에 치는 중인 글자
-  const [query, setQuery] = useState({ keyword: '', districtCode: '', type: '', parseFail: '', page: 0 })
+  // 대시보드 "파싱 실패 n"에서 오면 ?parseFail=true → 그 필터 켠 채로 시작
+  const [searchParams] = useSearchParams()
+  const [query, setQuery] = useState(() => ({
+    keyword: '',
+    districtCode: '',
+    type: '',
+    parseFail: searchParams.get('parseFail') === 'true' ? 'true' : '',
+    page: 0,
+  }))
   const [retry, setRetry] = useState(0)
   const [result, setResult] = useState({ key: null, data: null, failed: false })
   const [target, setTarget] = useState(null) // 숨김 / 다시 보이기 팝업에 띄울 도서관
@@ -63,6 +72,7 @@ export default function AdminLibraryPage() {
       districtCode: query.districtCode || undefined,
       type: query.type || undefined,
       parseFail: query.parseFail || undefined,
+            active: query.parseFail ? true : undefined, // 파싱 실패는 보이는 도서관만 (대시보드 숫자와 같은 기준)
       page: query.page,
       size: SIZE,
     })

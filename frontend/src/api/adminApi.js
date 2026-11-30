@@ -45,3 +45,20 @@ export const replaceLibraryHours = (id, body) => client.put(`/admin/libraries/${
 
 // API-ADM-18 주소 → 좌표 후보 최대 5개 (저장 안 함). 한 줄 = { address, roadAddress, lat, lng, inSeoul }
 export const geocodeAddress = (address) => client.get('/admin/geocode', { params: { address } })
+
+// A1 첫 화면 요약 (API-ADM-01)
+// data = { apiUsage: [{ apiName, callCount, dailyLimit, stoppedAt, warning }], naruTotal: { callCount, warnAt, stopAt, warning },
+//          todo: { parseFail, unmatchedEvents, feeUnknownEvents, codeLinkReview }, lastSync: [...] }
+// warning = 한도의 80% 이상 (서버 계산). 오늘 한 번도 안 부른 API는 apiUsage에 없음
+export const getAdminDashboard = () => client.get('/admin/dashboard')
+
+// ── A3 행사 관리 ──
+
+// API-ADM-12 목록. params = { keyword, matchStatus, feeUnknown, libraryId, from, to, hidden, page, size }
+// 숨긴 행사·끝난 행사도 나옴. 한 줄 = { id, title, libraryId, libraryName, matchStatus, placeRaw, startDate, endDate,
+//   timeText, target, targetGroup, effectiveTargetGroup, free, feeRaw, category, linkUrl, hidden, manualOverride, … }
+export const getAdminEvents = (params) => client.get('/admin/events', { params })
+
+// API-ADM-13 보정 = 보낸 칸만. 지우기는 null (free: null = 다시 '확인 필요', targetGroup: null = 규칙으로,
+// libraryId: null = 연결 풀기). 도서관(ADM-08)의 '' 지우기와 다름. 응답 = 바뀐 행사 한 줄
+export const updateAdminEvent = (id, body) => client.patch(`/admin/events/${id}`, body)
