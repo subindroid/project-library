@@ -1,26 +1,26 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
+import useInstallPrompt from '../../hooks/useInstallPrompt'
+import { isIOS, isStandalone, promptInstall } from '../../utils/installPrompt'
 
 // S1-1 PWA 설치 안내 팝업 (SB O-pwa)
 // - 처음 방문 때 한 번. [다음에]나 설치를 끝내면 다시 안 뜸 (localStorage)
+//   다시 설치하고 싶으면 마이페이지 [앱으로 설치하기]
 // - 이미 설치해서 앱으로 열었거나 PC면 안 뜸
-// - 안드로이드 크롬: 브라우저가 "설치 가능" 신호(beforeinstallprompt)를 주면 [설치하기]
-// - 아이폰 사파리: 그런 신호가 없어서 버튼 대신 "공유 → 홈 화면에 추가" 안내만 (퀴즈 1)
+// - 안드로이드 크롬: 설치 신호가 있으면 [설치하기] (신호는 main.jsx에서 앱 켤 때 받아 둠)
+// - 아이폰 사파리: 신호가 없어서 버튼 대신 "공유 → 홈 화면에 추가" 안내만
 // ready = 스플래시가 걷혔나 (스플래시 위에 겹치지 않게)
 const DISMISSED_KEY = 'pwaPromptDismissed'
 
 function detect() {
-  const ua = navigator.userAgent
-  const ios = /iPhone|iPad|iPod/i.test(ua)
-  const android = /Android/i.test(ua)
-  const standalone =
-    window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true
+  const ios = isIOS()
+  const android = /Android/i.test(navigator.userAgent)
   let dismissed = false
   try {
     dismissed = localStorage.getItem(DISMISSED_KEY) === 'true'
   } catch {
     dismissed = false // 저장소를 못 쓰는 브라우저면 그냥 보여 줌
   }
-  return { ios, android, skip: standalone || dismissed || !(ios || android) }
+  return { ios, skip: isStandalone() || dismissed || !(ios || android) }
 }
 
 function remember() {
@@ -33,26 +33,8 @@ function remember() {
 
 export default function PwaInstallPopup({ ready }) {
   const [env] = useState(detect) // 앱 켤 때 한 번만 확인
-  const [installEvent, setInstallEvent] = useState(null) // 안드로이드 설치 신호
+  const installEvent = useInstallPrompt() // 안드로이드 설치 신호 (공용 보관함)
   const [closed, setClosed] = useState(false)
-
-  useEffect(() => {
-    if (env.skip || !env.android) return
-    const onPrompt = (e) => {
-      e.preventDefault() // 크롬이 자기 배너를 바로 띄우지 않게 → 우리 팝업에서 띄움
-      setInstallEvent(e)
-    }
-    const onInstalled = () => {
-      remember()
-      setClosed(true)
-    }
-    window.addEventListener('beforeinstallprompt', onPrompt)
-    window.addEventListener('appinstalled', onInstalled)
-    return () => {
-      window.removeEventListener('beforeinstallprompt', onPrompt)
-      window.removeEventListener('appinstalled', onInstalled)
-    }
-  }, [env])
 
   const open = ready && !closed && !env.skip && (env.ios || installEvent != null)
   if (!open) return null
@@ -63,13 +45,12 @@ export default function PwaInstallPopup({ ready }) {
   }
 
   const install = () => {
-    installEvent.prompt() // 크롬 설치 창
-    installEvent.userChoice.finally(close) // 설치하든 취소하든 팝업은 닫고 다시 안 띄움
+    promptInstall().finally(close) // 설치하든 취소하든 팝업은 닫고 다시 안 띄움
   }
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40">
-      {/* 화면 읽기 프로그램이 "팝업"으로 알아듣게 (#PR 리뷰) */}
+      {/* 화면 읽기 프로그램이 "팝업"으로 알아듣게 */}
       <div
         role="dialog"
         aria-modal="true"
