@@ -6,6 +6,8 @@ import { useAuth } from '../../context/AuthContext'
 import { useToast } from '../../context/ToastContext'
 import { clearSignupDraft, getSignupDraft } from '../../utils/signupDraft'
 import { peekReturnTo } from '../../utils/returnTo'
+import BottomSheet from '../../components/common/BottomSheet'
+import { AGREEMENT_TEXTS } from './agreementTexts'
 
 // 연령대 글자 → API 값 (S2 DAY_PARAMS와 같은 방식, 퀴즈 5). 객체 순서 = 드롭다운 순서
 const AGE_GROUPS = {
@@ -28,11 +30,11 @@ const NICKNAME_TEXT = {
   KAKAO_INVALID: '카카오 닉네임을 그대로 쓸 수 없어요. 2~20자 한글·영문·숫자로 바꿔 주세요', // 문구표 11/16
 }
 
-// 동의 항목 (SB S7 ⑥). TODO: [보기] 약관 내용은 약관 글이 나오면
+// 동의 항목 (SB S7 ⑥). doc = [보기]로 여는 글 (agreementTexts.js)
 const AGREEMENTS = [
   { key: 'age14', label: '[필수] 만 14세 이상입니다' },
-  { key: 'terms', label: '[필수] 서비스 이용약관' },
-  { key: 'privacy', label: '[필수] 개인정보 수집·이용' },
+  { key: 'terms', label: '[필수] 서비스 이용약관', doc: 'terms' },
+  { key: 'privacy', label: '[필수] 개인정보 수집·이용', doc: 'privacy' },
   { key: 'push', label: '[선택] 알림(푸시) 수신' },
 ]
 
@@ -61,6 +63,7 @@ export default function SignupInfoPage() {
   const [gender, setGender] = useState(null) // 'FEMALE' | 'MALE'
   const [ageLabel, setAgeLabel] = useState('')
   const [agree, setAgree] = useState({ age14: false, terms: false, privacy: false, push: false })
+    const [openDoc, setOpenDoc] = useState(null) // [보기]로 연 글 ('terms' | 'privacy')
   const [submitting, setSubmitting] = useState(false)
 
   // 전체 동의는 저장하지 않고 계산 (퀴즈 4)
@@ -205,16 +208,27 @@ export default function SignupInfoPage() {
             전체 동의
           </label>
           <hr className="border-[#EEEEEE]" />
-          {AGREEMENTS.map(({ key, label }) => (
-            <label key={key} className="flex items-center gap-2 text-sm text-[#212121]">
-              <input
-                type="checkbox"
-                checked={agree[key]}
-                onChange={() => setAgree((prev) => ({ ...prev, [key]: !prev[key] }))}
-                className="h-5 w-5"
-              />
-              {label}
-            </label>
+          {AGREEMENTS.map(({ key, label, doc }) => (
+            <div key={key} className="flex items-center">
+              <label className="flex flex-1 items-center gap-2 text-sm text-[#212121]">
+                <input
+                  type="checkbox"
+                  checked={agree[key]}
+                  onChange={() => setAgree((prev) => ({ ...prev, [key]: !prev[key] }))}
+                  className="h-5 w-5"
+                />
+                {label}
+              </label>
+              {doc && (
+                <button
+                  type="button"
+                  onClick={() => setOpenDoc(doc)}
+                  className="shrink-0 px-1 text-xs text-[#757575] underline"
+                >
+                  보기
+                </button>
+              )}
+            </div>
           ))}
         </div>
 
@@ -227,6 +241,27 @@ export default function SignupInfoPage() {
           {submitting ? '가입 중…' : '가입 완료'}
         </button>
       </form>
+      
+      {/* [보기]: 약관 글 (아래에서 올라오는 창) */}
+      <BottomSheet
+        open={openDoc != null}
+        title={AGREEMENT_TEXTS[openDoc]?.title ?? ''}
+        onClose={() => setOpenDoc(null)}
+      >
+        {openDoc &&
+          AGREEMENT_TEXTS[openDoc].sections.map((section) => (
+            <section key={section.heading} className="mb-4">
+              <h3 className="text-sm font-bold text-[#212121]">{section.heading}</h3>
+              <ul className="mt-1 flex list-disc flex-col gap-1 pl-4 text-sm text-[#424242]">
+                {section.lines.map((line) => (
+                  <li key={line} className="break-keep">
+                    {line}
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ))}
+      </BottomSheet>
     </div>
   )
 }
