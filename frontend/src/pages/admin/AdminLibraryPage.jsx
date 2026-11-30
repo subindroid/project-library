@@ -5,6 +5,7 @@ import { getDistricts } from '../../api/districtApi'
 import { useToast } from '../../context/ToastContext'
 import Dropdown from '../../components/common/Dropdown'
 import Popup from '../../components/common/Popup'
+import LibraryEditPanel from '../../components/admin/LibraryEditPanel'
 
 // A2 도서관 관리 (관리자)
 // 1단계: 목록 · 검색(이름 · 구 · 종류 · 파싱 실패만) · 숨김 / 다시 보이기 (ADM-05 · ADM-08)
@@ -40,6 +41,7 @@ export default function AdminLibraryPage() {
   const [result, setResult] = useState({ key: null, data: null, failed: false })
   const [target, setTarget] = useState(null) // 숨김 / 다시 보이기 팝업에 띄울 도서관
   const [saving, setSaving] = useState(false)
+    const [editingId, setEditingId] = useState(null) // 상세 칸에 연 도서관 id
 
   // 이름표: 조건이 바뀌면 이름표도 바뀜 → 결과 이름표와 다르면 "불러오는 중" (A4와 같은 방법)
   const requestKey = `${query.keyword}|${query.districtCode}|${query.type}|${query.parseFail}|${query.page}|${retry}`
@@ -92,6 +94,13 @@ export default function AdminLibraryPage() {
   const changeFilter = (field) => (value) => setQuery((q) => ({ ...q, [field]: value, page: 0 }))
   const goPage = (page) => setQuery((q) => ({ ...q, page }))
 
+    // 바뀐 도서관(서버 응답)으로 표의 그 줄만 바꿔 끼움 (숨김 · 상세 저장 둘 다 씀)
+  const applyUpdated = (updated) =>
+    setResult((prev) => ({
+      ...prev,
+      data: { ...prev.data, items: prev.data.items.map((l) => (l.id === updated.id ? { ...l, ...updated } : l)) },
+    }))
+
   // 숨김 / 다시 보이기: 지우지 않고 active만 바꿈 (즐겨찾기 지킴, 퀴즈 2)
   const handleConfirm = () => {
     const library = target
@@ -100,11 +109,7 @@ export default function AdminLibraryPage() {
     setSaving(true)
     updateAdminLibrary(library.id, { active: nextActive })
       .then((updated) => {
-        // 그 줄만 바꿔 끼움 (응답은 상세 모양이지만 목록 칸이 다 들어 있음, 퀴즈 3)
-        setResult((prev) => ({
-          ...prev,
-          data: { ...prev.data, items: prev.data.items.map((l) => (l.id === updated.id ? { ...l, ...updated } : l)) },
-        }))
+        applyUpdated(updated) // 응답은 상세 모양이지만 목록 칸이 다 들어 있음
         showToast(nextActive ? `${updated.name}을(를) 다시 보이게 했어요` : `${updated.name}을(를) 숨겼어요`)
       })
       .catch((err) => showToast(err.message))
@@ -115,7 +120,8 @@ export default function AdminLibraryPage() {
     <div className="flex flex-col gap-5">
       <h1 className="text-2xl font-bold">도서관 관리</h1>
 
-      <section className="rounded-xl border border-[#E0E0E0] bg-white p-5">
+      <div className="flex items-start gap-5">
+      <section className="min-w-0 flex-1 rounded-xl border border-[#E0E0E0] bg-white p-5">
         {/* 검색 · 필터 (드롭다운은 고르면 바로) */}
         <div className="mb-4 flex flex-wrap items-center gap-2">
           <form onSubmit={handleSearch} className="flex w-72 items-center gap-2">
@@ -181,7 +187,9 @@ export default function AdminLibraryPage() {
                 {items.map((library) => (
                   <tr
                     key={library.id}
-                    className={`border-b border-[#F0F0F0] ${library.active ? '' : 'text-[#9E9E9E]'}`}
+                    className={`border-b border-[#F0F0F0] ${library.active ? '' : 'text-[#9E9E9E]'} ${
+                      editingId === library.id ? 'bg-[#F5F5F5]' : ''
+                    }`}
                   >
                     <td className="truncate px-3 py-3" title={library.name}>
                       {library.name}
@@ -196,7 +204,13 @@ export default function AdminLibraryPage() {
                     </td>
                     <td className="px-3 py-3">{library.active ? '보임' : '숨김'}</td>
                     <td className="px-3 py-3 text-right">
-                      {/* TODO(2단계): [수정] → 상세 칸 */}
+                      <button
+                        type="button"
+                        onClick={() => setEditingId(library.id)}
+                        className="mr-1 rounded-md border border-[#D9D9D9] px-3 py-1 text-xs text-[#212121]"
+                      >
+                        수정
+                      </button>
                       <button
                         type="button"
                         onClick={() => setTarget(library)}
@@ -242,6 +256,16 @@ export default function AdminLibraryPage() {
         )}
       </section>
 
+      {editingId != null && (
+        <LibraryEditPanel
+          key={editingId}
+          libraryId={editingId}
+          onClose={() => setEditingId(null)}
+          onSaved={applyUpdated}
+        />
+      )}
+      </div>
+      
       {/* 숨김 문구는 SB A2 그대로 */}
       <Popup
         open={target != null}
