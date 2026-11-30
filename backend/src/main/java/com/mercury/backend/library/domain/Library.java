@@ -132,4 +132,55 @@ public class Library extends BaseTimeEntity {
     public void showBySync() {
         this.active = true;
     }
+
+    /*
+     * [8.2] 관리자 수정 (API-ADM-08). null = 안 보낸 칸 → 그대로
+     * 전화·홈페이지·안내 한 줄은 빈 글자("")를 보내면 지워요(null로). 이름·주소는 서비스가 빈 글자를 미리 막음
+     * 좌표는 서비스가 "둘 다 있고 서울 안"인지 미리 봐요
+     * 주의: 서울 출처(SEOUL) 도서관의 종류·운영 상태는 덮어쓰는 칸이라 다음 수집이 서울 값으로 되돌려요 (규칙 1-1)
+     */
+    public void editByAdmin(String name, LibraryType libraryType, District district, String address, String phone,
+            String homepageUrl, BigDecimal lat, BigDecimal lng, LibraryStatus status, LendingType lendingType,
+            String notice, Boolean active, Long adminId) {
+        if (name != null) {
+            this.name = name;
+        }
+        if (libraryType != null) {
+            this.libraryType = libraryType;
+        }
+        if (district != null) {
+            this.district = district;
+        }
+        if (address != null) {
+            this.address = address;
+        }
+        if (phone != null) {
+            this.phone = blankToNull(phone);
+        }
+        if (homepageUrl != null) {
+            this.homepageUrl = blankToNull(homepageUrl);
+        }
+        if (lat != null && lng != null) {
+            this.lat = lat;
+            this.lng = lng;
+        }
+        if (status != null) {
+            this.status = status;
+        }
+        if (lendingType != null) {
+            this.lendingType = lendingType;
+        }
+        if (notice != null) {
+            this.notice = blankToNull(notice);
+        }
+        if (active != null) {
+            this.active = active;
+        }
+        this.updatedBy = adminId;
+    }
+
+    /* "" 또는 공백만 → null(지움), 아니면 앞뒤 공백 뺀 값 */
+    private static String blankToNull(String s) {
+        return s.isBlank() ? null : s.strip();
+    }
 }
