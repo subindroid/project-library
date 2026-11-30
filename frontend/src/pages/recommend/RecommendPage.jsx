@@ -451,7 +451,7 @@ export default function RecommendPage() {
               </Chip>
             ))}
           </div>
-          <p className="text-xs text-[#9E9E9E]">오전 9~12시 · 오후 12~18시 · 저녁 18~22시</p>
+          <p className="text-xs text-[#9E9E9E]">오전 9~12시 · 오후 12~18시 · 저녁 18~21시</p>
         </>
       )
     }
