@@ -21,3 +21,27 @@ export const getSyncLogs = (params) => client.get('/admin/sync-logs', { params }
 // A1 기록 하나의 제외·보정 목록 (API-ADM-03)
 // 응답 data = [{ id, issueType: EXCLUDED | FIXED, ruleCode, targetKey, rawValue, reason }]
 export const getSyncIssues = (id) => client.get(`/admin/sync-logs/${id}/issues`)
+
+
+// ── A2 도서관 관리 ──
+
+// API-ADM-05 목록. params = { keyword, districtCode, type, active, parseFail, page, size } (다 없어도 됨, 기본 20건)
+// 한 줄 = { id, name, libraryType, source, districtName, address, status, active, hoursParseOk, hoursManual, updatedAt }
+export const getAdminLibraries = (params) => client.get('/admin/libraries', { params })
+
+// API-ADM-06 상세 (운영시간 원문·요일별 구간·휴관 규칙·연결 코드까지). 없는 id면 404 LIBRARY_NOT_FOUND
+export const getAdminLibrary = (id) => client.get(`/admin/libraries/${id}`)
+
+// API-ADM-08 수정 = 보낸 칸만 바뀜. 숨김 { active: false }, 지우기는 '' (전화·홈페이지·안내), 좌표는 lat·lng 둘 다
+// 응답 data = 바뀐 도서관 상세 (ADM-06과 같은 모양)
+export const updateAdminLibrary = (id, body) => client.patch(`/admin/libraries/${id}`, body)
+
+// API-ADM-07 직접 등록 → 201 + 새 도서관 상세. 필수 name·libraryType·districtCode·address
+export const createAdminLibrary = (body) => client.post('/admin/libraries', body)
+
+// API-ADM-09 운영시간 통째로 바꾸기 (안 보낸 요일은 운영 구간이 없어짐, closedWeekdays도 안 보내면 비워짐)
+// body = { hours: [{ day, periods: [{ open, close }] }], closedWeekdays, closedOnHoliday, closedNthRule }
+export const replaceLibraryHours = (id, body) => client.put(`/admin/libraries/${id}/hours`, body)
+
+// API-ADM-18 주소 → 좌표 후보 최대 5개 (저장 안 함). 한 줄 = { address, roadAddress, lat, lng, inSeoul }
+export const geocodeAddress = (address) => client.get('/admin/geocode', { params: { address } })
