@@ -26,3 +26,11 @@ export const getTodayBook = () => client.get('/books/today')
 // API-BOOK-07 방금 올라온 리뷰 (누구나). 비회원이면 review·authorName·authorProfile = null
 // 전체 리뷰가 3개 미만이면 [] → 홈은 칸을 안 그림
 export const getRecentReviews = (params) => client.get('/reviews/recent', { params })
+
+// API-AI-04 AI 책찾기 (회원만, S14-2). body = { mode: PLOT | QUOTE, text } (200자까지)
+// data = { mode, matches: [최대 3], similar: [최대 2] }, 한 권 = { isbn13, title, author, coverUrl, reason }
+// 둘 다 비면 "찾지 못했어요"(200), 실패 503 AI_FAILED, 비회원 401
+// 서버가 줄거리 40초·구절 30초 안에 끝내거나 503 → 화면은 조금 더 길게 기다림 (서버 실패가 먼저 오게, #103)
+const AI_BOOK_SEARCH_TIMEOUT = { PLOT: 45000, QUOTE: 35000 }
+export const searchBooksByAi = (mode, text) =>
+  client.post('/ai/book-search', { mode, text }, { timeout: AI_BOOK_SEARCH_TIMEOUT[mode] })

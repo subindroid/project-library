@@ -1,11 +1,16 @@
 import client from './client'
+import { clearAiBookSearch } from '../utils/aiBookSearchStorage'
 
 // API-ME-01 내 정보 (비로그인이면 401 LOGIN_REQUIRED)
 export const getMe = () => client.get('/me')
 
 // API-AUTH-05 이메일 로그인 → 응답 = 내 정보 / API-AUTH-06 로그아웃
 export const login = (email, password) => client.post('/auth/login', { email, password })
-export const logout = () => client.post('/auth/logout')
+// 누르자마자 기기 기록부터 지움 (서버가 실패해도 비회원 화면으로 가니까, #105 리뷰 2)
+export const logout = () => {
+  clearAiBookSearch()
+  return client.post('/auth/logout')
+}
 
 // API-AUTH-07·08 확인 → { result: AVAILABLE | DUPLICATE | FORBIDDEN | INVALID }
 export const checkEmail = (email) => client.get('/auth/email-check', { params: { email } })
@@ -33,7 +38,12 @@ export const reauth = (password) => client.post('/auth/reauth', { password })
 export const KAKAO_REAUTH_URL = '/api/auth/kakao/login?purpose=reauth'
 
 // API-ME-03 탈퇴 (본인 확인 5분 안, 넘으면 403 REAUTH_REQUIRED). 성공하면 서버가 세션을 끊음
-export const withdraw = () => client.delete('/me')
+// 탈퇴는 성공했을 때만 지움 (실패하면 계속 회원이라서)
+export const withdraw = () =>
+  client.delete('/me').then((data) => {
+    clearAiBookSearch()
+    return data
+  })
 
 
 // API-ME-02 내 정보 수정 (보낸 칸만 바뀜, 퀴즈 1). 프로필 칸은 본인 확인 10분 안, 넘으면 403 REAUTH_REQUIRED
