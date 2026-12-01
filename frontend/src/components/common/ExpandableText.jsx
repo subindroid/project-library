@@ -14,15 +14,15 @@ export default function ExpandableText({ title, text }) {
 
   return (
     <section>
-      <h3 className="text-base font-bold text-[#212121]">{title}</h3>
+      <h3 className="font-['Gowun_Batang'] text-base font-bold text-[#4A3424]">{title}</h3>
       <p
         ref={boxRef}
-        className={`mt-2 whitespace-pre-line text-sm text-[#616161] ${expanded ? '' : 'line-clamp-3'}`}
+        className={`mt-2 whitespace-pre-line font-['Gowun_Dodum'] text-sm text-[#5C4A3A] ${expanded ? '' : 'line-clamp-3'}`}
       >
         {text}
       </p>
       {overflow && !expanded && (
-        <button type="button" onClick={() => setExpanded(true)} className="mt-1 text-sm text-[#616161] underline">
+        <button type="button" onClick={() => setExpanded(true)} className="mt-1 font-['Gowun_Batang'] text-sm text-[#8B6B4A] underline">
           더보기
         </button>
       )}

@@ -39,36 +39,37 @@ const pad = (n) => String(n).padStart(2, '0')
 //   프로그램: "~12.27 / 까지"
 //   행사 하루: "19 / 목" · 여러 날(같은 달): "18~21 / 수~토" · 달이 바뀜: "11.30~ / ~12.02"
 function DateBlock({ event }) {
-  const boxClass = 'flex w-14 shrink-0 flex-col items-center justify-center rounded-lg bg-tint py-2'
+  // 일력(日曆) 종이 (8.8, 12/1 밤): 위 갈색 띠에 월, 아래 한지에 날짜 (바탕체)
   const start = toDate(event.startDate)
   const end = toDate(event.endDate)
+  const month = (event.kind === 'PROGRAM' ? end : start).getMonth() + 1
+  const mainClass = "font-['Gowun_Batang'] font-bold text-[#4A3424]"
+  const subClass = "font-['Gowun_Dodum'] text-[11px] text-[#8B6B4A]"
 
+  let main
+  let sub
+  let big = false
   if (event.kind === 'PROGRAM') {
-    return (
-      <div className={boxClass}>
-        <span className="text-sm font-bold text-[#212121]">~{pad(end.getMonth() + 1)}.{pad(end.getDate())}</span>
-        <span className="text-xs text-[#616161]">까지</span>
-      </div>
-    )
+    main = `~${pad(end.getMonth() + 1)}.${pad(end.getDate())}`
+    sub = '까지'
+  } else if (event.startDate === event.endDate) {
+    main = pad(start.getDate())
+    sub = WEEKDAY_KO[start.getDay()]
+    big = true
+  } else if (start.getMonth() === end.getMonth()) {
+    main = `${pad(start.getDate())}~${pad(end.getDate())}`
+    sub = `${WEEKDAY_KO[start.getDay()]}~${WEEKDAY_KO[end.getDay()]}`
+  } else {
+    main = `${pad(start.getMonth() + 1)}.${pad(start.getDate())}~`
+    sub = `~${pad(end.getMonth() + 1)}.${pad(end.getDate())}`
   }
-  if (event.startDate === event.endDate) {
-    return (
-      <div className={boxClass}>
-        <span className="text-xl font-bold text-[#212121]">{pad(start.getDate())}</span>
-        <span className="text-xs text-[#616161]">{WEEKDAY_KO[start.getDay()]}</span>
-      </div>
-    )
-  }
-  const sameMonth = start.getMonth() === end.getMonth()
+
   return (
-    <div className={boxClass}>
-      <span className="text-sm font-bold text-[#212121]">
-        {sameMonth ? `${pad(start.getDate())}~${pad(end.getDate())}` : `${pad(start.getMonth() + 1)}.${pad(start.getDate())}~`}
-      </span>
-      <span className="text-xs text-[#616161]">
-        {sameMonth
-          ? `${WEEKDAY_KO[start.getDay()]}~${WEEKDAY_KO[end.getDay()]}`
-          : `~${pad(end.getMonth() + 1)}.${pad(end.getDate())}`}
+    <div className="flex w-14 shrink-0 flex-col self-start overflow-hidden rounded-[2px] border border-[#B9A88F] bg-[#FFFDF8]">
+      <span className="bg-[#8B6B4A] py-px text-center font-['Gowun_Batang'] text-[10px] text-[#FFF8EE]">{month}월</span>
+      <span className="flex flex-col items-center py-1.5">
+        <span className={`${mainClass} ${big ? 'text-xl leading-6' : 'text-[13px]'}`}>{main}</span>
+        <span className={subClass}>{sub}</span>
       </span>
     </div>
   )
@@ -92,10 +93,12 @@ function RemainBadge({ event, today }) {
     text = daysLeft === 0 ? '오늘까지' : `${daysLeft}일 남음`
     urgent = daysLeft <= URGENT_DAYS
   }
-  // 오류 문구 빨강(#D32F2F)과 헷갈리지 않게 진한 빨강 대신 "연한 바탕 + 진한 글씨"
-  const colorClass = urgent ? 'bg-[#FBE9E7] text-[#B3261E]' : 'bg-tint text-[#212121]'
+  // 12/1 밤: 곧 끝나는 것만 빨간 작은 도장, 나머지는 갈색 테두리 네모 (칩 도장과 같은 재료)
+  const colorClass = urgent
+    ? 'bg-[#A8352A] text-[#FFF8EE] shadow-[inset_0_0_0_1px_#8C2A20,inset_0_0_0_2px_#A8352A,inset_0_0_0_3px_rgba(255,248,238,0.5)]'
+    : 'border border-[#B9A88F] bg-[#FFFDF8] text-[#4A3424]'
   return (
-    <span className={`shrink-0 self-start rounded-full px-2 py-0.5 text-xs font-medium ${colorClass}`}>
+    <span className={`shrink-0 self-start rounded-[2px] px-2 py-0.5 font-['Gowun_Batang'] text-xs ${colorClass}`}>
       {text}
     </span>
   )
@@ -112,12 +115,18 @@ function EventCard({ event, today }) {
 
   return (
     <li>
-      <Link to={`/events/${event.id}`} className="flex gap-3 rounded-xl border border-[#D9D9D9] bg-white p-3">
+      {/* 한지 쪽지 (8.8, 12/1 밤): 갈색 테두리 + 왼쪽 색 띠 (행사 빨강 · 프로그램 남색) */}
+      <Link
+        to={`/events/${event.id}`}
+        className={`flex gap-3 rounded-[3px] border border-l-[3px] border-[#B9A88F] bg-[#FFFDF8] p-3 ${
+          event.kind === 'PROGRAM' ? 'border-l-[#2C4A7E]' : 'border-l-[#A8352A]'
+        }`}
+      >
         <DateBlock event={event} />
         <div className="min-w-0 flex-1">
-          {tags.length > 0 && <p className="text-xs text-[#9E9E9E]">{tags.join(' · ')}</p>}
-          <p className="mt-0.5 line-clamp-2 text-sm font-bold text-[#212121]">{event.title}</p>
-          {bottom && <p className="mt-0.5 truncate text-xs text-[#616161]">{bottom}</p>}
+          {tags.length > 0 && <p className="font-['Gowun_Dodum'] text-xs text-[#8B6B4A]">{tags.join(' · ')}</p>}
+          <p className="mt-0.5 line-clamp-2 font-['Gowun_Batang'] text-sm font-bold text-[#4A3424]">{event.title}</p>
+          {bottom && <p className="mt-0.5 truncate font-['Gowun_Dodum'] text-xs text-[#8B6B4A]">{bottom}</p>}
         </div>
         <RemainBadge event={event} today={today} />
       </Link>
@@ -267,7 +276,7 @@ export default function EventListPage() {
             type="button"
             onClick={handleMore}
             disabled={loadingMore}
-            className="my-2 h-11 w-full rounded-lg border border-[#D9D9D9] text-sm text-[#212121] disabled:text-[#BDBDBD]"
+            className="my-2 h-11 w-full rounded-[3px] border border-[#B9A88F] bg-[#FFFDF8] font-['Gowun_Batang'] text-sm text-[#4A3424] disabled:opacity-40"
           >
             {loadingMore ? '불러오는 중…' : `더 보기 (${result.items.length}/${result.totalCount})`}
           </button>

@@ -21,7 +21,7 @@ export default function PageHeader({ title, onBack, signboard = false }) {
       >
         <ChevronLeft size={24} aria-hidden="true" />
       </button>
-      {signboard ? <Signboard>{title}</Signboard> : <h1 className="text-base font-bold text-[#212121]">{title}</h1>}
+      {signboard ? <Signboard>{title}</Signboard> : <h1 className="font-['Gowun_Batang'] text-base font-bold text-[#4A3424]">{title}</h1>}
     </header>
   )
 }
