@@ -1,6 +1,7 @@
 package com.mercury.backend.book.repository;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 
@@ -56,4 +57,8 @@ public interface BookPopularityRepository extends JpaRepository<BookPopularity, 
     /* [6.6] 오늘의 책 후보: 한 묶음의 앞 100권 (Top100 = 이름에 숫자를 쓰면 그 개수만 읽어요) */
     List<BookPopularity> findTop100ByListTypeAndBaseDateAndAgeGroupAndGenderOrderBySeqAsc(ListType listType,
             LocalDate baseDate, AgeGroup ageGroup, Gender gender);
+
+    // [7.5] NOTI-02: 이 목록을 마지막으로 수집한 시각 (없으면 빈 값) → "이번 달 인기 도서가 새로 들어왔나"
+    @Query("select max(p.collectedAt) from BookPopularity p where p.listType = :listType")
+    Optional<LocalDateTime> findLatestCollectedAt(@Param("listType") ListType listType);
 }

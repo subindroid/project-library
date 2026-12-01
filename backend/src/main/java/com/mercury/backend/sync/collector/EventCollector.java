@@ -36,7 +36,7 @@ import lombok.extern.slf4j.Slf4j;
  *  3) 받은 줄이 전체의 90%보다 적으면 실패 (중간에 데이터가 비어 온 것 → DB 안 건드림)
  *  4) EventSyncService.apply 한 번 (한 트랜잭션)
  * 어느 쪽이든 3번 다 실패하면 FAILED + DB 그대로 (화면은 어제 행사로 계속)
- * [미구현] 끝난 뒤 즐겨찾기 알림(NOTI-01)은 알림 기능을 만들 때 여기에 붙여요
+ * [7.5] 즐겨찾기 알림(NOTI-01)은 여기 말고 PushScheduler가 09:00에 보내요 (새벽 5시에 폰이 울리지 않게)
  */
 @Slf4j
 @Component
