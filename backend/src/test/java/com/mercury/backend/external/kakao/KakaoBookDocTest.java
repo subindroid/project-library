@@ -43,7 +43,8 @@ class KakaoBookDocTest {
 
     @Test
     void 제목_검색_실제_응답_10권() throws IOException {
-        KakaoBookClient client = new KakaoBookClient(JsonMapper.builder().build(), "test-key", "http://localhost");
+        // parse만 써서 하루 몫 세기(ApiUsageService)는 null ([7.4])
+        KakaoBookClient client = new KakaoBookClient(JsonMapper.builder().build(), null, "test-key", "http://localhost");
         try (InputStream in = KakaoBookDocTest.class.getResourceAsStream("/samples/kakao_book_editions.json")) {
             List<KakaoBookDoc> docs = client.parse(new String(in.readAllBytes(), StandardCharsets.UTF_8));
             assertThat(docs).hasSize(10);
