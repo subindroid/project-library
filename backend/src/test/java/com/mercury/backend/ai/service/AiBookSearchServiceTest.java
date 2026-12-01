@@ -94,13 +94,14 @@ class AiBookSearchServiceTest {
         when(bookRepository.save(any(Book.class))).thenAnswer(inv -> inv.getArgument(0));
 
         Clock clock = Clock.fixed(Instant.parse("2026-11-28T05:00:00Z"), TimeConfig.SEOUL);
-        KakaoBookClient kakao = new KakaoBookClient(mapper, "test-key", base);
+        ApiUsageService usage = new ApiUsageService(mock(ApiUsageDailyRepository.class), clock, 400, 100, 500, 2500, 30000, 450);
+        KakaoBookClient kakao = new KakaoBookClient(mapper, usage, "test-key", base);   // [7.4] 카카오도 몫을 세요
         service = new AiBookSearchService(
                 new OpenAiClient(mapper, "test-key", "test-model", 50, "", base),
                 new BookMatcher(kakao),
                 new BookDetailService(bookRepository, null, new BookWriter(bookRepository, null), kakao, null,
                         null, clock),
-                new ApiUsageService(mock(ApiUsageDailyRepository.class), clock, 400, 100, 500, 2500, 30000, 450),
+                usage,
                 mapper);
     }
 
