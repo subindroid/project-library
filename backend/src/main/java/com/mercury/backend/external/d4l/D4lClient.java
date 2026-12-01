@@ -28,7 +28,7 @@ import tools.jackson.databind.json.JsonMapper;
 
 /*
  * 도서관 정보나루 (http://data4library.kr/api/…?authKey=키&format=json)
- * 인기대출(loanItemSrch)·급상승(hotTrend) = 새벽 수집 (60초)
+ * 인기대출(loanItemSrch)·급상승(hotTrend) = 새벽 수집 (60초). [7.4] NARU_BATCH 몫으로 세요
  * [6.5] 책 상세(srchDtlList)·소장 도서관(libSrchByBook) = 사람이 기다리는 요청 → 짧은 제한 + 하루 몫 세기
  * - 오류도 HTTP 200으로 와요. 본문의 response.errCode / response.error가 있으면 실패 (규칙 0-3)
  * - 키가 주소에 들어가서, 실패 로그에 예외 전체(주소 포함)를 찍지 않아요 (NFR-01)
@@ -73,6 +73,7 @@ public class D4lClient {
      * 돌려주는 값: 응답 순서 그대로 최대 200권
      */
     public List<D4lLoanDoc> loanItems(LocalDate startDt, LocalDate endDt, Map<String, String> ageGenderParams) {
+        useBatch();                                       // [7.4] NARU_BATCH 몫 1
         String body = get(b -> {
             b.path("/loanItemSrch")
                     .queryParam("region", SEOUL_REGION)
@@ -94,6 +95,7 @@ public class D4lClient {
 
     /* 급상승: searchDt를 넣으면 그날 포함 최근 3일치(하루 최대 5권). 전국 기준(지역 조건 없음) */
     public List<D4lTrendDay> hotTrend(LocalDate searchDt) {
+        useBatch();                                       // [7.4] NARU_BATCH 몫 1
         String body = get(b -> b.path("/hotTrend").queryParam("searchDt", searchDt.toString()), "hotTrend", restClient);
         D4lResponses.TrendBody res = read(body, D4lResponses.TrendResponse.class, "hotTrend").response();
         checkError(res == null ? null : res.errCode(), res == null ? null : res.error(), res == null, "hotTrend", body);
@@ -166,6 +168,17 @@ public class D4lClient {
                 .map(l -> l.libCode().strip())
                 .distinct()
                 .toList();
+    }
+
+    /*
+     * [7.4] 새벽 수집(인기대출·급상승) 1번 = NARU_BATCH 몫 1 (ERD 4-21, 운영 500)
+     * 다시 부르기(Retrier)도 실제 호출이라 1번씩 세고, 몫을 다 쓰면 ApiLimitReachedException
+     * → Retrier는 BusinessException만 다시 부르니 바로 밖으로 → 수집기가 FAILED로 남기고 다음 날 다시 (규칙 ④)
+     */
+    private void useBatch() {
+        if (!apiUsageService.tryUse(ApiName.NARU_BATCH)) {
+            throw new ApiLimitReachedException(ApiName.NARU_BATCH);
+        }
     }
 
     private String get(java.util.function.Function<UriBuilder, UriBuilder> path, String apiName, RestClient client) {
