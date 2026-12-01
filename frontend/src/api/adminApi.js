@@ -62,3 +62,11 @@ export const getAdminEvents = (params) => client.get('/admin/events', { params }
 // API-ADM-13 보정 = 보낸 칸만. 지우기는 null (free: null = 다시 '확인 필요', targetGroup: null = 규칙으로,
 // libraryId: null = 연결 풀기). 도서관(ADM-08)의 '' 지우기와 다름. 응답 = 바뀐 행사 한 줄
 export const updateAdminEvent = (id, body) => client.patch(`/admin/events/${id}`, body)
+
+// [8.4] A2 코드 연결 확인 (API-ADM-10). params = { source, reason, page, size } → { items, page, size, totalCount }
+// source = SEOUL | D4L | NLK, reason = NEW_CODE | CHANGED | MISSING (안 보내면 전체)
+export const getAdminCodeLinks = (params) => client.get('/admin/code-links', { params })
+
+// API-ADM-11 처리. body = { action: CONFIRM | APPLY | ACKNOWLEDGE | REJECT } 또는 { action: 'CHANGE', libraryId }
+// 응답 = 처리한 뒤 그 줄. 409 CODE_LINK_TAKEN = 그 도서관에 같은 출처 코드가 이미 있음
+export const handleAdminCodeLink = (id, body) => client.patch(`/admin/code-links/${id}`, body)

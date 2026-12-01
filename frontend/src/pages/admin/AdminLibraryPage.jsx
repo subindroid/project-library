@@ -8,11 +8,18 @@ import Dropdown from '../../components/common/Dropdown'
 import Popup from '../../components/common/Popup'
 import LibraryEditPanel from '../../components/admin/LibraryEditPanel'
 import LibraryCreatePanel from '../../components/admin/LibraryCreatePanel'
+import CodeLinkTab from '../../components/admin/CodeLinkTab'
 
 // A2 도서관 관리 (관리자)
 // 1단계: 목록 · 검색(이름 · 구 · 종류 · 파싱 실패만) · 숨김 / 다시 보이기 (ADM-05 · ADM-08)
-// 다음: 2단계 상세 수정 · 좌표 찾기 / 3단계 운영시간 / 4단계 도서관 추가. 코드 연결 확인은 서버 8.2 2/2 뒤
+// 2단계 상세 수정 · 좌표 · 운영시간 · 도서관 추가 (#106), 코드 연결 확인 탭 (ADM-10·11, ?view=code-links)
 const SIZE = 20
+
+// 위쪽 탭. 코드 연결은 주소 ?view=code-links와 같이 움직임 (대시보드 링크, 퀴즈 6)
+const TABS = [
+  { value: 'libraries', label: '도서관 목록' },
+  { value: 'code-links', label: '코드 연결 확인' },
+]
 
 const TYPE_OPTIONS = [
   { value: '', label: '종류: 전체' },
@@ -39,7 +46,8 @@ export default function AdminLibraryPage() {
   const [districts, setDistricts] = useState([])
   const [draft, setDraft] = useState('') // 검색창에 치는 중인 글자
   // 대시보드 "파싱 실패 n"에서 오면 ?parseFail=true → 그 필터 켠 채로 시작
-  const [searchParams] = useSearchParams()
+  const [searchParams, setSearchParams] = useSearchParams()
+  const view = searchParams.get('view') === 'code-links' ? 'code-links' : 'libraries'
   const [query, setQuery] = useState(() => ({
     keyword: '',
     districtCode: '',
@@ -140,6 +148,26 @@ export default function AdminLibraryPage() {
     <div className="flex flex-col gap-5">
       <h1 className="text-2xl font-bold">도서관 관리</h1>
 
+      {/* 탭: 누르면 주소만 바꿈 (도서관 목록 = ?view 없음) */}
+      <div className="flex gap-1 border-b border-[#E0E0E0]" role="tablist">
+        {TABS.map((tab) => (
+          <button
+            key={tab.value}
+            type="button"
+            role="tab"
+            aria-selected={view === tab.value}
+            onClick={() => setSearchParams(tab.value === 'code-links' ? { view: 'code-links' } : {})}
+            className={`-mb-px border-b-2 px-4 py-2 text-sm ${
+              view === tab.value ? 'border-[#212121] font-bold text-[#212121]' : 'border-transparent text-[#9E9E9E]'
+            }`}
+          >
+            {tab.label}
+          </button>
+        ))}
+      </div>
+
+      {view === 'code-links' && <CodeLinkTab />}
+      {view === 'libraries' && (
       <div className="flex items-start gap-5">
       <section className="min-w-0 flex-1 rounded-xl border border-[#E0E0E0] bg-white p-5">
         {/* 검색 · 필터 (드롭다운은 고르면 바로) */}
@@ -301,6 +329,7 @@ export default function AdminLibraryPage() {
         )
       )}
       </div>
+      )}
       
       {/* 숨김 문구는 SB A2 그대로 */}
       <Popup
