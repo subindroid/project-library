@@ -10,8 +10,8 @@ import { Link } from 'react-router-dom'
 const SLIDE_MS = 6000
 
 const SLIDES = [
-  { kind: 'EVENT', title: '책 행사', image: '/home/home-event.webp', to: '/events' },
-  { kind: 'PROGRAM', title: '책 프로그램', image: '/home/home-program.webp', to: '/events?kind=PROGRAM' }, // S4는 kind를 읽음 (퀴즈 5)
+  { kind: 'EVENT', title: '책 행사', image: '/home/home-event.webp', to: '/events', mark: '#C9443E', bg: '#FA7C60' },
+  { kind: 'PROGRAM', title: '책 프로그램', image: '/home/home-program.webp', to: '/events?kind=PROGRAM', mark: '#3D5E9C', bg: '#4F87C6' },
 ]
 
 const reduceMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -37,8 +37,13 @@ export default function EventSummaryCard({ eventCount, programCount }) {
 
   return (
     // -mx-4: 홈 양옆 여백 밖으로 → 앱 양끝까지 / relative: 점 위치의 기준
-    <div className="relative -mx-4">
-      <Link to={slide.to} className="relative block aspect-[896/176] overflow-hidden">
+ <div className="relative">
+      {/* z-10: 책갈피보다 앞 → 책갈피 아랫부분을 가려서 꽂힌 것처럼. 바탕색: 그림 위아래 얇은 투명 줄 메우기 */}
+      <Link
+        to={slide.to}
+        className="relative z-10 block aspect-[896/176] overflow-hidden rounded-xl transition-colors duration-700"
+        style={{ background: slide.bg }}
+      >
         {/* 두 장을 늘 겹쳐 두고 지금 것만 보이게 → 겹치며 바뀌고 깜빡임 없음. 꾸밈 그림이라 alt 비움 */}
         {SLIDES.map((s, i) => (
           <img
@@ -50,15 +55,23 @@ export default function EventSummaryCard({ eventCount, programCount }) {
             }`}
           />
         ))}
-        {/* 글자: 그림이 오른쪽에 모여 있어서 왼쪽에 */}
-        <div className="absolute top-1/2 left-16 -translate-y-1/2 text-white">
-          <p className="font-['Gowun_Dodum'] text-xl leading-tight">{slide.title}</p>
-          <p className="mt-1 text-[11px] font-medium">지금 진행 중 {counts[slide.kind] ?? '-'}개 ›</p>
+        {/* 글자: 히어로 카드와 같은 모양 (위 작은 줄 + 아래 큰 줄, 숫자만 굵게, 12/1 승은) */}
+        {/* 그림이 오른쪽에 모여 있어서 왼쪽에. 옅은 그림자로 빨강 바탕에서도 잘 보이게 */}
+        <div className="absolute top-1/2 left-12 -translate-y-1/2 font-['Gowun_Dodum'] leading-tight whitespace-nowrap text-[#FFF8EE] [text-shadow:0_1px_3px_rgba(20,8,0,0.45)]">
+          <p className="mb-px text-xs opacity-85">지금 진행 중인</p>
+          <p className="text-[15px]">
+            {slide.title}{' '}
+            <span className="ml-0.5 text-xl font-bold">{counts[slide.kind] ?? '-'}</span>개
+            <span className="ml-1.5 inline-block align-[-2px] text-2xl leading-none font-bold" aria-hidden="true">
+              ›
+            </span>
+          </p>
         </div>
       </Link>
 
-      {/* 점 두 개: 그림 가운데 밑. 보이는 점은 6px, 누르는 자리는 손가락 크기(24px) */}
-      <div className="absolute bottom-0.5 left-1/2 flex -translate-x-1/2" role="tablist" aria-label="행사 종류">
+      {/* 책갈피 두 개: 카드 뒤에 꽂혀서 윗부분만 보임, 색만으로 구분 (12/1 승은 그림) */}
+      {/* bottom-[calc(100%-8px)]: 아래 8px은 카드 뒤로 들어가 가려짐. 왼쪽 위 = 히어로 호롱이와 안 겹침 */}
+      <div className="absolute bottom-[calc(100%-8px)] left-6 z-0 flex items-end gap-1" role="tablist" aria-label="행사 종류">
         {SLIDES.map((s, i) => (
           <button
             key={s.kind}
@@ -67,12 +80,11 @@ export default function EventSummaryCard({ eventCount, programCount }) {
             aria-selected={i === index}
             aria-label={s.title}
             onClick={() => choose(i)}
-            className="flex h-6 w-6 items-center justify-center"
+            className="flex w-3 items-end"
           >
             <span
-              className={`h-1.5 w-1.5 rounded-full bg-white transition-opacity ${
-                i === index ? 'opacity-100' : 'opacity-50'
-              }`}
+              className="block w-full transition-all duration-300"
+              style={{ background: s.mark, height: i === index ? 18 : 14 }}
             />
           </button>
         ))}

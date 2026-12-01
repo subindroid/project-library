@@ -24,7 +24,7 @@ export default function RecommendCard() {
       />
       {/* 글자 덩어리: 호롱이 바로 오른쪽에서 시작 (그림 폭 약 280px 중 호롱이 끝이 약 178px) */}
       <div className="absolute top-1/2 right-4 left-[210px] -translate-y-1/2">
-        <p className="font-['Gowun_Dodum'] text-lg text-[#212121]">호롱이의 책 추천 ›</p>
+        <p className="font-['Gowun_Dodum'] text-lg text-[#212121] [-webkit-text-stroke:0.3px_#212121]">호롱이의 책 추천 ›</p>
         <p className="mt-0.5 text-[11px] text-[#757575]">내 취향에 맞는 책, 갈 수 있는 도서관에서</p>
       </div>
     </Link>
