@@ -1,6 +1,8 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Smartphone } from 'lucide-react'
 import { updateMe } from '../../api/authApi'
+import { getPushPublicKey } from '../../api/pushApi'
+import { getPushStatus, isPushSupported, turnOffPush, turnOnPush } from '../../utils/webPush'
 import { useAuth } from '../../context/AuthContext'
 import { useToast } from '../../context/ToastContext'
 import PageHeader from '../../components/common/PageHeader'
@@ -8,7 +10,8 @@ import PageHeader from '../../components/common/PageHeader'
 // S15 알림 설정 (SB v1.1, API-ME-01 · ME-02). 회원만 (router의 RequireMember)
 // 스위치를 누르면 즉시 그 칸만 저장 (퀴즈 1). 알림 칸은 본인 확인 필요 없음 (퀴즈 2)
 // 화면은 먼저 바꿔 보여 주고, 실패하면 되돌림 (퀴즈 3). 성공하면 응답을 setMe (퀴즈 4)
-// 실제 알림 권한 묻기 · 푸시 구독은 7.5 Web Push 때
+// 7.9 '이 기기로 받을지'는 [알림 받기] 따로 (PUSH-01~03, 수빈 md). 스위치는 '무엇을 받을지'만
+// 스위치를 다 꺼도 구독은 남김 (공지는 끌 수 없어서) → 지우는 건 맨 아래 [이 기기에서 알림 모두 끄기]
 const ITEMS = [
   {
     key: 'eventEnabled', // /api/me push 칸
@@ -29,6 +32,16 @@ const ITEMS = [
     desc: '별점만 준 책은 3일 뒤 한 번 알려 드려요',
   },
 ]
+
+// 이 기기 알림 상태별 안내 (CHECKING · OFF는 버튼과 같이)
+const PUSH_TEXT = {
+  CHECKING: '알림 상태를 확인하는 중이에요',
+  OFF: '이 기기로 알림을 받으려면 켜 주세요',
+  ON: '이 기기에서 알림을 받고 있어요',
+  DENIED: '휴대폰 설정에서 알림을 허용해 주세요', // 문구표 '알림 권한 거부·차단'
+  SERVER_OFF: '지금은 알림을 쓸 수 없어요',
+  UNSUPPORTED: '이 브라우저에서는 알림을 받을 수 없어요',
+}
 
 // 켜짐/꺼짐 스위치. 화면 읽기 프로그램엔 "스위치, 켜짐"으로 읽힘
 function Switch({ on, disabled, onClick, label }) {
@@ -73,6 +86,30 @@ export default function NotificationSettingPage() {
   }))
   const [savingKey, setSavingKey] = useState(null) // 보내는 중인 스위치 (연타 막기)
 
+  // 7.9 이 기기 알림: status = CHECKING | OFF | ON | DENIED | SERVER_OFF | UNSUPPORTED
+  const [push, setPush] = useState({ status: 'CHECKING', publicKey: null })
+  const [pushBusy, setPushBusy] = useState(false)
+
+  // 들어올 때 기기 상태 + 서버 공개키를 미리 받아 둠 (클릭하자마자 권한을 묻기 위해)
+  useEffect(() => {
+    let alive = true
+    Promise.all([getPushStatus(), isPushSupported() ? getPushPublicKey() : null])
+      .then(([status, key]) => {
+        if (!alive) return
+        if (status === 'UNSUPPORTED') setPush({ status, publicKey: null })
+        else if (!key?.enabled) setPush({ status: 'SERVER_OFF', publicKey: null })
+        else setPush({ status, publicKey: key.publicKey })
+      })
+      .catch((err) => {
+        if (!alive) return
+        setPush({ status: 'SERVER_OFF', publicKey: null })
+        showToast(err.message)
+      })
+    return () => {
+      alive = false
+    }
+  }, [showToast])
+
   const toggle = (item) => {
     const before = values[item.key]
     const next = !before
@@ -86,6 +123,29 @@ export default function NotificationSettingPage() {
       })
       .finally(() => setSavingKey(null))
   }
+
+  // [알림 받기] (꼭 클릭 안에서 바로, 7.9 퀴즈 1)
+  const handlePushOn = () => {
+    setPushBusy(true)
+    turnOnPush(push.publicKey)
+      .then((status) => setPush((prev) => ({ ...prev, status })))
+      .catch((err) => showToast(err.code ? err.message : '알림을 켜지 못했어요. 다시 시도해 주세요.'))
+      .finally(() => setPushBusy(false))
+  }
+
+  // [이 기기에서 알림 모두 끄기] (PUSH-03 + 브라우저 구독 끊기, NOTI-03 ④)
+  const handlePushOff = () => {
+    setPushBusy(true)
+    turnOffPush()
+      .then(() => {
+        setPush((prev) => ({ ...prev, status: 'OFF' }))
+        showToast('이 기기에서 알림을 껐어요')
+      })
+      .catch((err) => showToast(err.code ? err.message : '알림을 끄지 못했어요. 다시 시도해 주세요.'))
+      .finally(() => setPushBusy(false))
+  }
+
+  const canTurnOn = push.status === 'OFF' || push.status === 'DENIED'
 
   return (
     <div className="flex flex-col">
@@ -103,6 +163,23 @@ export default function NotificationSettingPage() {
             </p>
           </div>
         )}
+
+        {/* 7.9 이 기기 알림 받기 (PUSH-01·02) */}
+        <div className="mt-4 flex items-center gap-3 rounded-xl border border-[#EEEEEE] px-4 py-3">
+          <p className="min-w-0 flex-1 text-sm text-[#616161]" aria-live="polite">
+            {PUSH_TEXT[push.status]}
+          </p>
+          {canTurnOn && (
+            <button
+              type="button"
+              onClick={handlePushOn}
+              disabled={pushBusy}
+              className="shrink-0 rounded-lg bg-[#212121] px-3 py-2 text-sm font-medium text-white disabled:opacity-50"
+            >
+              알림 받기
+            </button>
+          )}
+        </div>
 
         {/* ③④⑤ 켜기·끄기 */}
         <ul className="mt-2">
@@ -134,6 +211,18 @@ export default function NotificationSettingPage() {
         <p className="mt-4 text-xs text-[#9E9E9E]">
           알림은 하루에 한 번까지만 보내고, 밤 9시~아침 9시에는 보내지 않아요.
         </p>
+
+        {/* 7.9 이 기기 구독 지우기 (PUSH-03). 받고 있을 때만 */}
+        {push.status === 'ON' && (
+          <button
+            type="button"
+            onClick={handlePushOff}
+            disabled={pushBusy}
+            className="mt-6 self-start text-xs text-[#9E9E9E] underline disabled:opacity-50"
+          >
+            이 기기에서 알림 모두 끄기
+          </button>
+        )}
       </div>
     </div>
   )

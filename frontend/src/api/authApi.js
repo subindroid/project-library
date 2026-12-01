@@ -1,5 +1,6 @@
 import client from './client'
 import { clearAiBookSearch } from '../utils/aiBookSearchStorage'
+import { turnOffPush } from '../utils/webPush'
 
 // API-ME-01 내 정보 (비로그인이면 401 LOGIN_REQUIRED)
 export const getMe = () => client.get('/me')
@@ -7,9 +8,12 @@ export const getMe = () => client.get('/me')
 // API-AUTH-05 이메일 로그인 → 응답 = 내 정보 / API-AUTH-06 로그아웃
 export const login = (email, password) => client.post('/auth/login', { email, password })
 // 누르자마자 기기 기록부터 지움 (서버가 실패해도 비회원 화면으로 가니까, #105 리뷰 2)
+// 7.9 로그인이 살아 있을 때 이 기기 푸시 구독부터 지움 (안 지우면 로그아웃 뒤에도 이 폰에 알림이 감). 실패해도 로그아웃은 함
 export const logout = () => {
   clearAiBookSearch()
-  return client.post('/auth/logout')
+  return turnOffPush()
+    .catch(() => {})
+    .then(() => client.post('/auth/logout'))
 }
 
 // API-AUTH-07·08 확인 → { result: AVAILABLE | DUPLICATE | FORBIDDEN | INVALID }
