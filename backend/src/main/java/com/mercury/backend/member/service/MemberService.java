@@ -1,5 +1,7 @@
 package com.mercury.backend.member.service;
 
+import java.util.Collection;
+import java.util.List;
 import java.util.Optional;
 
 import org.springframework.stereotype.Service;
@@ -50,5 +52,14 @@ public class MemberService {
     @Transactional(readOnly = true)
     public Optional<Member> findActiveByKakaoId(String kakaoId) {
         return memberRepository.findByProviderAndProviderId(Provider.KAKAO, kakaoId).filter(m -> !m.isWithdrawn());
+    }
+
+    /* [7.5] NOTI-01: 이 회원들 중 탈퇴 안 했고 행사 알림을 켠 회원 번호 */
+    @Transactional(readOnly = true)
+    public List<Long> findEventPushIds(Collection<Long> memberIds) {
+        if (memberIds.isEmpty()) {
+            return List.of();
+        }
+        return memberRepository.findEventPushIds(memberIds);
     }
 }

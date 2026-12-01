@@ -1,5 +1,6 @@
 package com.mercury.backend.member.repository;
 
+import java.util.Collection;
 import java.util.List;
 
 import org.springframework.data.jpa.repository.EntityGraph;
@@ -9,6 +10,7 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
 import com.mercury.backend.member.domain.FavoriteLibrary;
+import com.mercury.backend.member.dto.FavoriteMember;
 
 public interface FavoriteLibraryRepository extends JpaRepository<FavoriteLibrary, Long> {
 
@@ -32,4 +34,12 @@ public interface FavoriteLibraryRepository extends JpaRepository<FavoriteLibrary
     @Modifying
     @Query("delete from FavoriteLibrary f where f.memberId = :memberId")
     int deleteAllByMemberId(@Param("memberId") Long memberId);
+
+    /*
+     * [7.5] NOTI-01: 이 도서관들을 즐겨찾기한 회원 (도서관 번호, 회원 번호) 쌍
+     * select new ... = 결과 한 줄을 바로 FavoriteMember 레코드로 만들어 줌 (Object[]보다 읽기 쉬움)
+     */
+    @Query("select new com.mercury.backend.member.dto.FavoriteMember(f.library.id, f.memberId) "
+            + "from FavoriteLibrary f where f.library.id in :libraryIds")
+    List<FavoriteMember> findMembersOfLibraries(@Param("libraryIds") Collection<Long> libraryIds);
 }

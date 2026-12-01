@@ -2,6 +2,7 @@ package com.mercury.backend.member.service;
 
 import java.time.Clock;
 import java.time.LocalDateTime;
+import java.util.Collection;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
@@ -18,6 +19,7 @@ import com.mercury.backend.library.service.LibraryQueryService;
 import com.mercury.backend.member.domain.FavoriteLibrary;
 import com.mercury.backend.member.dto.FavoriteChangeResponse;
 import com.mercury.backend.member.dto.FavoriteLibraryResponse;
+import com.mercury.backend.member.dto.FavoriteMember;
 import com.mercury.backend.member.repository.FavoriteLibraryRepository;
 
 import lombok.RequiredArgsConstructor;
@@ -77,6 +79,17 @@ public class FavoriteService {
             return Set.of();
         }
         return new HashSet<>(favoriteLibraryRepository.findLibraryIdsByMemberId(memberId));
+    }
+
+    /*
+     * [7.5] NOTI-01: 이 도서관들을 즐겨찾기한 (도서관, 회원) 쌍 전부. 알림 쪽(EventPushService)이 불러요
+     * 클래스에 붙은 readOnly 트랜잭션 그대로 (읽기만)
+     */
+    public List<FavoriteMember> findMembersOfLibraries(Collection<Long> libraryIds) {
+        if (libraryIds.isEmpty()) {
+            return List.of();
+        }
+        return favoriteLibraryRepository.findMembersOfLibraries(libraryIds);
     }
 
     /* SecurityConfig는 /api/me/** 를 막지 않아서(anyRequest permitAll) 여기서 401 */
