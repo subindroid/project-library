@@ -163,7 +163,7 @@ export default function MyPage() {
           type="button"
           onClick={() => setPopupOpen(true)}
           disabled={loggingOut}
-          className="absolute right-3 py-2 text-sm text-[#616161] disabled:opacity-40"
+          className="absolute right-3 py-2 text-sm text-[#FFF8EE] drop-shadow-[0_1px_1px_rgba(0,0,0,0.5)] disabled:opacity-40"
         >
           {loggingOut ? '로그아웃하는 중…' : '로그아웃'}
         </button>

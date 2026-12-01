@@ -17,7 +17,7 @@ export default function PageHeader({ title, onBack, signboard = false }) {
         type="button"
         onClick={onBack ?? (() => navigate(-1))}
         aria-label="뒤로"
-        className="absolute left-2 flex h-11 w-11 items-center justify-center text-[#212121]"
+        className={`absolute left-2 flex h-11 w-11 items-center justify-center ${signboard ? 'text-[#FFF8EE] drop-shadow-[0_1px_1px_rgba(0,0,0,0.5)]' : 'text-[#212121]'}`}
       >
         <ChevronLeft size={24} aria-hidden="true" />
       </button>

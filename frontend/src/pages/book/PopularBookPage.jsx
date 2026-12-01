@@ -191,7 +191,7 @@ export default function PopularBookPage() {
 
   return (
     <div className="flex flex-col">
-      <PageHeader title="인기 도서" />
+      <PageHeader title="인기 도서" signboard />
       <div className="flex flex-col gap-3 p-4">
         {/* ② 탭 */}
         <div className="flex gap-2">
