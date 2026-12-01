@@ -2,7 +2,9 @@ package com.mercury.backend.external.kakao;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -13,20 +15,19 @@ import java.nio.charset.StandardCharsets;
 import java.time.Clock;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.util.List;
 import java.util.Optional;
 import java.util.concurrent.atomic.AtomicInteger;
 
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.springframework.beans.BeanUtils;
-import org.springframework.test.util.ReflectionTestUtils;
 
 import com.mercury.backend.global.config.TimeConfig;
 import com.mercury.backend.global.exception.BusinessException;
 import com.mercury.backend.usage.domain.ApiName;
-import com.mercury.backend.usage.domain.ApiUsageDaily;
 import com.mercury.backend.usage.repository.ApiUsageDailyRepository;
+import com.mercury.backend.usage.repository.TodayUsage;
 import com.mercury.backend.usage.service.ApiUsageService;
 import com.sun.net.httpserver.HttpServer;
 
@@ -48,7 +49,6 @@ class KakaoBookClientLimitTest {
     private volatile String reply = OK_BODY;         // 가짜 카카오가 줄 본문
     private HttpServer server;
     private KakaoBookClient client;
-    private ApiUsageDaily kakaoRow;                  // 오늘 KAKAO_BOOK 줄 (이미 5번 부른 상태)
 
     @BeforeEach
     void start() throws IOException {
@@ -64,11 +64,7 @@ class KakaoBookClientLimitTest {
         });
         server.start();
 
-        kakaoRow = BeanUtils.instantiateClass(ApiUsageDaily.class);
-        ReflectionTestUtils.setField(kakaoRow, "apiName", ApiName.KAKAO_BOOK);
-        ReflectionTestUtils.setField(kakaoRow, "usageDate", TODAY);
-        ReflectionTestUtils.setField(kakaoRow, "callCount", 5);
-        when(repository.findByApiNameAndUsageDate(ApiName.KAKAO_BOOK, TODAY)).thenReturn(Optional.of(kakaoRow));
+        when(repository.findToday(ApiName.KAKAO_BOOK, TODAY)).thenReturn(Optional.of(new TodayUsage(5, null)));
 
         Clock clock = Clock.fixed(NOW.atZone(TimeConfig.SEOUL).toInstant(), TimeConfig.SEOUL);
         ApiUsageService usage = new ApiUsageService(repository, clock, 400, 100, 500, 2500, 30000, 450);
@@ -93,8 +89,10 @@ class KakaoBookClientLimitTest {
         reply = "{\"code\":-10,\"msg\":\"API limit has been exceeded.\"}";
 
         assertThatThrownBy(() -> client.searchByTitle("모순", 10)).isInstanceOf(BusinessException.class);
-        assertThat(kakaoRow.getStoppedAt()).isEqualTo(NOW);          // 오늘 멈춤이 남음
+        verify(repository).markStopped(List.of(ApiName.KAKAO_BOOK), TODAY, NOW);   // 오늘 멈춤을 남김
 
+        // 이제 DB에는 멈춘 시각이 있어요 (가짜 저장소에도 그렇게 바꿔 줌)
+        when(repository.findToday(ApiName.KAKAO_BOOK, TODAY)).thenReturn(Optional.of(new TodayUsage(6, NOW)));
         status = 200;                                                // 카카오가 다시 된다고 해도
         reply = OK_BODY;
         assertThatThrownBy(() -> client.findByIsbn("9788998441012")).isInstanceOf(BusinessException.class);
@@ -107,7 +105,7 @@ class KakaoBookClientLimitTest {
         reply = "{\"errorType\":\"AccessDeniedError\",\"message\":\"wrong appKey(00000) format\"}";
 
         assertThatThrownBy(() -> client.searchByTitle("모순", 10)).isInstanceOf(BusinessException.class);
-        assertThat(kakaoRow.getStoppedAt()).isNull();
+        verify(repository, never()).markStopped(any(), any(), any());
 
         status = 200;
         reply = OK_BODY;

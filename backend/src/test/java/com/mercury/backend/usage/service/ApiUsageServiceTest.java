@@ -16,18 +16,17 @@ import java.util.List;
 import java.util.Optional;
 
 import org.junit.jupiter.api.Test;
-import org.springframework.beans.BeanUtils;
-import org.springframework.test.util.ReflectionTestUtils;
 
 import com.mercury.backend.global.config.TimeConfig;
 import com.mercury.backend.usage.domain.ApiName;
-import com.mercury.backend.usage.domain.ApiUsageDaily;
 import com.mercury.backend.usage.repository.ApiUsageDailyRepository;
+import com.mercury.backend.usage.repository.TodayUsage;
 
 /*
  * [7.4] 외부 API 하루 몫 규칙 (NFR-10 ④⑦, ERD 4-21)
  * DB 없이: 저장소(인터페이스)만 가짜로 만들고 "오늘 줄이 이렇다"고 정해 줘요
  * 한도 = 개발 값 (소장 400, 상세 100, 수집 500, 여유 2500, 카카오 30000, 정보나루 합계 정지 450)
+ * [7.4 보정] 오늘 숫자는 findToday(값), 멈춤 표시는 markStopped(UPDATE 한 문장)로 → 그 두 메서드를 보고 확인해요
  */
 class ApiUsageServiceTest {
 
@@ -38,18 +37,9 @@ class ApiUsageServiceTest {
     private final Clock clock = Clock.fixed(NOW.atZone(TimeConfig.SEOUL).toInstant(), TimeConfig.SEOUL);
     private final ApiUsageService service = new ApiUsageService(repository, clock, 400, 100, 500, 2500, 30000, 450);
 
-    /* 오늘 줄 하나 만들기 (엔티티에 setter가 없어서 테스트에서만 필드에 직접 넣어요) */
-    private static ApiUsageDaily row(ApiName name, int count, LocalDateTime stoppedAt) {
-        ApiUsageDaily u = BeanUtils.instantiateClass(ApiUsageDaily.class);
-        ReflectionTestUtils.setField(u, "apiName", name);
-        ReflectionTestUtils.setField(u, "usageDate", TODAY);
-        ReflectionTestUtils.setField(u, "callCount", count);
-        ReflectionTestUtils.setField(u, "stoppedAt", stoppedAt);
-        return u;
-    }
-
-    private void today(ApiUsageDaily u) {
-        when(repository.findByApiNameAndUsageDate(u.getApiName(), TODAY)).thenReturn(Optional.of(u));
+    /* "오늘 이 API 줄은 count번 불렀고, 멈춘 시각은 stoppedAt" 이라고 가짜 저장소에 정해 두기 */
+    private void today(ApiName name, int count, LocalDateTime stoppedAt) {
+        when(repository.findToday(name, TODAY)).thenReturn(Optional.of(new TodayUsage(count, stoppedAt)));
     }
 
     @Test
@@ -61,42 +51,38 @@ class ApiUsageServiceTest {
 
     @Test
     void 줄_한도를_다_쓰면_false_멈춘_시각을_남긴다() {
-        ApiUsageDaily holding = row(ApiName.NARU_HOLDING, 400, null);
-        today(holding);
+        today(ApiName.NARU_HOLDING, 400, null);
 
         assertThat(service.tryUse(ApiName.NARU_HOLDING)).isFalse();
-        assertThat(holding.getStoppedAt()).isEqualTo(NOW);
+        verify(repository).markStopped(List.of(ApiName.NARU_HOLDING), TODAY, NOW);
         verify(repository, never()).increase(anyString(), any(), any());
     }
 
     @Test
     void 이미_멈춘_날은_숫자가_적어도_false() {
         // 카카오 -10으로 멈춘 경우: 우리 숫자는 12번뿐이어도 그날은 안 불러요
-        today(row(ApiName.KAKAO_BOOK, 12, NOW.minusHours(1)));
+        today(ApiName.KAKAO_BOOK, 12, NOW.minusHours(1));
 
         assertThat(service.tryUse(ApiName.KAKAO_BOOK)).isFalse();
         verify(repository, never()).increase(anyString(), any(), any());
+        verify(repository, never()).markStopped(any(), any(), any());    // 이미 남아 있으니 다시 안 남김
     }
 
     @Test
     void 카카오_책_검색도_30000이면_멈춘다() {
-        today(row(ApiName.KAKAO_BOOK, 30000, null));
+        today(ApiName.KAKAO_BOOK, 30000, null);
         assertThat(service.tryUse(ApiName.KAKAO_BOOK)).isFalse();
+        verify(repository).markStopped(List.of(ApiName.KAKAO_BOOK), TODAY, NOW);
     }
 
     @Test
     void 정보나루_합계가_정지_값이면_소장도_상세도_멈춘다() {
-        ApiUsageDaily holding = row(ApiName.NARU_HOLDING, 300, null);
-        ApiUsageDaily detail = row(ApiName.NARU_DETAIL, 90, null);
-        ApiUsageDaily batch = row(ApiName.NARU_BATCH, 60, null);
-        today(holding);
+        today(ApiName.NARU_HOLDING, 300, null);
         when(repository.sumCallCount(eq(TODAY), any())).thenReturn(450L);     // 300 + 90 + 60
-        when(repository.findByUsageDateOrderByApiNameAsc(TODAY)).thenReturn(List.of(batch, detail, holding));
 
         assertThat(service.tryUse(ApiName.NARU_HOLDING)).isFalse();      // 소장 줄 한도(400)는 안 넘었지만 합계로 멈춤
-        assertThat(holding.getStoppedAt()).isEqualTo(NOW);
-        assertThat(detail.getStoppedAt()).isEqualTo(NOW);
-        assertThat(batch.getStoppedAt()).isNull();                       // 새벽 수집 줄은 표시 안 함
+        verify(repository).markStopped(ApiUsageService.NARU_STOPPABLE, TODAY, NOW);   // 새벽 수집 줄은 빠진 3개
+        assertThat(ApiUsageService.NARU_STOPPABLE).doesNotContain(ApiName.NARU_BATCH);
         verify(repository, never()).increase(anyString(), any(), any());
     }
 
@@ -123,21 +109,10 @@ class ApiUsageServiceTest {
     }
 
     @Test
-    void stopToday는_오늘_줄에_멈춘_시각을_한_번만_남긴다() {
-        ApiUsageDaily kakao = row(ApiName.KAKAO_BOOK, 7, null);
-        today(kakao);
-
+    void stopToday는_그_API_줄에_UPDATE_한_번() {
         service.stopToday(ApiName.KAKAO_BOOK);
-        assertThat(kakao.getStoppedAt()).isEqualTo(NOW);
-
-        ReflectionTestUtils.setField(kakao, "stoppedAt", NOW.minusMinutes(5));
-        service.stopToday(ApiName.KAKAO_BOOK);                           // 두 번째는 처음 시각 그대로
-        assertThat(kakao.getStoppedAt()).isEqualTo(NOW.minusMinutes(5));
-    }
-
-    @Test
-    void stopToday인데_오늘_줄이_없으면_아무것도_안_한다() {
-        service.stopToday(ApiName.KAKAO_BOOK);                           // 예외 없이 끝나면 통과
+        // "아직 멈춘 시각이 비어 있는 줄만" 고치는 건 UPDATE 문장 안의 조건(stoppedAt is null)이에요 (DB 확인은 6장)
+        verify(repository).markStopped(List.of(ApiName.KAKAO_BOOK), TODAY, NOW);
         verify(repository, never()).increase(anyString(), any(), any());
     }
 }

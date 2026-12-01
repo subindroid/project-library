@@ -24,13 +24,11 @@ import java.util.concurrent.atomic.AtomicInteger;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.springframework.beans.BeanUtils;
-import org.springframework.test.util.ReflectionTestUtils;
 
 import com.mercury.backend.global.config.TimeConfig;
 import com.mercury.backend.usage.domain.ApiName;
-import com.mercury.backend.usage.domain.ApiUsageDaily;
 import com.mercury.backend.usage.repository.ApiUsageDailyRepository;
+import com.mercury.backend.usage.repository.TodayUsage;
 import com.mercury.backend.usage.service.ApiLimitReachedException;
 import com.mercury.backend.usage.service.ApiUsageService;
 import com.sun.net.httpserver.HttpServer;
@@ -89,11 +87,7 @@ class D4lClientBatchTest {
 
     @Test
     void 수집_몫을_다_쓰면_부르지_않고_ApiLimitReachedException() {
-        ApiUsageDaily batch = BeanUtils.instantiateClass(ApiUsageDaily.class);
-        ReflectionTestUtils.setField(batch, "apiName", ApiName.NARU_BATCH);
-        ReflectionTestUtils.setField(batch, "usageDate", TODAY);
-        ReflectionTestUtils.setField(batch, "callCount", 500);
-        when(repository.findByApiNameAndUsageDate(ApiName.NARU_BATCH, TODAY)).thenReturn(Optional.of(batch));
+        when(repository.findToday(ApiName.NARU_BATCH, TODAY)).thenReturn(Optional.of(new TodayUsage(500, null)));
 
         assertThatThrownBy(() -> client.hotTrend(TODAY.minusDays(1))).isInstanceOf(ApiLimitReachedException.class);
         assertThat(hits.get()).isZero();                         // 정보나루에 요청이 안 나갔어요
