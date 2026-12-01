@@ -345,8 +345,12 @@ export default function LibraryListPage() {
     setDistrictCode('')
   }
 
+    // 말로 검색 뒤 조건을 손으로 바꾸면 "말로 찾은 조건: …" 줄은 지움 (칩·검색칸은 그대로, 서버 확인 12/1 수빈, 승은 결정)
+  const clearAiSummary = () => setAiSummary('')
+
   // [내 주변]: 켤 때만 위치를 물어봄 (SB ⑥ 미리 묻지 않음). 못 받으면 토스트 + 칩은 꺼진 채로 (다시 누르면 재시도)
   const handleNearMeClick = () => {
+    clearAiSummary()
     if (nearMe) {
       setNearMe(false)
       return
@@ -609,6 +613,7 @@ export default function LibraryListPage() {
             value={keyword}
             onChange={(e) => {
               setKeyword(e.target.value)
+              clearAiSummary()
               if (aiStatus === 'failed') setAiStatus(null) // 고쳐 쓰면 새로 시작 (새 문장은 다시 AI로)
             }}
             placeholder="키워드·구 또는 말로 검색"
@@ -622,7 +627,7 @@ export default function LibraryListPage() {
 
         {/* ③ 빠른 칩 (type="button"이라 눌러도 찾기 안 됨) */}
         <div className="flex flex-wrap gap-2">
-          <Chip on={nowOpen} onClick={() => setNowOpen(!nowOpen)}>
+          <Chip on={nowOpen} onClick={() => { clearAiSummary(); setNowOpen(!nowOpen) }}>
             지금 운영 중
           </Chip>
           <Chip on={nearMe} onClick={handleNearMeClick} disabled={locating}>
@@ -631,7 +636,7 @@ export default function LibraryListPage() {
               {locating ? '찾는 중…' : '내 주변'}
             </span>
           </Chip>
-          <Chip on={publicOnly} onClick={() => setPublicOnly(!publicOnly)}>
+          <Chip on={publicOnly} onClick={() => { clearAiSummary(); setPublicOnly(!publicOnly) }}>
             공공도서관만
           </Chip>
           {/* 칩 줄 맨 끝(ml-auto), 항상 보임. 찾기 버튼과 떨어져 있어 잘못 누를 일이 적음 (수빈 의견 '다'와 절충, 11/13) */}
@@ -649,9 +654,9 @@ export default function LibraryListPage() {
 
         {/* ④ 드롭다운 */}
         <div className="flex gap-2">
-          <Dropdown label="요일" value={day} options={toOptions(DAY_OPTIONS)} onChange={setDay} />
-          <Dropdown label="시간" value={time} options={toOptions(TIME_OPTIONS)} onChange={setTime} />
-          <Dropdown label="구" value={districtCode} options={districtOptions} onChange={setDistrictCode} />
+          <Dropdown label="요일" value={day} options={toOptions(DAY_OPTIONS)} onChange={(v) => { clearAiSummary(); setDay(v) }} />
+          <Dropdown label="시간" value={time} options={toOptions(TIME_OPTIONS)} onChange={(v) => { clearAiSummary(); setTime(v) }} />
+          <Dropdown label="구" value={districtCode} options={districtOptions} onChange={(v) => { clearAiSummary(); setDistrictCode(v) }} />
         </div>
 
         {/* ⑤ 찾기 (200자 넘거나 찾는 중·더 보기 중·AI 기다리는 중이면 못 누름) */}
