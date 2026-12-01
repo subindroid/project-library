@@ -45,7 +45,9 @@ const NICKNAME_TEXT = {
 }
 
 // 내 사진 (ME-04) 문구 (SB S8-1 11/13 문구표)
-const PHOTO_TYPES = ['image/jpeg', 'image/png', 'image/webp']
+// 아이패드 등은 HEIC를 그대로 줌 → 받아서 jpg로 바꿈. 종류가 빈 칸으로 오는 기기도 있어서 이름 끝도 봄 (#102 수빈 확인)
+const PHOTO_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/heic', 'image/heif']
+const isPhotoFile = (file) => PHOTO_TYPES.includes(file.type) || /\.(heic|heif)$/i.test(file.name)
 const PHOTO_TEXT = {
   INVALID: 'jpg·png·webp, 5MB 이하만 올릴 수 있어요',
   REJECTED: '이 사진은 프로필로 쓸 수 없어요.\n다른 사진을 골라 주세요.',
@@ -108,7 +110,7 @@ export default function MyEditPage() {
     const file = e.target.files?.[0]
     e.target.value = '' // 같은 사진을 다시 골라도 바뀐 걸로 알게
     if (!file) return
-    if (!PHOTO_TYPES.includes(file.type)) {
+    if (!isPhotoFile(file)) {
       showToast(PHOTO_TEXT.INVALID)
       return
     }
@@ -233,7 +235,7 @@ export default function MyEditPage() {
         <input
           ref={fileInputRef}
           type="file"
-          accept="image/jpeg,image/png,image/webp"
+          accept="image/jpeg,image/png,image/webp,image/heic,image/heif"
           onChange={handleFile}
           className="hidden"
         />

@@ -19,8 +19,9 @@ createRoot(document.getElementById('root')).render(
   </StrictMode>,
 )
 
-// S1-1 PWA: 빌드한 화면에서만 서비스 워커 등록 (개발 중엔 옛날 파일이 남아 헷갈릴 수 있어서, 퀴즈 2)
-if (import.meta.env.PROD && 'serviceWorker' in navigator) {
+// S1-1 PWA · 7.9 푸시: 개발 중에도 등록 (localhost는 https 없어도 푸시 시험 가능, 퀴즈 4)
+// sw.js는 캐시를 안 해서 옛날 화면이 남지 않음
+if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
     navigator.serviceWorker.register('/sw.js').catch(() => {})
   })
