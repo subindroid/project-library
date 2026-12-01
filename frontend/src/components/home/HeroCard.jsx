@@ -2,6 +2,7 @@ import './HeroCard.css'
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { getTimeSlot } from '../../utils/timeSlot'
+import GiwaStrip from '../common/GiwaStrip'
 
 const CANVAS_W = 832 // 그림판 폭 (승은 그림 832×480)
 // 그림판 px → 카드 폭 비율 (cqw). 예: 416px → 50cqw
@@ -182,6 +183,7 @@ export default function HeroCard({ openCount, openScope, todayBook }) {
       {/* -mx-4: 홈 양옆 여백 밖으로 → 앱 양끝까지 (12/1 승은: 띠들과 맞춤). 끝까지 차서 둥근 모서리는 뺌 */}
   return (
     <div className={`hero-card relative z-10 -mx-4 ${slot === 'night' ? 'night' : ''}`}>
+      <GiwaStrip className="relative z-[15] -mb-[12px]" />
       <div className="relative overflow-hidden">
         <HeroArt slot={slot} />
         <Link to="/libraries" className="hero-strip">

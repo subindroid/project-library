@@ -110,13 +110,10 @@ export default function BookSection({ popular, rising, failed, onRetry }) {
     )
   }
 
-  // 기준 문구는 서버 baseDate 그대로 (S11과 같은 글자, NFR-06)
-  const sourceText =
-    list?.baseDate == null
-      ? null
-      : tab === 'popular'
-        ? `도서관 정보나루 · 서울 · ${dotDate(list.baseDate)} 기준 최근 30일`
-        : `도서관 정보나루 · 전국 · ${dotDate(list.baseDate)} 기준`
+  // 기준 문구는 서버 baseDate 그대로 (S11과 같은 내용, NFR-06)
+  // 12/1 밤 승은: 책 위로 옮기고 두 단으로 — 큰 단(범위) + 작은 단(출처·날짜)
+  const scopeText = list?.baseDate == null ? null : tab === 'popular' ? '서울 · 최근 30일' : '전국'
+  const sourceText = list?.baseDate == null ? null : `도서관 정보나루 · ${dotDate(list.baseDate)} 기준`
   // '책' 제목은 뺌 (12/1 승은: …). 화면 읽기용 이름표만
   return (
     <section aria-label="책" className="flex flex-col gap-3">
@@ -131,14 +128,23 @@ export default function BookSection({ popular, rising, failed, onRetry }) {
         {/* 홈에서 고른 탭으로 S11 열기 (SB S11 ②) */}
         <Link
           to={tab === 'rising' ? '/books/popular?list=TRENDING' : '/books/popular'}
-          className="ml-auto text-sm text-[#616161]"
+          className="mt-1.5 mr-1 ml-auto font-['Gowun_Batang'] text-sm text-[#8B6B4A]"
         >
-          전체 보기
+          전체 보기 ›
         </Link>
       </div>
 
-      {/* 슬라이드: 칸 3개를 나란히 놓고 한 칸(1/3)씩 왼쪽으로 밈. 만지면 자동 넘김 멈춤 */}
-      <div className="overflow-hidden" onPointerDown={() => setAutoplay(false)}>
+      {/* 기준 (책 바로 위, 작게) */}
+      {scopeText && (
+        <p className="-mb-1 flex items-baseline gap-1.5 text-[#8B6B4A]">
+          <span className="font-['Gowun_Batang'] text-xs">{scopeText}</span>
+          <span className="font-['Gowun_Dodum'] text-[10px] text-[#A8957A]">{sourceText}</span>
+        </p>
+      )}
+
+      {/* 슬라이드: 칸 3개를 나란히 놓고 한 칸(1/3)씩 왼쪽으로 밈. 만지면 자동 넘김 멈춤
+          칸마다 양옆 4px 여유 (-mx-1 + px-1): 도장 테두리가 가장자리에서 잘리거나 옆 칸 도장이 비치지 않게 (12/1 밤) */}
+      <div className="-mx-1 overflow-hidden" onPointerDown={() => setAutoplay(false)}>
         <div
           onTransitionEnd={handleSlideEnd}
           className={`flex w-[300%] ${animate ? 'transition-transform duration-500 ease-out' : ''} motion-reduce:transition-none`}
@@ -146,14 +152,13 @@ export default function BookSection({ popular, rising, failed, onRetry }) {
         >
           {SLIDES.map((name, i) => (
             // 안 보이는 칸은 화면 읽기·Tab에서 빠지게 (inert). 복사본은 key를 따로
-            <div key={i === SLIDES.length - 1 ? 'popular-copy' : name} className="w-1/3 shrink-0" inert={i !== slide}>
+            <div key={i === SLIDES.length - 1 ? 'popular-copy' : name} className="w-1/3 shrink-0 px-1" inert={i !== slide}>
               {renderPanel(name)}
             </div>
           ))}
         </div>
       </div>
 
-      {sourceText && <p className="text-xs text-[#9e9e9e]">{sourceText}</p>}
     </section>
   )
 }

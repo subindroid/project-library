@@ -20,6 +20,7 @@ import {
   saveWizardLocationChoice,
 } from '../../utils/location'
 import Signboard from '../../components/common/Signboard'
+import GiwaStrip from '../../components/common/GiwaStrip'
 
 const MAX_GENRES = 3 // 장르 최대 3개 (AI-02 검증)
 const MAX_KEYWORDS = 5 // 키워드 최대 5개, 고른 장르 합쳐서 (11/27 3 → 5)
@@ -305,7 +306,8 @@ export default function RecommendPage() {
     return (
       <div className="flex flex-col">
         {/* 상단바: 행사·마이페이지처럼 제목 줄 (수빈 제안, 하단 탭 첫 화면이라 ← 없음) */}
-        <header className="flex h-14 items-center justify-center border-b border-[#EEEEEE]">
+        <header className="relative flex h-14 items-center justify-center border-b border-[#EEEEEE]">
+          <GiwaStrip size={43} className="absolute inset-x-0 top-1/2 -translate-y-1/2" />
           <Signboard>추천</Signboard>
         </header>
       <div className="flex min-h-[75vh] flex-col items-center justify-center gap-5 p-6 text-center">
@@ -552,7 +554,8 @@ export default function RecommendPage() {
   return (
     <div className="flex min-h-[80vh] flex-col">
       {/* 위: ← 이전 단계 · n/5 · ✕ 그만두기 */}
-      <header className="flex h-14 items-center justify-between border-b border-[#EEEEEE] px-2">
+      <header className="relative flex h-14 items-center justify-between border-b border-[#EEEEEE] px-2">
+        <GiwaStrip size={43} className="absolute inset-x-0 top-1/2 -translate-y-1/2" />
         {/* [이전]은 아래 [다음] 옆으로 (#96 리뷰, 원래 SB) → 여기는 자리만 맞춤 */}
         <span className="h-11 w-11" aria-hidden="true" />
         {/* 현판 (12/1 승은). 몇 번째 질문인지는 현판 안에 작게 */}

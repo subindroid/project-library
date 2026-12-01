@@ -1,6 +1,7 @@
 import { useNavigate } from 'react-router-dom'
 import { ChevronLeft } from 'lucide-react'
 import Signboard from './Signboard'
+import GiwaStrip from './GiwaStrip'
 
 // 공통 상단: ← 뒤로 + 가운데 제목 (SB 각 화면 ①)
 // onBack(선택): ←를 눌렀을 때 할 일 (예: S13-1 "나갈까요?" 팝업). 없으면 그냥 뒤로
@@ -11,6 +12,7 @@ export default function PageHeader({ title, onBack, signboard = false }) {
 
   return (
     <header className="relative flex h-14 items-center justify-center border-b border-[#EEEEEE]">
+      {signboard && <GiwaStrip size={43} className="absolute inset-x-0 top-1/2 -translate-y-1/2" />}
       <button
         type="button"
         onClick={onBack ?? (() => navigate(-1))}

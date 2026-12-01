@@ -5,6 +5,7 @@ import { useAuth } from '../../context/AuthContext'
 import { useToast } from '../../context/ToastContext'
 import { prepareProfileImage } from '../../utils/prepareProfileImage'
 import { clearReauthPassed } from '../../utils/reauthPurpose'
+import Chip from '../../components/common/Chip'
 import Dropdown from '../../components/common/Dropdown'
 import PageHeader from '../../components/common/PageHeader'
 import Popup from '../../components/common/Popup'
@@ -55,8 +56,6 @@ const PHOTO_TEXT = {
 }
 
 const labelClass = 'mt-5 text-sm font-medium text-[#212121]'
-const chipClass = (on) =>
-  `h-9 rounded-full px-4 text-sm ${on ? 'bg-primary text-white' : 'border border-[#D9D9D9] bg-white text-[#212121]'}`
 
 export default function MyEditPage() {
   const navigate = useNavigate()
@@ -206,16 +205,14 @@ export default function MyEditPage() {
         <div className="mt-2 flex items-center justify-between gap-4">
           <div className="flex flex-wrap gap-2">
             {typeOptions.map(([value, label]) => (
-              <button
+              <Chip
                 key={value}
-                type="button"
-                aria-pressed={form.profileType === value}
+                on={form.profileType === value}
                 onClick={() => (value === 'PHOTO' ? choosePhoto() : set({ profileType: value }))}
                 disabled={preparing || saving}
-                className={`${chipClass(form.profileType === value)} disabled:opacity-40`}
               >
                 {label}
-              </button>
+              </Chip>
             ))}
           </div>
           {/* 미리보기: 오른쪽 끝에 딱 붙지 않게 조금 안쪽으로 (mr-4) */}
@@ -271,7 +268,7 @@ export default function MyEditPage() {
                 aria-label={`${c.name} 배경`}
                 aria-pressed={on}
                 onClick={() => set({ profileColor: c.value, ...(photoLike ? { profileType: 'HORONGI' } : {}) })}
-                className={`h-8 w-8 rounded-full border ${on ? 'ring-2 ring-[#212121] ring-offset-2' : ''} ${
+                className={`h-8 w-8 rounded-full border ${on ? 'ring-2 ring-[#A8352A] ring-offset-2' : ''} ${
                   c.value === '#FFFFFF' ? 'border-[#D9D9D9]' : 'border-transparent'
                 } ${photoLike ? 'opacity-40' : ''}`}
                 style={{ backgroundColor: c.value }}
@@ -309,15 +306,9 @@ export default function MyEditPage() {
         <p className={labelClass}>성별</p>
         <div className="mt-2 flex gap-2">
           {GENDERS.map(([value, label]) => (
-            <button
-              key={value}
-              type="button"
-              aria-pressed={form.gender === value}
-              onClick={() => set({ gender: value })}
-              className={`flex-1 ${chipClass(form.gender === value)}`}
-            >
+            <Chip key={value} className="flex-1" on={form.gender === value} onClick={() => set({ gender: value })}>
               {label}
-            </button>
+            </Chip>
           ))}
         </div>
 

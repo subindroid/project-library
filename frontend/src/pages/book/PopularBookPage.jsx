@@ -213,7 +213,7 @@ export default function PopularBookPage() {
               type="button"
               onClick={() => changeParams({ age: null, gender: null })}
               disabled={isDefault}
-              className="flex h-9 shrink-0 items-center gap-1 px-1 text-sm text-[#757575] disabled:opacity-40"
+              className="flex h-9 shrink-0 items-center gap-1 px-1 font-['Gowun_Batang'] text-sm text-[#8B6B4A] disabled:opacity-40"
             >
               <RotateCcw size={14} aria-hidden="true" />
               초기화
