@@ -145,7 +145,9 @@ export default function NotificationSettingPage() {
       .finally(() => setPushBusy(false))
   }
 
-  const canTurnOn = push.status === 'OFF' || push.status === 'DENIED'
+  // 차단(DENIED)이면 브라우저가 다시 묻지 않아서 버튼은 숨기고 안내 문구만
+  // 설정에서 다시 허용하면 다음에 들어올 때 OFF가 돼서 버튼이 다시 보임
+  const canTurnOn = push.status === 'OFF'
 
   return (
     <div className="flex flex-col">
