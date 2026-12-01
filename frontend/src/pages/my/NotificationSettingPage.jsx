@@ -208,9 +208,8 @@ export default function NotificationSettingPage() {
           </li>
         </ul>
 
-        <p className="mt-4 text-xs text-[#9E9E9E]">
-          알림은 하루에 한 번까지만 보내고, 밤 9시~아침 9시에는 보내지 않아요.
-        </p>
+        {/* #111: 관심 도서관마다 한 통 + 같은 날 인기 도서도 갈 수 있어서 '하루 한 번'은 뺌 (12/1) */}
+        <p className="mt-4 text-xs text-[#9E9E9E]">밤 9시~아침 9시에는 알림을 보내지 않아요.</p>
 
         {/* 7.9 이 기기 구독 지우기 (PUSH-03). 받고 있을 때만 */}
         {push.status === 'ON' && (
