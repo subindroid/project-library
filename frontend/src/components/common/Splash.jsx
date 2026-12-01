@@ -102,12 +102,14 @@ export default function Splash({ slow, onClose, leaving = false }) {
           <img src="/splash/common/frame.webp" alt="" style={{ left: 237, top: 100, width: 814, height: 814 }} />
         </div>
       </div>
-
-      {/* TODO(디자인): '서로' 아마 캘리그라피 등으로 이미지로 바꿀거임,
-          '서로'·'책으로 가는 길'·'잠시만 기다려 주세요…' 크기·색·간격 다시 보기 */}      <p className="mt-4 text-3xl font-bold" style={{ color: isNight ? '#EDE6D8' : '#2A2520' }}>
-        서로
-      </p>
-      <p className="text-sm" style={{ color: isNight ? '#B9B2C8' : '#5A5047' }}>
+      
+      {/* 캘리 로고 (12/1, 팀원 친구분 글씨 서1+로8). 밤엔 흰색, 나머지는 먹색. 앱 이름이라 alt는 '서로' */}
+      <img
+        src={isNight ? '/brand/logo-light.webp' : '/brand/logo-ink.webp'}
+        alt="서로"
+        className="mt-4 h-16 w-auto"
+      />
+      <p className="font-['Gowun_Batang'] text-sm tracking-wide" style={{ color: isNight ? '#B9B2C8' : '#5A5047' }}>
         책으로 가는 길
       </p>
 
