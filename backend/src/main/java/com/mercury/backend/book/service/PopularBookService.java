@@ -1,6 +1,7 @@
 package com.mercury.backend.book.service;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -142,5 +143,10 @@ public class PopularBookService {
 
     private static BusinessException invalid(String field) {
         return new BusinessException(ErrorCode.INVALID_INPUT, Map.of("field", field));
+    }
+
+    /* [7.5] NOTI-02: 인기 대출(POPULAR)을 마지막으로 수집한 시각. 한 번도 안 했으면 빈 값 */
+    public Optional<LocalDateTime> latestPopularCollectedAt() {
+        return popularityRepository.findLatestCollectedAt(ListType.POPULAR);
     }
 }

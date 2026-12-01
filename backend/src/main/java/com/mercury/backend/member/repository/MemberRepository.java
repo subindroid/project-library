@@ -43,4 +43,7 @@ public interface MemberRepository extends JpaRepository<Member, Long> {
     // [7.5] NOTI-01: 이 회원들 중 탈퇴 안 했고 행사 알림을 켠 사람
     @Query("select m.id from Member m where m.id in :ids and m.withdrawn = false and m.pushEventEnabled = true")
     List<Long> findEventPushIds(@Param("ids") Collection<Long> ids);
+
+    // [7.5] NOTI-02: 탈퇴 안 했고 인기 도서 알림을 켠 회원 전부
+    List<Member> findByWithdrawnFalseAndPushPopularEnabledTrue();
 }

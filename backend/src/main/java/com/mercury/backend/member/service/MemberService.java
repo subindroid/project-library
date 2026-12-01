@@ -9,6 +9,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.mercury.backend.member.domain.Member;
 import com.mercury.backend.member.domain.Provider;
+import com.mercury.backend.member.dto.PushProfile;
 import com.mercury.backend.member.repository.MemberRepository;
 
 import lombok.RequiredArgsConstructor;
@@ -61,5 +62,13 @@ public class MemberService {
             return List.of();
         }
         return memberRepository.findEventPushIds(memberIds);
+    }
+
+    /* [7.5] NOTI-02: 탈퇴 안 했고 인기 도서 알림을 켠 회원의 번호·연령대·성별 */
+    @Transactional(readOnly = true)
+    public List<PushProfile> findPopularPushProfiles() {
+        return memberRepository.findByWithdrawnFalseAndPushPopularEnabledTrue().stream()
+                .map(m -> new PushProfile(m.getId(), m.getAgeGroup(), m.getGender()))
+                .toList();
     }
 }
