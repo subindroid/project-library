@@ -139,7 +139,7 @@ class AiRecommendServiceTest {
                 new BookDetailService(bookRepository, null, new BookWriter(bookRepository, null), kakao, null,
                         null, clock),
                 new PopularBookService(mock(BookPopularityRepository.class), bookRepository),  // 인기 비어 있음
-                new ApiUsageService(mock(ApiUsageDailyRepository.class), clock, 400, 100),
+                new ApiUsageService(mock(ApiUsageDailyRepository.class), clock, 400, 100, 500, 2500, 30000, 450),
                 mapper, clock);
     }
 

@@ -100,7 +100,7 @@ class AiBookSearchServiceTest {
                 new BookMatcher(kakao),
                 new BookDetailService(bookRepository, null, new BookWriter(bookRepository, null), kakao, null,
                         null, clock),
-                new ApiUsageService(mock(ApiUsageDailyRepository.class), clock, 400, 100),
+                new ApiUsageService(mock(ApiUsageDailyRepository.class), clock, 400, 100, 500, 2500, 30000, 450),
                 mapper);
     }
 
