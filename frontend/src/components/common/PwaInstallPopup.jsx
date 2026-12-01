@@ -72,7 +72,7 @@ export default function PwaInstallPopup({ ready }) {
           <button
             type="button"
             onClick={install}
-            className="rounded-lg bg-[#212121] py-3 text-sm font-medium text-white"
+            className="rounded-lg bg-primary py-3 text-sm font-medium text-white"
           >
             설치하기
           </button>

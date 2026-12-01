@@ -84,7 +84,12 @@ export default function EventSummaryCard({ eventCount, programCount }) {
           >
             <span
               className="block w-full transition-all duration-300"
-              style={{ background: s.mark, height: i === index ? 18 : 14 }}
+              // 위쪽 끝을 V자로 파냄 (12/1 승은: 책갈피 리본 모양). 파인 만큼 조금 길게
+              style={{
+                background: s.mark,
+                height: i === index ? 22 : 16,
+                clipPath: 'polygon(0 0, 50% 4px, 100% 0, 100% 100%, 0 100%)',
+              }}
             />
           </button>
         ))}

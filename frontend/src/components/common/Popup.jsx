@@ -58,7 +58,7 @@ export default function Popup({
           <button
             type="button"
             onClick={handleConfirm}
-            className="flex-1 rounded-lg bg-[#212121] py-3 text-sm font-medium text-white"
+            className="flex-1 rounded-lg bg-primary py-3 text-sm font-medium text-white"
           >
             {confirmLabel}
           </button>

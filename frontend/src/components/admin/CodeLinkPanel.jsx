@@ -21,7 +21,7 @@ const coordText = (lat, lng) => (lat != null && lng != null ? `${lat}, ${lng}` :
 const dateText = (iso) => (iso ? iso.slice(0, 10).replaceAll('-', '.') : '-')
 
 const btn = 'rounded-lg px-3 py-2 text-sm disabled:opacity-40'
-const mainBtn = `${btn} bg-[#212121] text-white`
+const mainBtn = `${btn} bg-primary text-white`
 const subBtn = `${btn} border border-[#D9D9D9] text-[#212121]`
 const dangerBtn = `${btn} border border-[#D32F2F] text-[#D32F2F]`
 
@@ -180,7 +180,7 @@ export default function CodeLinkPanel({ link, busy, onClose, onAction }) {
               aria-label="연결할 도서관 이름"
               className="h-9 min-w-0 flex-1 rounded-md border border-[#D9D9D9] px-2 text-sm"
             />
-            <button type="submit" className="h-9 rounded-md bg-[#212121] px-3 text-sm text-white">
+            <button type="submit" className="h-9 rounded-md bg-primary px-3 text-sm text-white">
               찾기
             </button>
           </form>

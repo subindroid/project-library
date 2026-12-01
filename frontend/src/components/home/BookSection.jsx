@@ -4,6 +4,7 @@ import BookCard from './BookCard'
 import Skeleton from '../common/Skeleton'
 import EmptyState from '../common/EmptyState'
 import { isTied } from '../../utils/rank'
+import Chip from '../common/Chip'
 
 const AUTO_MS = 6000 // 자동 넘김 간격 (11/25 승은)
 // 칸 3개: 인기 · 급상승 · 인기 복사본 → 늘 왼쪽으로만 흐르게 (11/25 승은: 왔다 갔다 X)
@@ -116,32 +117,17 @@ export default function BookSection({ popular, rising, failed, onRetry }) {
       : tab === 'popular'
         ? `도서관 정보나루 · 서울 · ${dotDate(list.baseDate)} 기준 최근 30일`
         : `도서관 정보나루 · 전국 · ${dotDate(list.baseDate)} 기준`
-
+  // '책' 제목은 뺌 (12/1 승은: …). 화면 읽기용 이름표만
   return (
-    <section className="flex flex-col gap-3">
-      <h2 className="text-base font-bold text-[#212121]">책</h2>
-
+    <section aria-label="책" className="flex flex-col gap-3">
       <div className="flex items-center gap-2">
-        <button
-          type="button"
-          onClick={() => choose('popular')}
-          aria-pressed={tab === 'popular'}
-          className={`rounded-full px-3 py-1.5 text-sm transition-colors ${
-            tab === 'popular' ? 'bg-[#212121] text-white' : 'border border-[#d9d9d9] bg-white text-[#212121]'
-          }`}
-        >
+        {/* 다른 화면 칩과 같은 모양 (8.8) */}
+        <Chip on={tab === 'popular'} onClick={() => choose('popular')}>
           이달의 인기
-        </button>
-        <button
-          type="button"
-          onClick={() => choose('rising')}
-          aria-pressed={tab === 'rising'}
-          className={`rounded-full px-3 py-1.5 text-sm transition-colors ${
-            tab === 'rising' ? 'bg-[#212121] text-white' : 'border border-[#d9d9d9] bg-white text-[#212121]'
-          }`}
-        >
+        </Chip>
+        <Chip on={tab === 'rising'} onClick={() => choose('rising')}>
           대출 급상승
-        </button>
+        </Chip>
         {/* 홈에서 고른 탭으로 S11 열기 (SB S11 ②) */}
         <Link
           to={tab === 'rising' ? '/books/popular?list=TRENDING' : '/books/popular'}

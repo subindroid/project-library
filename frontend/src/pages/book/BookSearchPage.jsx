@@ -256,7 +256,7 @@ const FAIL_TEXT = '책을 찾지 못했어요\n다시 시도해 주세요'
         <button
           type="submit"
           disabled={!canSearch}
-          className="h-12 rounded-lg bg-[#212121] text-sm font-medium text-white disabled:bg-[#BDBDBD]"
+          className="h-12 rounded-lg bg-primary text-sm font-medium text-white disabled:bg-[#BDBDBD]"
         >
           찾기
         </button>

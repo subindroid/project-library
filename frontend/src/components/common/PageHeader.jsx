@@ -1,10 +1,12 @@
 import { useNavigate } from 'react-router-dom'
 import { ChevronLeft } from 'lucide-react'
+import Signboard from './Signboard'
 
 // 공통 상단: ← 뒤로 + 가운데 제목 (SB 각 화면 ①)
 // onBack(선택): ←를 눌렀을 때 할 일 (예: S13-1 "나갈까요?" 팝업). 없으면 그냥 뒤로
 // 휴대폰·브라우저 자체 뒤로 가기는 웹에서 막기 어려워서 이 ←에만 붙음
-export default function PageHeader({ title, onBack }) {
+// signboard = 제목을 현판으로 (8.8, 큰 구역만: S2 도서관 찾기)
+export default function PageHeader({ title, onBack, signboard = false }) {
   const navigate = useNavigate()
 
   return (
@@ -17,7 +19,7 @@ export default function PageHeader({ title, onBack }) {
       >
         <ChevronLeft size={24} aria-hidden="true" />
       </button>
-      <h1 className="text-base font-bold text-[#212121]">{title}</h1>
+      {signboard ? <Signboard>{title}</Signboard> : <h1 className="text-base font-bold text-[#212121]">{title}</h1>}
     </header>
   )
 }

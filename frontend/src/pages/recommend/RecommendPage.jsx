@@ -19,6 +19,7 @@ import {
   saveLastDistrict,
   saveWizardLocationChoice,
 } from '../../utils/location'
+import Signboard from '../../components/common/Signboard'
 
 const MAX_GENRES = 3 // 장르 최대 3개 (AI-02 검증)
 const MAX_KEYWORDS = 5 // 키워드 최대 5개, 고른 장르 합쳐서 (11/27 3 → 5)
@@ -102,7 +103,7 @@ function PlaceOption({ selected, onSelect, children, extra }) {
           }`}
           aria-hidden="true"
         >
-          {selected && <span className="h-2.5 w-2.5 rounded-full bg-[#212121]" />}
+          {selected && <span className="h-2.5 w-2.5 rounded-full bg-primary" />}
         </span>
         <span className="text-sm font-medium text-[#212121]">{children}</span>
       </button>
@@ -305,7 +306,7 @@ export default function RecommendPage() {
       <div className="flex flex-col">
         {/* 상단바: 행사·마이페이지처럼 제목 줄 (수빈 제안, 하단 탭 첫 화면이라 ← 없음) */}
         <header className="flex h-14 items-center justify-center border-b border-[#EEEEEE]">
-          <h1 className="text-base font-bold text-[#212121]">추천</h1>
+          <Signboard>추천</Signboard>
         </header>
       <div className="flex min-h-[75vh] flex-col items-center justify-center gap-5 p-6 text-center">
         <HorongiFigure size={110} />
@@ -321,7 +322,7 @@ export default function RecommendPage() {
           <button
             type="button"
             onClick={() => setStep('genre')}
-            className="h-12 w-full max-w-xs rounded-xl bg-[#212121] text-base font-bold text-white"
+            className="h-12 w-full max-w-xs rounded-xl bg-primary text-base font-bold text-white"
           >
             추천 받기 시작
           </button>
@@ -330,7 +331,7 @@ export default function RecommendPage() {
           <button
             type="button"
             onClick={() => navigate('/login', { state: { from: '/recommend' } })}
-            className="h-12 w-full max-w-xs rounded-xl bg-[#212121] text-base font-bold text-white"
+            className="h-12 w-full max-w-xs rounded-xl bg-primary text-base font-bold text-white"
           >
             로그인하고 추천 받기
           </button>
@@ -554,16 +555,20 @@ export default function RecommendPage() {
       <header className="flex h-14 items-center justify-between border-b border-[#EEEEEE] px-2">
         {/* [이전]은 아래 [다음] 옆으로 (#96 리뷰, 원래 SB) → 여기는 자리만 맞춤 */}
         <span className="h-11 w-11" aria-hidden="true" />
-        <p className="text-sm font-bold text-[#212121]">
-          추천 받기 {stepIndex + 1}/{STEPS.length}
-        </p>
+        {/* 현판 (12/1 승은). 몇 번째 질문인지는 현판 안에 작게 */}
+        <Signboard>
+          추천 받기
+          <span className="ml-1.5 text-xs font-normal opacity-80">
+            {stepIndex + 1}/{STEPS.length}
+          </span>
+        </Signboard>
         <button type="button" onClick={() => setExitOpen(true)} aria-label="추천 그만두기" className="flex h-11 w-11 items-center justify-center">
           <X size={22} aria-hidden="true" />
         </button>
       </header>
       {/* 진행 막대 */}
       <div className="h-1 bg-[#EEEEEE]">
-        <div className="h-full bg-[#212121] transition-all" style={{ width: `${((stepIndex + 1) / STEPS.length) * 100}%` }} />
+        <div className="h-full bg-primary transition-all" style={{ width: `${((stepIndex + 1) / STEPS.length) * 100}%` }} />
       </div>
 
       <div className="flex flex-1 flex-col gap-3 p-4">{renderStep()}</div>
@@ -579,7 +584,7 @@ export default function RecommendPage() {
           type="button"
           onClick={isLast ? submit : goNext}
           disabled={!canNext}
-          className="h-12 flex-1 rounded-xl bg-[#212121] text-base font-bold text-white disabled:bg-[#BDBDBD]"
+          className="h-12 flex-1 rounded-xl bg-primary text-base font-bold text-white disabled:bg-[#BDBDBD]"
         >
           {isLast ? '추천 받기' : '다음'}
         </button>

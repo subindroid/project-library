@@ -260,7 +260,7 @@ export default function RecommendResultPage() {
           <button
             type="button"
             onClick={() => navigate('/', { replace: true })}
-            className="flex-1 rounded-lg bg-[#212121] py-3 text-sm font-medium text-white"
+            className="flex-1 rounded-lg bg-primary py-3 text-sm font-medium text-white"
           >
             홈으로
           </button>

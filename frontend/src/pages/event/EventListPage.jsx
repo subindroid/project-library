@@ -7,6 +7,7 @@ import EmptyState from '../../components/common/EmptyState'
 import Skeleton from '../../components/common/Skeleton'
 import { useToast } from '../../context/ToastContext'
 import { RotateCcw, X } from 'lucide-react'
+import Signboard from '../../components/common/Signboard'
 
 const PAGE_SIZE = 20
 const TARGET_LABEL = { CHILD: '어린이', ADULT: '성인', BOTH: '누구나' }
@@ -278,7 +279,7 @@ export default function EventListPage() {
     <div className="flex flex-col">
       {/* 하단 탭 첫 화면이라 ← 없음 (SB S4 공통) */}
       <header className="flex h-14 items-center justify-center border-b border-[#EEEEEE]">
-        <h1 className="text-base font-bold text-[#212121]">행사</h1>
+        <Signboard>행사</Signboard>
       </header>
 
       <div className="flex flex-col gap-2 p-4">

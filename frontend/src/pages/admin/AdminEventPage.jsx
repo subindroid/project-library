@@ -151,7 +151,7 @@ export default function AdminEventPage() {
                   aria-hidden="true"
                 />
               </div>
-              <button type="submit" className="h-10 rounded-lg bg-[#212121] px-4 text-sm text-white">
+              <button type="submit" className="h-10 rounded-lg bg-primary px-4 text-sm text-white">
                 검색
               </button>
             </form>

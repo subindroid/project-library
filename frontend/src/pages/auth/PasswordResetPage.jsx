@@ -11,7 +11,7 @@ import { isValidPassword } from '../../utils/passwordRules'
 
 const inputClass = 'h-11 w-full min-w-0 rounded-lg border border-[#D9D9D9] px-3 text-sm disabled:bg-tint'
 const labelClass = 'mt-2 text-sm font-medium text-[#212121]'
-const submitClass = 'mt-4 h-12 rounded-lg bg-[#212121] text-sm font-bold text-white disabled:bg-[#BDBDBD]'
+const submitClass = 'mt-4 h-12 rounded-lg bg-primary text-sm font-bold text-white disabled:bg-[#BDBDBD]'
 
 // S17-2 비밀번호 찾기(1단계: 이메일 인증) → S17-3 새 비밀번호 정하기(2단계)
 // 한 화면에서 단계만 바꿈 → 인증한 이메일이 화면 상태에 그대로 있음 (퀴즈 2)

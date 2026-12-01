@@ -109,7 +109,7 @@ export default function RecommendLoadingPage() {
           )}
           <div className="flex w-full flex-col gap-2">
             {attempt < MAX_RETRY && (
-              <button type="button" onClick={retry} className="rounded-lg bg-[#212121] py-3 text-sm font-medium text-white">
+              <button type="button" onClick={retry} className="rounded-lg bg-primary py-3 text-sm font-medium text-white">
                 다시 시도하기
               </button>
             )}
@@ -138,7 +138,7 @@ export default function RecommendLoadingPage() {
       type="button"
       onClick={() => goResult('AI')}
       disabled={!done}
-      className="rounded-lg bg-[#212121] py-3 text-sm font-medium text-white disabled:opacity-30"
+      className="rounded-lg bg-primary py-3 text-sm font-medium text-white disabled:opacity-30"
     >
       찾은 책 보러가기
     </button>

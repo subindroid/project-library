@@ -173,7 +173,7 @@ export default function SignupInfoPage() {
               aria-pressed={gender === value}
               onClick={() => setGender(value)}
               className={`h-10 flex-1 rounded-full text-sm ${
-                gender === value ? 'bg-[#212121] text-white' : 'border border-[#D9D9D9] bg-white text-[#212121]'
+                gender === value ? 'bg-primary text-white' : 'border border-[#D9D9D9] bg-white text-[#212121]'
               }`}
             >
               {label}
@@ -236,7 +236,7 @@ export default function SignupInfoPage() {
         <button
           type="submit"
           disabled={!canSubmit}
-          className="mt-6 h-12 rounded-lg bg-[#212121] text-sm font-bold text-white disabled:bg-[#BDBDBD]"
+          className="mt-6 h-12 rounded-lg bg-primary text-sm font-bold text-white disabled:bg-[#BDBDBD]"
         >
           {submitting ? '가입 중…' : '가입 완료'}
         </button>

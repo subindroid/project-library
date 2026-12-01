@@ -129,7 +129,7 @@ export default function EmailSignupPage() {
         <button
           type="submit"
           disabled={!canNext}
-          className="mt-4 h-12 rounded-lg bg-[#212121] text-sm font-bold text-white disabled:bg-[#BDBDBD]"
+          className="mt-4 h-12 rounded-lg bg-primary text-sm font-bold text-white disabled:bg-[#BDBDBD]"
         >
           다음
         </button>

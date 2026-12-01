@@ -43,7 +43,7 @@ function BookRow({ book, medal, rank, tied }) {
         <span className="flex w-12 shrink-0 justify-end">
           <RankBadge rank={rank} medal={medal} size={24} tied={tied} />
         </span>
-        <BookCover src={book.coverUrl} width={48} />
+        <BookCover src={book.coverUrl} width={48} framed />
         <div className="min-w-0">
           <p className="line-clamp-2 text-sm font-medium text-[#212121]">{book.title ?? '정보 없음'}</p>
           <p className="mt-0.5 truncate text-xs text-[#616161]">{book.author}</p>

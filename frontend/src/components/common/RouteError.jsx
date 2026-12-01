@@ -46,7 +46,7 @@ export default function RouteError() {
             다시 시도
           </button>
         )}
-        <a href="/" className="rounded-lg bg-[#212121] px-4 py-2 text-sm font-medium text-white">
+        <a href="/" className="rounded-lg bg-primary px-4 py-2 text-sm font-medium text-white">
           홈으로
         </a>
       </div>

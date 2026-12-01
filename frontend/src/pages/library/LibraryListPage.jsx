@@ -602,7 +602,7 @@ export default function LibraryListPage() {
   return (
     <div className="flex flex-col">
       {/* ① */}
-      <PageHeader title="도서관 찾기" />
+      <PageHeader title="도서관 찾기" signboard />
 
       <form onSubmit={handleSubmit} className="flex flex-col gap-3 p-4">
         {/* ② 검색칸 */}
@@ -663,7 +663,7 @@ export default function LibraryListPage() {
         <button
           type="submit"
           disabled={tooLong || loading || loadingMore || aiLoading}
-          className="h-12 rounded-lg bg-[#212121] text-sm font-medium text-white disabled:bg-[#BDBDBD]"
+          className="h-12 rounded-lg bg-primary text-sm font-medium text-white disabled:bg-[#BDBDBD]"
         >
           찾기
         </button>

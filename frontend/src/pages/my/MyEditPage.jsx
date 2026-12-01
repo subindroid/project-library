@@ -56,7 +56,7 @@ const PHOTO_TEXT = {
 
 const labelClass = 'mt-5 text-sm font-medium text-[#212121]'
 const chipClass = (on) =>
-  `h-9 rounded-full px-4 text-sm ${on ? 'bg-[#212121] text-white' : 'border border-[#D9D9D9] bg-white text-[#212121]'}`
+  `h-9 rounded-full px-4 text-sm ${on ? 'bg-primary text-white' : 'border border-[#D9D9D9] bg-white text-[#212121]'}`
 
 export default function MyEditPage() {
   const navigate = useNavigate()
@@ -332,7 +332,7 @@ export default function MyEditPage() {
           type="button"
           onClick={handleSave}
           disabled={!canSave}
-          className="mt-8 h-12 rounded-xl bg-[#212121] text-base font-bold text-white disabled:bg-[#BDBDBD]"
+          className="mt-8 h-12 rounded-xl bg-primary text-base font-bold text-white disabled:bg-[#BDBDBD]"
         >
           {saving ? (photoPending ? '사진을 확인하고 있어요…' : '저장하는 중…') : '저장'}
         </button>

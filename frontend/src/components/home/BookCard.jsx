@@ -7,8 +7,8 @@ import BookCover from '../common/BookCover'
 export default function BookCard({ rank, book, medal = false, tied = false }) {
   return (
     <Link to={`/books/${book.isbn13}`} className="flex flex-col gap-1">
-      {/* 표지: 칸 폭에 꽉 채움 (없으면 기본 표지) */}
-      <BookCover src={book.coverUrl} width="fill" />
+      {/* 표지 + 액자 (8.8, 12/1 승은 그림) */}
+      <BookCover src={book.coverUrl} width="fill" framed />
       <p className="flex min-w-0 items-center gap-1.5 text-sm font-bold text-[#212121]">
         <RankBadge rank={rank} medal={medal} size={20} tied={tied} />
         {/* 카카오에서 못 찾은 책은 제목이 null로 옴 (#75 리뷰 3) */}

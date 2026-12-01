@@ -54,7 +54,7 @@ function Switch({ on, disabled, onClick, label }) {
       disabled={disabled}
       onClick={onClick}
       className={`relative h-7 w-12 shrink-0 rounded-full transition-colors disabled:opacity-50 ${
-        on ? 'bg-[#212121]' : 'bg-[#D9D9D9]'
+        on ? 'bg-primary' : 'bg-[#D9D9D9]'
       }`}
     >
       <span
@@ -176,7 +176,7 @@ export default function NotificationSettingPage() {
               type="button"
               onClick={handlePushOn}
               disabled={pushBusy}
-              className="shrink-0 rounded-lg bg-[#212121] px-3 py-2 text-sm font-medium text-white disabled:opacity-50"
+              className="shrink-0 rounded-lg bg-primary px-3 py-2 text-sm font-medium text-white disabled:opacity-50"
             >
               알림 받기
             </button>

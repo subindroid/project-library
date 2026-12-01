@@ -171,7 +171,7 @@ export default function ReadingLogWritePage() {
           type="button"
           onClick={handleSave}
           disabled={form.rating === 0 || saving}
-          className="h-12 rounded-lg bg-[#212121] text-sm font-bold text-white disabled:bg-[#BDBDBD]"
+          className="h-12 rounded-lg bg-primary text-sm font-bold text-white disabled:bg-[#BDBDBD]"
         >
           {saving ? '저장 중…' : '저장'}
         </button>

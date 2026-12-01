@@ -112,7 +112,7 @@ export default function ReauthPage() {
           <button
             type="submit"
             disabled={password === '' || submitting}
-            className="h-12 rounded-xl bg-[#212121] text-sm font-bold text-white disabled:bg-[#BDBDBD]"
+            className="h-12 rounded-xl bg-primary text-sm font-bold text-white disabled:bg-[#BDBDBD]"
           >
             {submitting ? '확인하는 중…' : copy.emailButton}
           </button>
