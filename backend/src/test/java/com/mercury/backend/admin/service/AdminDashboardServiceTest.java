@@ -60,7 +60,7 @@ class AdminDashboardServiceTest {
     private final DataSyncLogRepository logRepository = mock(DataSyncLogRepository.class);
 
     private final AdminDashboardService service = new AdminDashboardService(
-            new ApiUsageService(usageRepository, clock, 400, 100),
+            new ApiUsageService(usageRepository, clock, 400, 100, 500, 2500, 30000, 450),
             new LibraryAdminService(libraryRepository, mock(LibraryHoursRepository.class), codeLinkRepository,
                     mock(DistrictRepository.class)),
             new CodeLinkAdminService(codeLinkRepository, libraryRepository, mock(DistrictRepository.class),

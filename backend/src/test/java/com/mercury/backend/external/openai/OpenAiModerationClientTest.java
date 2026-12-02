@@ -76,7 +76,7 @@ class OpenAiModerationClientTest {
     }
 
     private OpenAiModerationClient client(String key, int timeoutSeconds) {
-        ApiUsageService usage = new ApiUsageService(usageRepository, Clock.system(ZoneId.of("Asia/Seoul")), 400, 100);
+        ApiUsageService usage = new ApiUsageService(usageRepository, Clock.system(ZoneId.of("Asia/Seoul")), 400, 100, 500, 2500, 30000, 450);
         return new OpenAiModerationClient(JsonMapper.builder().build(), usage, key, timeoutSeconds,
                 "http://127.0.0.1:" + server.getAddress().getPort());
     }

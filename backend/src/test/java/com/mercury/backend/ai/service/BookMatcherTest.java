@@ -1,12 +1,14 @@
 package com.mercury.backend.ai.service;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.Mockito.mock;
 
 import java.io.IOException;
 import java.io.OutputStream;
 import java.net.InetSocketAddress;
 import java.net.URLDecoder;
 import java.nio.charset.StandardCharsets;
+import java.time.Clock;
 import java.util.List;
 
 import org.junit.jupiter.api.AfterEach;
@@ -15,6 +17,8 @@ import org.junit.jupiter.api.Test;
 
 import com.mercury.backend.ai.dto.AiBookPick;
 import com.mercury.backend.external.kakao.KakaoBookClient;
+import com.mercury.backend.usage.repository.ApiUsageDailyRepository;
+import com.mercury.backend.usage.service.ApiUsageService;
 import com.sun.net.httpserver.HttpServer;
 
 import tools.jackson.databind.json.JsonMapper;
@@ -50,7 +54,9 @@ class BookMatcherTest {
             }
         });
         server.start();
-        KakaoBookClient kakao = new KakaoBookClient(JsonMapper.builder().build(), "test-key",
+        ApiUsageService usage = new ApiUsageService(mock(ApiUsageDailyRepository.class), Clock.systemDefaultZone(),
+                400, 100, 500, 2500, 30000, 450);                     // [7.4] 카카오도 몫을 세요 (가짜 저장소)
+        KakaoBookClient kakao = new KakaoBookClient(JsonMapper.builder().build(), usage, "test-key",
                 "http://127.0.0.1:" + server.getAddress().getPort());
         matcher = new BookMatcher(kakao);
     }

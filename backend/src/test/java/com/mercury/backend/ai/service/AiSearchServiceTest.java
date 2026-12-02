@@ -91,7 +91,7 @@ class AiSearchServiceTest {
         when(districtRepository.findAllByOrderBySortOrderAsc()).thenReturn(List.of(
                 district("0008", "강남구", 1), district("0011", "마포구", 2), district("0017", "종로구", 3)));
         districtService = new DistrictService(districtRepository);
-        apiUsageService = new ApiUsageService(mock(ApiUsageDailyRepository.class), clock, 400, 100);
+        apiUsageService = new ApiUsageService(mock(ApiUsageDailyRepository.class), clock, 400, 100, 500, 2500, 30000, 450);
     }
 
     @AfterEach

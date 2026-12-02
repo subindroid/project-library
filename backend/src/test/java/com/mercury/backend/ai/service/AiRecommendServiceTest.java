@@ -130,7 +130,8 @@ class AiRecommendServiceTest {
         when(bookRepository.save(any(Book.class))).thenAnswer(inv -> inv.getArgument(0));
 
         Clock clock = Clock.fixed(Instant.parse("2026-11-25T01:00:00Z"), TimeConfig.SEOUL);
-        KakaoBookClient kakao = new KakaoBookClient(mapper, "test-key", base);
+        ApiUsageService usage = new ApiUsageService(mock(ApiUsageDailyRepository.class), clock, 400, 100, 500, 2500, 30000, 450);
+        KakaoBookClient kakao = new KakaoBookClient(mapper, usage, "test-key", base);   // [7.4] 카카오도 몫을 세요
         service = new AiRecommendService(
                 new GenreService(genreRepository, keywordRepository),
                 new ReadingLogQueryService(readingLogRepository, new BookQueryService(bookRepository)),
@@ -139,7 +140,7 @@ class AiRecommendServiceTest {
                 new BookDetailService(bookRepository, null, new BookWriter(bookRepository, null), kakao, null,
                         null, clock),
                 new PopularBookService(mock(BookPopularityRepository.class), bookRepository),  // 인기 비어 있음
-                new ApiUsageService(mock(ApiUsageDailyRepository.class), clock, 400, 100),
+                usage,
                 mapper, clock);
     }
 
