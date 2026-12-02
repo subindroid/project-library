@@ -63,6 +63,7 @@ class AiBookSearchServiceTest {
     private volatile int aiStatus = 200;
     private final BookRepository bookRepository = mock(BookRepository.class);
     private AiBookSearchService service;
+    private java.util.function.Function<String, AiBookSearchService> newService;   // [12/2] 추론 정도만 바꿔 만들기
 
     @BeforeEach
     void setUp() throws IOException {
@@ -96,13 +97,15 @@ class AiBookSearchServiceTest {
         Clock clock = Clock.fixed(Instant.parse("2026-11-28T05:00:00Z"), TimeConfig.SEOUL);
         ApiUsageService usage = new ApiUsageService(mock(ApiUsageDailyRepository.class), clock, 400, 100, 500, 2500, 30000, 450);
         KakaoBookClient kakao = new KakaoBookClient(mapper, usage, "test-key", base);   // [7.4] 카카오도 몫을 세요
-        service = new AiBookSearchService(
+        newService = effort -> new AiBookSearchService(
                 new OpenAiClient(mapper, "test-key", "test-model", 50, "", base),
                 new BookMatcher(kakao),
                 new BookDetailService(bookRepository, null, new BookWriter(bookRepository, null), kakao, null,
                         null, clock),
                 usage,
-                mapper);
+                mapper,
+                effort);                                               // [12/2] 책찾기만 쓰는 추론 정도
+        service = newService.apply("");                                // 빈칸 = 설정값(여기선 안 보냄)
     }
 
     @AfterEach
@@ -132,6 +135,15 @@ class AiBookSearchServiceTest {
         assertThat(res.matches()).isEmpty();
         assertThat(res.similar()).isEmpty();
         assertThat(receivedBody.get()).contains("구절");
+    }
+
+    @Test
+    void 책찾기_추론_정도를_설정하면_OpenAI_요청에_실려_간다_빈칸이면_안_보냄() {
+        service.search(ME, new AiBookSearchRequest("QUOTE", "부끄러움 많은 생애를 보냈습니다"));
+        assertThat(receivedBody.get()).doesNotContain("reasoning_effort");
+
+        newService.apply("medium").search(ME, new AiBookSearchRequest("QUOTE", "부끄러움 많은 생애를 보냈습니다"));
+        assertThat(receivedBody.get()).contains("\"reasoning_effort\":\"medium\"");
     }
 
     @Test
