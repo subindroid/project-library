@@ -150,6 +150,7 @@ export default function RecommendLoadingPage() {
 
   // ── S10-1 호롱이 이야기 ──
   if (view === 'story') {
+    const story = HORONGI_STORIES[storyIndex ?? 0] // { lines: [두 문장], image }
     return (
       <div className="flex flex-col">
         <header className="relative flex h-14 items-center justify-center border-b border-[#EEEEEE]">
@@ -161,15 +162,23 @@ export default function RecommendLoadingPage() {
           >
             <ChevronLeft size={24} aria-hidden="true" />
           </button>
-          <h1 className="text-base font-bold text-[#212121]">호롱이 이야기</h1>
+          <h1 className="font-['Gowun_Batang'] text-base font-bold text-[#4A3424]">호롱이 이야기 {(storyIndex ?? 0) + 1}/{HORONGI_STORIES.length}</h1>
         </header>
         <div className="flex flex-col gap-4 px-4 py-6">
-          <div className="flex aspect-[4/3] items-center justify-center rounded-2xl bg-tint">
-            <HorongiFigure size={120} />
+          {/* 장면 그림 (832×624 = 4:3). 아직 없으면 호롱이 기본 그림 */}
+          {story.image ? (
+            <img src={story.image} alt="" className="block aspect-[4/3] w-full rounded-[3px] object-cover" />
+          ) : (
+            <div className="flex aspect-[4/3] items-center justify-center rounded-[3px] bg-tint">
+              <HorongiFigure size={120} />
+            </div>
+          )}
+          {/* 장면마다 두 문장 (12/2: 10편 → 5장면) */}
+          <div className="flex flex-col gap-2 break-keep text-center font-['Gowun_Batang'] text-base leading-relaxed text-[#2A1E16]">
+            {story.lines.map((line) => (
+              <p key={line}>{line}</p>
+            ))}
           </div>
-          <p className="break-keep text-center text-base leading-relaxed text-[#212121]">
-            {HORONGI_STORIES[storyIndex ?? 0]}
-          </p>
           {goButton}
           {notes}
         </div>

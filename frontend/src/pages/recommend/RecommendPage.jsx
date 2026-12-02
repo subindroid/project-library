@@ -21,6 +21,7 @@ import {
 } from '../../utils/location'
 import Signboard from '../../components/common/Signboard'
 import GiwaStrip from '../../components/common/GiwaStrip'
+import { getTimeSlot } from '../../utils/timeSlot'
 
 const MAX_GENRES = 3 // 장르 최대 3개 (AI-02 검증)
 const MAX_KEYWORDS = 5 // 키워드 최대 5개, 고른 장르 합쳐서 (11/27 3 → 5)
@@ -59,15 +60,14 @@ const ALL_SLOTS = ['MORNING', 'AFTERNOON', 'EVENING']
 // 단계 (11/25: '언제'와 '어디서'를 나눔 → 5단계)
 const STEPS = ['genre', 'keyword', 'profile', 'time', 'place']
 
-// 호롱이 그림 (홈 히어로와 같은 조각 겹치기)
-function HorongiFigure({ size = 120 }) {
-  return (
-    <div className="relative" style={{ width: size, height: size * (430 / 360) }} aria-hidden="true">
-      {['out', 'inn', 'face', 'eye'].map((part) => (
-        <img key={part} src={`/hero/horongi/${part}.webp`} alt="" className="absolute inset-0 h-full w-full" />
-      ))}
-    </div>
-  )
+// S9-0 표지 그림 (12/3 승은 그림 896×1600, 4장): 홈 히어로처럼 시간대마다 다른 하늘
+// 낮 그림은 밝은 아이보리라 글씨를 진하게, 나머지는 어두운 바탕이라 흰 글씨
+const COVERS = {
+  dawn: { src: '/recommend/cover-dawn.webp', light: false },
+  morning: { src: '/recommend/cover-day.webp', light: true },
+  day: { src: '/recommend/cover-day.webp', light: true },
+  dusk: { src: '/recommend/cover-dusk.webp', light: false },
+  night: { src: '/recommend/cover-night.webp', light: false },
 }
 
 // 칩 여러 개(최대 max개) 켜고 끄기 → { next, over }. over = 이미 max개라 더 못 켬
@@ -120,6 +120,21 @@ export default function RecommendPage() {
   const navigate = useNavigate()
   const { me } = useAuth()
   const showToast = useToast()
+  // 표지 시간대: 화면이 뜰 때 한 번만 정함 (그릴 때마다 new Date() 하면 lint purity 경고, 홈 히어로와 같은 방식)
+  const [coverSlot] = useState(() => getTimeSlot(new Date().getHours()))
+  // 표지 → 1/5로 넘어갈 때 스르르 사라지게 (12/3 승은: 밤 표지에서 흰 화면으로 확 바뀌면 눈부심)
+  const [coverLeaving, setCoverLeaving] = useState(false)
+  const leaveCover = () => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      setStep('genre') // '동작 줄이기'면 바로
+      return
+    }
+    setCoverLeaving(true)
+    setTimeout(() => {
+      setStep('genre')
+      setCoverLeaving(false)
+    }, 500)
+  }
 
   // S10-2 [다시 추천 받기]로 오면 S9-0을 건너뛰고 1/5부터 (빈 상태)
   const restart = useLocation().state?.restart === true
@@ -303,43 +318,41 @@ export default function RecommendPage() {
 
   // ── S9-0 추천 시작 ──
   if (step === 'intro') {
+    // 표지: 그림이 화면(하단 탭 위) 전체, 왼쪽 위 제목 + 아래 가운데 [추천 받기] (12/3 승은: 현판 대신 일러스트)
+    // 그림이 폰보다 조금 넓으면 오른쪽 책장 끝을 조금 자름 → 왼쪽 위 캘리 제목이 안 잘리게 (object-[15%_50%])
+    const cover = COVERS[coverSlot]
     return (
-      <div className="flex flex-col">
-        {/* 상단바: 행사·마이페이지처럼 제목 줄 (수빈 제안, 하단 탭 첫 화면이라 ← 없음) */}
-        <header className="relative flex h-14 items-center justify-center border-b border-[#EEEEEE]">
-          <GiwaStrip size={43} className="absolute inset-x-0 top-1/2 -translate-y-1/2" />
-          <Signboard>추천</Signboard>
-        </header>
-      <div className="flex min-h-[75vh] flex-col items-center justify-center gap-5 p-6 text-center">
-        <HorongiFigure size={110} />
-        <div className="flex flex-col gap-2">
-          <h2 className="text-xl font-bold text-[#212121]">호롱이가 책을 골라 드려요</h2>
-          <p className="text-sm text-[#616161]">
-            질문 5개에 답하면 취향에 맞는 책 5권과
-            <br />
-            고른 시간에 갈 수 있는 도서관을 찾아 드려요
-          </p>
+      <section
+        className={`relative h-[calc(100dvh-3.5rem)] min-h-[560px] overflow-hidden transition-opacity duration-500 ease-out ${
+          coverLeaving ? 'pointer-events-none opacity-0' : 'opacity-100'
+        }`}
+      >
+        <img src={cover.src} alt="" className="absolute inset-0 h-full w-full object-cover object-[15%_50%]" />
+        {/* 제목 캘리 '호롱이의 책추천'은 표지 그림에 같이 그려 넣음 (12/3 승은 배치, 청사초롱 왼쪽·기울여서)
+            → 화면 크기가 달라도 그림과 같이 움직임. 화면 읽기용 제목만 따로 */}
+        <h1 className="sr-only">호롱이의 책추천</h1>
+        {/* 아래 가운데: [추천 받기] 하나만. 빨간 도장 모양·작게 (12/3 승은: 남색은 밤 그림에 묻힘) */}
+        <div className="absolute inset-x-0 bottom-0 flex justify-center px-6 pb-10">
+          {me === undefined ? null : me ? (
+            <button
+              type="button"
+              onClick={leaveCover}
+              className="h-11 rounded-[3px] bg-[#A8352A] px-10 font-['Gowun_Batang'] text-base font-bold text-[#FFF8EE] shadow-[inset_0_0_0_1px_#8C2A20,inset_0_0_0_3px_#A8352A,inset_0_0_0_4px_rgba(255,248,238,0.5)]"
+            >
+              추천 받기
+            </button>
+          ) : (
+            // 비회원: 로그인 → 다시 S9-0 (노출 정책 S9-0)
+            <button
+              type="button"
+              onClick={() => navigate('/login', { state: { from: '/recommend' } })}
+              className="h-11 rounded-[3px] bg-[#A8352A] px-10 font-['Gowun_Batang'] text-base font-bold text-[#FFF8EE] shadow-[inset_0_0_0_1px_#8C2A20,inset_0_0_0_3px_#A8352A,inset_0_0_0_4px_rgba(255,248,238,0.5)]"
+            >
+              로그인하고 추천 받기
+            </button>
+          )}
         </div>
-        {me === undefined ? null : me ? (
-          <button
-            type="button"
-            onClick={() => setStep('genre')}
-            className="h-12 w-full max-w-xs rounded-xl bg-primary text-base font-bold text-white"
-          >
-            추천 받기 시작
-          </button>
-        ) : (
-          // 비회원: 로그인 → 다시 S9-0 (노출 정책 S9-0)
-          <button
-            type="button"
-            onClick={() => navigate('/login', { state: { from: '/recommend' } })}
-            className="h-12 w-full max-w-xs rounded-xl bg-primary text-base font-bold text-white"
-          >
-            로그인하고 추천 받기
-          </button>
-        )}
-      </div>
-      </div>
+      </section>
     )
   }
   // ── 단계별 본문 ──

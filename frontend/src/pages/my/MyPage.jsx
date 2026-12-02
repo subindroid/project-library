@@ -169,7 +169,7 @@ export default function MyPage() {
         </button>
       </header>
 
-      <div className="flex flex-col gap-4 p-4">
+      <div className="flex flex-col gap-6 p-4 pb-8">
         {/* ② 프로필 + 닉네임 + 로그인 방법 */}
         <div className="flex items-center gap-3">
           <ProfileAvatar profile={me.profile} size={56} />
@@ -249,8 +249,9 @@ export default function MyPage() {
         <button
           type="button"
           onClick={() => setWithdrawPopupOpen(true)}
-          className="self-start py-2 text-xs text-[#9E9E9E] underline"
+          className="mt-16 self-start py-2 text-xs text-[#9E9E9E] underline"
         >
+          {/* mt-16: 실수로 안 눌리게 메뉴에서 멀리 (12/2 피드백) */}
           회원 탈퇴
         </button>
       </div>

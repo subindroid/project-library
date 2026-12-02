@@ -309,9 +309,9 @@ export default function EventListPage() {
           </div>
         )}
 
-        {/* 칩 격자 (12/1 밤 승은): 두 개씩 짝 4묶음을 2줄로. 칸 폭을 똑같이, 짝 사이는 넓게
+        {/* 칩 격자 (12/1 밤 승은): 두 개씩 짝 4묶음을 2줄로. 칸 폭을 똑같이. 윗줄(종류·진행)과 아랫줄(대상·요금)이 나뉘어 보이게 줄 사이를 넓게 (12/2 피드백)
             ① 행사|프로그램 · 진행 중|진행 예정 = 하나는 꼭 켜짐 (멘토링 #4) / ② 대상 · ③ 요금 = 꺼짐이 전체 */}
-        <div className="grid grid-cols-2 gap-x-3 gap-y-2">
+        <div className="grid grid-cols-2 gap-x-1.5 gap-y-3">
           <div className="grid grid-cols-2 gap-1">
             <Chip className="w-full px-1!" on={kind === 'EVENT'} onClick={() => changeFilters({ kind: 'EVENT' })}>
               행사

@@ -72,8 +72,9 @@ export default function LoginPage() {
         <button
           type="button"
           onClick={() => navigate(from, { replace: true })}
-          className="mt-4 text-sm text-[#616161] underline"
+          className="mt-14 text-sm text-[#616161] underline"
         >
+          {/* mt-14: 로그인 버튼들과 확실히 떨어지게 (12/2 피드백) */}
           로그인 없이 둘러보기
         </button>
 

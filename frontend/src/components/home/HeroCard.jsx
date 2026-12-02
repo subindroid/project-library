@@ -184,6 +184,8 @@ export default function HeroCard({ openCount, openScope, todayBook }) {
     <div className={`hero-card relative z-20 -mx-4 ${slot === 'night' ? 'night' : ''}`}>
       <div className="relative overflow-hidden">
         <HeroArt slot={slot} />
+        {/* 그림 어디를 눌러도 도서관 찾기 (12/2 피드백). Tab·화면 읽기는 아래 띠 링크 하나로 */}
+        <Link to="/libraries" tabIndex={-1} aria-hidden="true" className="absolute inset-0 z-[1]" />
         <Link to="/libraries" className="hero-strip">
           {/* 바깥 띠가 Link라 글자는 span (a 안에 a 금지, 퀴즈 4) */}
           <span className="hero-line">

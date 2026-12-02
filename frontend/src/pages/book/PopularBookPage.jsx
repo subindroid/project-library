@@ -206,8 +206,8 @@ export default function PopularBookPage() {
         {/* ③④ 연령대·성별: 인기 대출만 (급상승은 전국 전체라 숨김, 퀴즈 6) */}
         {listType === 'POPULAR' && (
           <div className="flex items-center gap-2">
-            <Dropdown label="연령대" value={ageGroup} options={AGE_OPTIONS} onChange={(v) => changeParams({ age: v })} />
-            <Dropdown label="성별" value={gender} options={GENDER_OPTIONS} onChange={(v) => changeParams({ gender: v })} />
+            <Dropdown className="w-28 shrink-0" label="연령대" value={ageGroup} options={AGE_OPTIONS} onChange={(v) => changeParams({ age: v })} />
+            <Dropdown className="w-28 shrink-0" label="성별" value={gender} options={GENDER_OPTIONS} onChange={(v) => changeParams({ gender: v })} />
             {/* ↺ 초기화 = 처음 들어왔을 때로 (주소에서 지움 → 회원은 내 연령대·성별, 비회원은 전체). S2·S4와 같은 모양 */}
             <button
               type="button"

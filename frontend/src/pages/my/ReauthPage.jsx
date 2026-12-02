@@ -14,8 +14,8 @@ import PageHeader from '../../components/common/PageHeader'
 const COPY = {
   edit: {
     title: '한 번 더 확인할게요',
-    kakaoDesc: '내 정보를 안전하게 고치기 위해\n카카오로 다시 로그인해 주세요',
-    emailDesc: '내 정보를 안전하게 고치기 위해\n비밀번호를 한 번 더 입력해 주세요',
+    kakaoDesc: '내 정보를 안전하게 수정하기 위해\n카카오로 다시 로그인해 주세요',
+    emailDesc: '내 정보를 안전하게 수정하기 위해\n비밀번호를 한 번 더 입력해 주세요',
     kakaoButton: '카카오로 다시 확인',
     emailButton: '확인',
   },

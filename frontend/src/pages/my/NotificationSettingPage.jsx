@@ -11,7 +11,7 @@ import PageHeader from '../../components/common/PageHeader'
 // 스위치를 누르면 즉시 그 칸만 저장 (퀴즈 1). 알림 칸은 본인 확인 필요 없음 (퀴즈 2)
 // 화면은 먼저 바꿔 보여 주고, 실패하면 되돌림 (퀴즈 3). 성공하면 응답을 setMe (퀴즈 4)
 // 7.9 '이 기기로 받을지'는 [알림 받기] 따로 (PUSH-01~03, 수빈 md). 스위치는 '무엇을 받을지'만
-// 스위치를 다 꺼도 구독은 남김 (공지는 끌 수 없어서) → 지우는 건 맨 아래 [이 기기에서 알림 모두 끄기]
+// 스위치를 다 꺼도 구독은 남김 (공지는 끌 수 없어서) → 지우는 건 위 박스의 [알림 끄기]
 const ITEMS = [
   {
     key: 'eventEnabled', // /api/me push 칸
@@ -133,7 +133,7 @@ export default function NotificationSettingPage() {
       .finally(() => setPushBusy(false))
   }
 
-  // [이 기기에서 알림 모두 끄기] (PUSH-03 + 브라우저 구독 끊기, NOTI-03 ④)
+  // [알림 끄기] (PUSH-03 + 브라우저 구독 끊기, NOTI-03 ④). 박스 안 버튼 (12/2)
   const handlePushOff = () => {
     setPushBusy(true)
     turnOffPush()
@@ -181,6 +181,17 @@ export default function NotificationSettingPage() {
               알림 받기
             </button>
           )}
+          {/* 끄기도 같은 박스 안, 켜기와 같은 자리 (12/2 피드백). 받고 있을 때만 (PUSH-03) */}
+          {push.status === 'ON' && (
+            <button
+              type="button"
+              onClick={handlePushOff}
+              disabled={pushBusy}
+              className="shrink-0 rounded-[3px] border border-[#B9A88F] bg-[#FFFDF8] px-3 py-2 font-['Gowun_Batang'] text-sm text-[#4A3424] disabled:opacity-50"
+            >
+              알림 끄기
+            </button>
+          )}
         </div>
 
         {/* ③④⑤ 켜기·끄기 */}
@@ -212,18 +223,6 @@ export default function NotificationSettingPage() {
 
         {/* #111: 관심 도서관마다 한 통 + 같은 날 인기 도서도 갈 수 있어서 '하루 한 번'은 뺌 (12/1) */}
         <p className="mt-4 text-xs text-[#9E9E9E]">밤 9시~아침 9시에는 알림을 보내지 않아요.</p>
-
-        {/* 7.9 이 기기 구독 지우기 (PUSH-03). 받고 있을 때만 */}
-        {push.status === 'ON' && (
-          <button
-            type="button"
-            onClick={handlePushOff}
-            disabled={pushBusy}
-            className="mt-6 self-start text-xs text-[#9E9E9E] underline disabled:opacity-50"
-          >
-            이 기기에서 알림 모두 끄기
-          </button>
-        )}
       </div>
     </div>
   )

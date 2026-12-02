@@ -17,7 +17,7 @@ export default function Signboard({ as: Tag = 'h1', className = '', children }) 
 
   return (
     <Tag
-      className={`relative inline-flex h-11 items-center px-4 font-['Gowun_Batang'] text-base font-bold whitespace-nowrap text-[#FFF8EE] ${className}`}
+      className={`relative inline-flex h-11 items-center px-5 font-['Gowun_Batang'] text-[17px] font-bold tracking-[0.18em] whitespace-nowrap text-[#FFF8EE] ${className}`}
       style={style}
     >
       {children}

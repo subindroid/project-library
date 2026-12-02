@@ -71,7 +71,7 @@ export default function EventSummaryCard({ eventCount, programCount }) {
 
       {/* 책갈피 두 개: 카드 뒤에 꽂혀서 윗부분만 보임, 색만으로 구분 (12/1 승은 그림) */}
       {/* bottom-[calc(100%-8px)]: 아래 8px은 카드 뒤로 들어가 가려짐. 왼쪽 위 = 히어로 호롱이와 안 겹침 */}
-      <div className="absolute bottom-[calc(100%-8px)] left-6 z-0 flex items-end gap-1" role="tablist" aria-label="행사 종류">
+      <div className="absolute bottom-[calc(100%-8px)] left-6 z-0 flex items-end gap-1.5" role="tablist" aria-label="행사 종류">
         {SLIDES.map((s, i) => (
           <button
             key={s.kind}
@@ -80,15 +80,15 @@ export default function EventSummaryCard({ eventCount, programCount }) {
             aria-selected={i === index}
             aria-label={s.title}
             onClick={() => choose(i)}
-            className="flex w-3 items-end"
+            className="flex w-6 items-end"
           >
             <span
               className="block w-full transition-all duration-300"
               // 위쪽 끝을 V자로 파냄 (12/1 승은: 책갈피 리본 모양). 파인 만큼 조금 길게
               style={{
                 background: s.mark,
-                height: i === index ? 22 : 16,
-                clipPath: 'polygon(0 0, 50% 4px, 100% 0, 100% 100%, 0 100%)',
+                height: i === index ? 24 : 18,
+                clipPath: 'polygon(0 0, 50% 6px, 100% 0, 100% 100%, 0 100%)',
               }}
             />
           </button>
