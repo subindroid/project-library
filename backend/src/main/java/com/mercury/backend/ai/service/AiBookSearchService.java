@@ -4,6 +4,7 @@ import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
 
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 import com.mercury.backend.ai.dto.AiBookSearchPick;
@@ -22,7 +23,6 @@ import com.mercury.backend.global.exception.ErrorCode;
 import com.mercury.backend.usage.domain.ApiName;
 import com.mercury.backend.usage.service.ApiUsageService;
 
-import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import tools.jackson.core.JacksonException;
 import tools.jackson.databind.json.JsonMapper;
@@ -34,10 +34,12 @@ import tools.jackson.databind.json.JsonMapper;
  * OpenAI 실패·시간 초과 → 503 AI_FAILED (AI-02와 같은 실패 화면)
  * AI가 0권 / 카카오 통과 0권 → 200 빈 목록 → 화면 "찾지 못했어요" (AI-07 ⑤. 실패가 아니라 "없음")
  * @Transactional 없음: AI를 기다리는 동안 DB 연결을 잡고 있지 않으려고 (7.1과 같음)
+ * [12/2 멘토링 8] 책찾기만 추론 정도를 따로 (external.openai.book-search-reasoning-effort, 빈칸 = 전체 설정값)
+ *   + AI가 준 책마다 카카오 확인 결과를 로그로 (왜 "찾지 못했어요"가 나왔는지 보려고. 사용자 글은 여전히 안 찍어요)
+ * @RequiredArgsConstructor 대신 생성자를 직접 쓴 까닭: @Value를 생성자 칸에 붙이려고 (AiSearchService와 같음)
  */
 @Slf4j
 @Service
-@RequiredArgsConstructor
 public class AiBookSearchService {
 
     private static final String SCHEMA_NAME = "book_search";
@@ -47,6 +49,18 @@ public class AiBookSearchService {
     private final BookDetailService bookDetailService;
     private final ApiUsageService apiUsageService;
     private final JsonMapper jsonMapper;
+    private final String reasoningEffort;           // null = OpenAiClient 설정값 그대로
+
+    public AiBookSearchService(OpenAiClient openAiClient, BookMatcher bookMatcher,
+            BookDetailService bookDetailService, ApiUsageService apiUsageService, JsonMapper jsonMapper,
+            @Value("${external.openai.book-search-reasoning-effort:}") String reasoningEffort) {
+        this.openAiClient = openAiClient;
+        this.bookMatcher = bookMatcher;
+        this.bookDetailService = bookDetailService;
+        this.apiUsageService = apiUsageService;
+        this.jsonMapper = jsonMapper;
+        this.reasoningEffort = reasoningEffort == null || reasoningEffort.isBlank() ? null : reasoningEffort.strip();
+    }
 
     public AiBookSearchResponse search(Long memberId, AiBookSearchRequest request) {
         long start = System.nanoTime();
@@ -62,6 +76,7 @@ public class AiBookSearchService {
 
         // 3) 카카오 확인 (picks와 같은 순서로 돌아와요) → 3 + 2
         List<Verdict> verdicts = bookMatcher.match(picks.stream().map(AiBookSearchPick::toBookPick).toList());
+        logVerdicts(mode, picks, verdicts);
         BookSearchRule.Split split = BookSearchRule.split(picks, verdicts);
 
         // 4) 고른 책 저장 ([책 자세히]·[소장 도서관 보기]가 바로 되게, 7.1과 같음) → 응답 줄
@@ -74,9 +89,9 @@ public class AiBookSearchService {
         return new AiBookSearchResponse(mode.name(), matches, similar);
     }
 
-    /* OpenAI에 묻고 답 읽기. 실패는 503, 0권은 빈 목록 (책과 관계없는 글이면 AI가 []를 줘요, 프롬프트 8번) */
+    /* OpenAI에 묻고 답 읽기. 실패는 503, 0권은 빈 목록 (책과 관계없는 글이면 AI가 []를 줘요, 프롬프트 9번) */
     private List<AiBookSearchPick> askAi(BookSearchMode mode, String text) {
-        ChatOptions options = new ChatOptions(Duration.ofSeconds(mode.aiSeconds()), null);
+        ChatOptions options = new ChatOptions(Duration.ofSeconds(mode.aiSeconds()), reasoningEffort);
         apiUsageService.tryUse(ApiName.AI);                 // 세기만 (한도 없음, [11/12])
         try {
             OpenAiChatResult result = openAiClient.chatJson(BookSearchPrompt.system(mode), BookSearchPrompt.user(text),
@@ -91,6 +106,19 @@ public class AiBookSearchService {
         } catch (OpenAiException | JacksonException e) {
             log.warn("AI 책찾기 실패: {}", e.getMessage());     // 사용자 글은 안 찍어요
             throw new BusinessException(ErrorCode.AI_FAILED);
+        }
+    }
+
+    /*
+     * [12/2] AI가 준 책 한 권마다 한 줄: "AI 책찾기 QUOTE 후보 1/8 MATCH 인간 실격 / 다자이 오사무 → 통과"
+     * 찍는 것 = AI가 고른 제목·저자·kind·카카오 결과뿐 (사용자가 쓴 글은 안 찍어요)
+     */
+    private static void logVerdicts(BookSearchMode mode, List<AiBookSearchPick> picks, List<Verdict> verdicts) {
+        for (int i = 0; i < picks.size(); i++) {
+            AiBookSearchPick p = picks.get(i);
+            Verdict v = verdicts.get(i);
+            log.info("AI 책찾기 {} 후보 {}/{} {} {} / {} → {}", mode, i + 1, picks.size(), p.kind(), p.title(),
+                    p.author(), v.passed() ? "통과" : "버림(" + v.reason() + ")");
         }
     }
 
