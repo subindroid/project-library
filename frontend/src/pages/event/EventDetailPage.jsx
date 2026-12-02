@@ -207,7 +207,7 @@ export default function EventDetailPage() {
                 href={event.linkUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex h-12 items-center justify-center gap-1 rounded-lg bg-[#212121] text-sm font-bold text-white"
+                className="flex h-12 items-center justify-center gap-1 rounded-lg bg-primary text-sm font-bold text-white"
               >
                 신청·안내 페이지로 이동 <ExternalLink size={16} aria-hidden="true" />
               </a>

@@ -87,7 +87,7 @@ export default function EmailLoginPage() {
         <button
           type="submit"
           disabled={!canSubmit}
-          className="mt-2 h-12 rounded-lg bg-[#212121] text-sm font-bold text-white disabled:bg-[#BDBDBD]"
+          className="mt-2 h-12 rounded-lg bg-primary text-sm font-bold text-white disabled:bg-[#BDBDBD]"
         >
           {submitting ? '로그인 중…' : '로그인'}
         </button>

@@ -7,6 +7,8 @@ import EmptyState from '../../components/common/EmptyState'
 import Skeleton from '../../components/common/Skeleton'
 import { useToast } from '../../context/ToastContext'
 import { RotateCcw, X } from 'lucide-react'
+import Signboard from '../../components/common/Signboard'
+import GiwaStrip from '../../components/common/GiwaStrip'
 
 const PAGE_SIZE = 20
 const TARGET_LABEL = { CHILD: '어린이', ADULT: '성인', BOTH: '누구나' }
@@ -277,8 +279,9 @@ export default function EventListPage() {
   return (
     <div className="flex flex-col">
       {/* 하단 탭 첫 화면이라 ← 없음 (SB S4 공통) */}
-      <header className="flex h-14 items-center justify-center border-b border-[#EEEEEE]">
-        <h1 className="text-base font-bold text-[#212121]">행사</h1>
+      <header className="relative flex h-14 items-center justify-center border-b border-[#EEEEEE]">
+        <GiwaStrip size={43} className="absolute inset-x-0 top-1/2 -translate-y-1/2" />
+        <Signboard>행사</Signboard>
       </header>
 
       <div className="flex flex-col gap-2 p-4">
@@ -297,50 +300,53 @@ export default function EventListPage() {
           </div>
         )}
 
-        {/* ① 행사 | 프로그램 · 진행 중 | 진행 예정 (둘 다 하나는 꼭 켜짐, 멘토링 #4) — 11/19 한 줄로 */}
-        {/* gap-1.5: "↺ 초기화" 글자까지 360px 한 줄에. 더 좁으면 초기화만 다음 줄로 (flex-wrap) */}
-        <div className="mb-2 flex flex-wrap items-center gap-1.5">
-          <Chip on={kind === 'EVENT'} onClick={() => changeFilters({ kind: 'EVENT' })}>
-            행사
-          </Chip>
-          <Chip on={kind === 'PROGRAM'} onClick={() => changeFilters({ kind: 'PROGRAM' })}>
-            프로그램
-          </Chip>
-          <span className="h-5 w-px shrink-0 bg-[#D9D9D9]" aria-hidden="true" />
-          <Chip on={status === 'ONGOING'} onClick={() => changeFilters({ status: 'ONGOING' })}>
-            진행 중
-          </Chip>
-          <Chip on={status === 'UPCOMING'} onClick={() => changeFilters({ status: 'UPCOMING' })}>
-            진행 예정
-          </Chip>
+        {/* 칩 격자 (12/1 밤 승은): 두 개씩 짝 4묶음을 2줄로. 칸 폭을 똑같이, 짝 사이는 넓게
+            ① 행사|프로그램 · 진행 중|진행 예정 = 하나는 꼭 켜짐 (멘토링 #4) / ② 대상 · ③ 요금 = 꺼짐이 전체 */}
+        <div className="grid grid-cols-2 gap-x-3 gap-y-2">
+          <div className="grid grid-cols-2 gap-1">
+            <Chip className="w-full px-1!" on={kind === 'EVENT'} onClick={() => changeFilters({ kind: 'EVENT' })}>
+              행사
+            </Chip>
+            <Chip className="w-full px-1!" on={kind === 'PROGRAM'} onClick={() => changeFilters({ kind: 'PROGRAM' })}>
+              프로그램
+            </Chip>
+          </div>
+          <div className="grid grid-cols-2 gap-1">
+            <Chip className="w-full px-1!" on={status === 'ONGOING'} onClick={() => changeFilters({ status: 'ONGOING' })}>
+              진행 중
+            </Chip>
+            <Chip className="w-full px-1!" on={status === 'UPCOMING'} onClick={() => changeFilters({ status: 'UPCOMING' })}>
+              진행 예정
+            </Chip>
+          </div>
+          <div className="grid grid-cols-2 gap-1">
+            <Chip className="w-full px-1!" on={target === 'CHILD'} onClick={() => toggle('target', target, 'CHILD')}>
+              어린이
+            </Chip>
+            <Chip className="w-full px-1!" on={target === 'ADULT'} onClick={() => toggle('target', target, 'ADULT')}>
+              성인
+            </Chip>
+          </div>
+          <div className="grid grid-cols-2 gap-1">
+            <Chip className="w-full px-1!" on={fee === 'FREE'} onClick={() => toggle('fee', fee, 'FREE')}>
+              무료
+            </Chip>
+            <Chip className="w-full px-1!" on={fee === 'PAID'} onClick={() => toggle('fee', fee, 'PAID')}>
+              유료
+            </Chip>
+          </div>
         </div>
 
-        {/* ② 대상 · ③ 요금 (꺼짐 = 전체, 다시 누르면 꺼짐) + 줄 끝 ↺ 초기화 — 11/19 한 줄로 */}
-        <div className="mb-2 flex items-center gap-2">
-          <Chip on={target === 'CHILD'} onClick={() => toggle('target', target, 'CHILD')}>
-            어린이
-          </Chip>
-          <Chip on={target === 'ADULT'} onClick={() => toggle('target', target, 'ADULT')}>
-            성인
-          </Chip>
-          <span className="h-5 w-px shrink-0 bg-[#D9D9D9]" aria-hidden="true" />
-          <Chip on={fee === 'FREE'} onClick={() => toggle('fee', fee, 'FREE')}>
-            무료
-          </Chip>
-          <Chip on={fee === 'PAID'} onClick={() => toggle('fee', fee, 'PAID')}>
-            유료
-          </Chip>
-          {/* 화살표만 있으면 '되돌리기'로 보일 수 있어서 글자까지 (S2와 같은 모양, #53 리뷰) */}
-           <button
-            type="button"
-            onClick={() => changeFilters({ kind: null, status: null, target: null, fee: null })}
-            disabled={isDefault}
-            className="ml-auto flex h-9 shrink-0 items-center gap-1 px-1 text-sm text-[#757575] disabled:opacity-40"
-          >
-            <RotateCcw size={14} aria-hidden="true" />
-            초기화
-          </button>
-        </div>
+        {/* ↺ 초기화: 격자 아래 오른쪽. 화살표만 있으면 '되돌리기'로 보일 수 있어서 글자까지 (#53 리뷰) */}
+        <button
+          type="button"
+          onClick={() => changeFilters({ kind: null, status: null, target: null, fee: null })}
+          disabled={isDefault}
+          className="mb-2 flex h-8 items-center gap-1 self-end px-1 font-['Gowun_Batang'] text-sm text-[#8B6B4A] disabled:opacity-40"
+        >
+          <RotateCcw size={14} aria-hidden="true" />
+          초기화
+        </button>
 
         {renderList()}
       </div>

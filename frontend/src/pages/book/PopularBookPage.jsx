@@ -43,7 +43,7 @@ function BookRow({ book, medal, rank, tied }) {
         <span className="flex w-12 shrink-0 justify-end">
           <RankBadge rank={rank} medal={medal} size={24} tied={tied} />
         </span>
-        <BookCover src={book.coverUrl} width={48} />
+        <BookCover src={book.coverUrl} width={48} framed />
         <div className="min-w-0">
           <p className="line-clamp-2 text-sm font-medium text-[#212121]">{book.title ?? '정보 없음'}</p>
           <p className="mt-0.5 truncate text-xs text-[#616161]">{book.author}</p>
@@ -191,7 +191,7 @@ export default function PopularBookPage() {
 
   return (
     <div className="flex flex-col">
-      <PageHeader title="인기 도서" />
+      <PageHeader title="인기 도서" signboard />
       <div className="flex flex-col gap-3 p-4">
         {/* ② 탭 */}
         <div className="flex gap-2">
@@ -213,7 +213,7 @@ export default function PopularBookPage() {
               type="button"
               onClick={() => changeParams({ age: null, gender: null })}
               disabled={isDefault}
-              className="flex h-9 shrink-0 items-center gap-1 px-1 text-sm text-[#757575] disabled:opacity-40"
+              className="flex h-9 shrink-0 items-center gap-1 px-1 font-['Gowun_Batang'] text-sm text-[#8B6B4A] disabled:opacity-40"
             >
               <RotateCcw size={14} aria-hidden="true" />
               초기화

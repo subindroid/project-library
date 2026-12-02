@@ -29,7 +29,7 @@ export default function SignupWelcomePage() {
           clearReturnTo() // 다 썼으니 비움
           navigate(from, { replace: true })
         }}
-        className="h-12 w-full rounded-lg bg-[#212121] text-sm font-bold text-white"
+        className="h-12 w-full rounded-lg bg-primary text-sm font-bold text-white"
       >
         시작하기
       </button>

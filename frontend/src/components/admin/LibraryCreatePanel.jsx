@@ -195,7 +195,7 @@ export default function LibraryCreatePanel({ districts, onClose, onCreated }) {
         type="button"
         onClick={handleCreate}
         disabled={saving}
-        className="mt-5 h-10 w-full rounded-lg bg-[#212121] text-sm text-white disabled:bg-[#BDBDBD]"
+        className="mt-5 h-10 w-full rounded-lg bg-primary text-sm text-white disabled:bg-[#BDBDBD]"
       >
         {saving ? '등록하는 중…' : '등록'}
       </button>

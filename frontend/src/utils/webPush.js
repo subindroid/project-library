@@ -34,7 +34,8 @@ export async function getPushStatus() {
 // publicKey는 S15가 미리 받아 둠 → 클릭하자마자 권한부터 (아이폰은 클릭 직후가 아니면 막을 수 있음, 퀴즈 1)
 export async function turnOnPush(publicKey) {
   const permission = await Notification.requestPermission()
-  if (permission !== 'granted') return 'DENIED' // 스위치처럼 '켜짐'으로 보이지 않게 (퀴즈 3)
+  if (permission === 'denied') return 'DENIED' // 차단: 브라우저가 다시 안 물음 → 안내만
+  if (permission !== 'granted') return 'OFF' // 창을 그냥 닫음(default): 다시 물을 수 있어서 버튼 그대로
   const reg = await getRegistration()
   if (!reg) return 'UNSUPPORTED'
   const sub = await reg.pushManager.subscribe({

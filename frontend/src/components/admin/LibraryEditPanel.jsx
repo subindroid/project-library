@@ -233,7 +233,7 @@ export default function LibraryEditPanel({ libraryId, onClose, onSaved }) {
             type="button"
             onClick={handleSave}
             disabled={!dirty || saving}
-            className="mt-5 h-10 w-full rounded-lg bg-[#212121] text-sm text-white disabled:bg-[#BDBDBD]"
+            className="mt-5 h-10 w-full rounded-lg bg-primary text-sm text-white disabled:bg-[#BDBDBD]"
           >
             {saving ? '저장하는 중…' : '기본 정보 저장'}
           </button>

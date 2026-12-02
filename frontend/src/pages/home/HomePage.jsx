@@ -86,6 +86,7 @@ export default function HomePage() {
   }, [])
 
   const [eventCount, setEventCount] = useState(null) // null = 받는 중·실패 → '-'
+    const [programCount, setProgramCount] = useState(null) // 진행 중 책 프로그램 수 (8.8 띠). null = 받는 중·실패 → '-'
   // 지금 열린 도서관: { label: 범위 이름, count: 수 }. count null = 받는 중·실패 → '-곳'
   const [openInfo, setOpenInfo] = useState({ label: null, count: null })
 
@@ -147,7 +148,7 @@ export default function HomePage() {
     }
   }, [])
   
-  // 지금 진행 중인 책 행사 수 (kind·status는 서버 기본값 EVENT·ONGOING)
+  // 지금 진행 중인 책 행사 수 · 책 프로그램 수 (status는 서버 기본값 ONGOING, kind 기본 EVENT)
   useEffect(() => {
     let ignore = false // 다 받기 전에 홈을 떠나면 결과 버림
     getEvents({ size: 0 })
@@ -155,6 +156,11 @@ export default function HomePage() {
         if (!ignore) setEventCount(data.totalCount)
       })
       .catch(() => {}) // 실패해도 홈은 조용히 '-'. 오류 내용은 client.js가 콘솔에 남김
+    getEvents({ kind: 'PROGRAM', size: 0 }) // 8.8 프로그램 띠 (퀴즈 1)
+      .then((data) => {
+        if (!ignore) setProgramCount(data.totalCount)
+      })
+      .catch(() => {})
     return () => {
       ignore = true
     }
@@ -167,7 +173,7 @@ export default function HomePage() {
         {/* 여기에 칸을 위에서부터 하나씩 추가 */}
         {notice === undefined ? <Skeleton className="h-11 w-full rounded-xl" /> : <NoticeBanner notice={notice} />}
         <HeroCard openCount={openInfo.count} openScope={openInfo.label} todayBook={todayBook} />
-        <EventSummaryCard count={eventCount} />
+        <EventSummaryCard eventCount={eventCount} programCount={programCount} />
         <RecommendCard />
         <BookSection
           popular={books?.popular ?? null}

@@ -213,7 +213,7 @@ export default function EventEditPanel({ event, onClose, onSaved }) {
         type="button"
         onClick={handleSave}
         disabled={!dirty || saving}
-        className="mt-5 h-10 w-full rounded-lg bg-[#212121] text-sm text-white disabled:bg-[#BDBDBD]"
+        className="mt-5 h-10 w-full rounded-lg bg-primary text-sm text-white disabled:bg-[#BDBDBD]"
       >
         {saving ? '저장하는 중…' : '저장'}
       </button>

@@ -114,6 +114,13 @@ function MemorySearch() {
   const canSearch = trimmed !== '' && !tooLong && !loading
   const placeholder = MODES.find((m) => m.value === mode).placeholder
 
+  // 줄거리 ↔ 구절을 바꾸면 적은 글은 두고 앞 방식 결과만 지움 
+  const changeMode = (next) => {
+    if (next === mode) return
+    setMode(next)
+    setResult(null)
+  }
+  
   // 화면을 떠나면 이름표를 바꿔서 늦게 온 답 버림
   useEffect(() => () => {
     tokenRef.current += 1
@@ -222,7 +229,7 @@ const FAIL_TEXT = '책을 찾지 못했어요\n다시 시도해 주세요'
         {/* 줄거리 / 구절 */}
         <div className="flex gap-2">
           {MODES.map((m) => (
-            <Chip key={m.value} on={mode === m.value} onClick={() => setMode(m.value)} disabled={loading}>
+            <Chip key={m.value} on={mode === m.value} onClick={() => changeMode(m.value)} disabled={loading}>
               {m.label}
             </Chip>
           ))}
@@ -249,7 +256,7 @@ const FAIL_TEXT = '책을 찾지 못했어요\n다시 시도해 주세요'
         <button
           type="submit"
           disabled={!canSearch}
-          className="h-12 rounded-lg bg-[#212121] text-sm font-medium text-white disabled:bg-[#BDBDBD]"
+          className="h-12 rounded-lg bg-primary text-sm font-medium text-white disabled:bg-[#BDBDBD]"
         >
           찾기
         </button>

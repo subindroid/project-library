@@ -38,7 +38,7 @@ const PUSH_TEXT = {
   CHECKING: '알림 상태를 확인하는 중이에요',
   OFF: '이 기기로 알림을 받으려면 켜 주세요',
   ON: '이 기기에서 알림을 받고 있어요',
-  DENIED: '휴대폰 설정에서 알림을 허용해 주세요', // 문구표 '알림 권한 거부·차단'
+  DENIED: '브라우저(휴대폰) 설정에서 알림을 허용해 주세요', // 문구표 '알림 권한 거부·차단' + PC에서도 맞게
   SERVER_OFF: '지금은 알림을 쓸 수 없어요',
   UNSUPPORTED: '이 브라우저에서는 알림을 받을 수 없어요',
 }
@@ -54,7 +54,7 @@ function Switch({ on, disabled, onClick, label }) {
       disabled={disabled}
       onClick={onClick}
       className={`relative h-7 w-12 shrink-0 rounded-full transition-colors disabled:opacity-50 ${
-        on ? 'bg-[#212121]' : 'bg-[#D9D9D9]'
+        on ? 'bg-primary' : 'bg-[#D9D9D9]'
       }`}
     >
       <span
@@ -176,7 +176,7 @@ export default function NotificationSettingPage() {
               type="button"
               onClick={handlePushOn}
               disabled={pushBusy}
-              className="shrink-0 rounded-lg bg-[#212121] px-3 py-2 text-sm font-medium text-white disabled:opacity-50"
+              className="shrink-0 rounded-lg bg-primary px-3 py-2 text-sm font-medium text-white disabled:opacity-50"
             >
               알림 받기
             </button>

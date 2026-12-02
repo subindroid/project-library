@@ -18,7 +18,7 @@ export default function BottomTab() {
 
   return (
     <>
-      <nav className="fixed bottom-0 left-1/2 w-full max-w-md -translate-x-1/2 border-t border-[#EEE9DF] bg-paper">
+      <nav className="fixed bottom-0 left-1/2 z-30 w-full max-w-md -translate-x-1/2 border-t border-[#EEE9DF] bg-paper">
         <ul className="flex">
           {tabs.map((tab) => (
             <li key={tab.to} className="flex-1">

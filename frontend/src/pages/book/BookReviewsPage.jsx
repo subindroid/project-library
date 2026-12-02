@@ -170,7 +170,7 @@ export default function BookReviewsPage() {
               type="button"
               // TODO(S13-1): 별점·리뷰 쓰기 화면이 생기면 그리로
               onClick={() => navigate(`/books/${isbn}/log`)}
-              className="ml-auto h-10 rounded-lg bg-[#212121] px-4 text-sm font-bold text-white"
+              className="ml-auto h-10 rounded-lg bg-primary px-4 text-sm font-bold text-white"
             >
               나도 기록하기
             </button>

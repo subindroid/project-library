@@ -13,6 +13,8 @@ import useWithdraw from '../../hooks/useWithdraw'
 import { isReauthFresh, saveReauthPassed, takeReauthPurpose } from '../../utils/reauthPurpose'
 import useInstallPrompt from '../../hooks/useInstallPrompt'
 import { isIOS, isStandalone, promptInstall } from '../../utils/installPrompt'
+import Signboard from '../../components/common/Signboard'
+import GiwaStrip from '../../components/common/GiwaStrip'
 
 // API 코드 → 화면 글자
 const PROVIDER_LABEL = { KAKAO: '카카오 로그인', LOCAL: '이메일 로그인' }
@@ -155,12 +157,13 @@ export default function MyPage() {
     <div className="flex flex-col">
       {/* 하단 탭 첫 화면이라 ← 없음. ① 오른쪽 위 [로그아웃] (SB S8, 퀴즈 1) */}
       <header className="relative flex h-14 items-center justify-center border-b border-[#EEEEEE]">
-        <h1 className="text-base font-bold text-[#212121]">마이페이지</h1>
+        <GiwaStrip size={43} className="absolute inset-x-0 top-1/2 -translate-y-1/2" />
+        <Signboard>마이페이지</Signboard>
         <button
           type="button"
           onClick={() => setPopupOpen(true)}
           disabled={loggingOut}
-          className="absolute right-3 py-2 text-sm text-[#616161] disabled:opacity-40"
+          className="absolute right-3 py-2 text-sm text-[#FFF8EE] drop-shadow-[0_1px_1px_rgba(0,0,0,0.5)] disabled:opacity-40"
         >
           {loggingOut ? '로그아웃하는 중…' : '로그아웃'}
         </button>

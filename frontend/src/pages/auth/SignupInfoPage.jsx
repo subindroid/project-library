@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Navigate, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import { checkNickname, kakaoSignup, signup } from '../../api/authApi'
+import Chip from '../../components/common/Chip'
 import PageHeader from '../../components/common/PageHeader'
 import { useAuth } from '../../context/AuthContext'
 import { useToast } from '../../context/ToastContext'
@@ -167,17 +168,9 @@ export default function SignupInfoPage() {
             ['FEMALE', '여성'],
             ['MALE', '남성'],
           ].map(([value, label]) => (
-            <button
-              key={value}
-              type="button"
-              aria-pressed={gender === value}
-              onClick={() => setGender(value)}
-              className={`h-10 flex-1 rounded-full text-sm ${
-                gender === value ? 'bg-[#212121] text-white' : 'border border-[#D9D9D9] bg-white text-[#212121]'
-              }`}
-            >
+            <Chip key={value} className="flex-1" on={gender === value} onClick={() => setGender(value)}>
               {label}
-            </button>
+            </Chip>
           ))}
         </div>
 
@@ -236,7 +229,7 @@ export default function SignupInfoPage() {
         <button
           type="submit"
           disabled={!canSubmit}
-          className="mt-6 h-12 rounded-lg bg-[#212121] text-sm font-bold text-white disabled:bg-[#BDBDBD]"
+          className="mt-6 h-12 rounded-lg bg-primary text-sm font-bold text-white disabled:bg-[#BDBDBD]"
         >
           {submitting ? '가입 중…' : '가입 완료'}
         </button>

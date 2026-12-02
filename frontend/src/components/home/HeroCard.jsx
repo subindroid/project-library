@@ -179,9 +179,10 @@ export default function HeroCard({ openCount, openScope, todayBook }) {
   const [slot] = useState(pickSlot) // 처음 뜰 때 한 번만 정함
   const [corner] = useState(pickCorner) // 홈을 열 때마다 세 자리 중 하나
 
+      {/* -mx-4: 홈 양옆 여백 밖으로 → 앱 양끝까지 (12/1 승은: 띠들과 맞춤). 끝까지 차서 둥근 모서리는 뺌 */}
   return (
-    <div className={`hero-card relative z-10 ${slot === 'night' ? 'night' : ''}`}>
-      <div className="relative overflow-hidden rounded-2xl">
+    <div className={`hero-card relative z-20 -mx-4 ${slot === 'night' ? 'night' : ''}`}>
+      <div className="relative overflow-hidden">
         <HeroArt slot={slot} />
         <Link to="/libraries" className="hero-strip">
           {/* 바깥 띠가 Link라 글자는 span (a 안에 a 금지, 퀴즈 4) */}

@@ -245,13 +245,14 @@ export default function BookDetailPage() {
               aria-label={`『${book.title}』 표지 크게 보기`}
               className="relative shrink-0"
             >
-              <BookCover src={book.coverUrl} width={100} />
-              <span className="absolute bottom-1 right-1 flex h-6 w-6 items-center justify-center rounded-full bg-black/50 text-white">
+              <BookCover src={book.coverUrl} width={100} framed />
+              {/* 돋보기: 액자 테두리에 안 걸치게 안쪽으로 (12/1) */}
+              <span className="absolute bottom-2 right-2 flex h-6 w-6 items-center justify-center rounded-full bg-black/50 text-white">
                 <ZoomIn size={14} aria-hidden="true" />
               </span>
             </button>
           ) : (
-            <BookCover src={book.coverUrl} width={100} />
+            <BookCover src={book.coverUrl} width={100} framed />
           )}
           {coverZoomed && (
             <ImageZoom
@@ -298,7 +299,7 @@ export default function BookDetailPage() {
             <button
               type="button"
               onClick={handleRead}
-              className="h-12 flex-1 rounded-lg bg-[#212121] text-sm font-bold text-white"
+              className="h-12 flex-1 rounded-lg bg-primary text-sm font-bold text-white"
             >
               읽었어요
             </button>
