@@ -11,6 +11,9 @@ import HorongiFigure from '../../components/common/HorongiFigure'
 import HoldingSheet from '../../components/book/HoldingSheet'
 import LibraryName from '../../components/library/LibraryName'
 
+const LIB_FIRST = 3
+const LIB_MORE = 5
+
 // S10-2 추천 결과 (SB v1.2, API-AI-02 · LIB-04 · BOOK-05 · BOOK-01)
 // location.state = { mode: 'AI' | 'POPULAR', books, request, visit, tags } (S10 로딩이 넘김)
 // S12에 갔다 돌아오면 그대로 (state가 방문 기록에 같이 남음), 다른 탭으로 나가면 사라짐 (서버 저장 안 함)
@@ -97,6 +100,7 @@ export default function RecommendResultPage() {
 
   // 갈 수 있는 도서관 (LIB-04). '어디서 상관없음'이면 안 부름
   const [visitable, setVisitable] = useState(null) // { data, error }
+  const [libShown, setLibShown] = useState(LIB_FIRST) // 12/3 처음엔 3곳, [더보기]마다 5곳씩
   useEffect(() => {
     if (!visit || visit.anyPlace) return
     let ignore = false
@@ -234,8 +238,9 @@ export default function RecommendResultPage() {
                 고른 시간에 열린 도서관이 없어요 · 도서관 찾기 ›
               </Link>
             ) : (
+              <>
               <ul className="mt-2">
-                {visitable.data.libraries.map((lib) => (
+                {visitable.data.libraries.slice(0, libShown).map((lib) => (
                   <li key={lib.id} className="border-b border-dashed border-[#D9CBB5] last:border-b-0">
                     <Link to={`/libraries/${lib.id}`} className="flex items-center gap-2 py-3">
                       <div className="min-w-0 flex-1">
@@ -258,6 +263,16 @@ export default function RecommendResultPage() {
                   </li>
                 ))}
               </ul>
+              {visitable.data.libraries.length > libShown && (
+                <button
+                  type="button"
+                  onClick={() => setLibShown((n) => n + LIB_MORE)}
+                  className="mt-1 w-full rounded-[3px] border border-[#B9A88F] bg-[#FFFDF8] py-2.5 font-['Gowun_Batang'] text-sm text-[#4A3424]"
+                >
+                  더보기 ({visitable.data.libraries.length - libShown}곳 더)
+                </button>
+              )}
+              </>
             )}
           </section>
         )}
