@@ -1,6 +1,7 @@
 import { Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { useAuth } from '../../context/AuthContext'
 import { clearReturnTo } from '../../utils/returnTo'
+import HorongiFigure from '../../components/common/HorongiFigure'
 
 // S7-1 가입 완료: 기뻐하는 호롱이 + 환영 문구 + [시작하기] → 원래 화면
 export default function SignupWelcomePage() {
@@ -14,10 +15,7 @@ export default function SignupWelcomePage() {
 
   return (
     <div className="flex min-h-[80vh] flex-col items-center justify-center gap-6 p-4 text-center">
-      {/* TODO: 기뻐하는 호롱이 그림 */}
-      <div className="flex h-32 w-32 items-center justify-center rounded-full bg-[#EEEEEE] text-xs text-[#9E9E9E]">
-        기뻐하는 호롱이
-      </div>
+      <HorongiFigure size={150} mood="happy" />
       <p className="text-lg font-bold text-[#212121]">
         {me?.nickname}님,
         <br />

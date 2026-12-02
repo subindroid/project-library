@@ -169,8 +169,9 @@ export default function HomePage() {
   return (
     <div>
       <HomeHeader />
-      {/* 12/2 피드백: 칸 사이 여백 넓게(gap-7), 공지는 맨 위 말고 추천 띠 아래, 책 찾기는 책 칸 위로 */}
-      <div className="flex flex-col gap-7 p-4 pt-5">
+      {/* 12/2 피드백: 칸 사이 여백 넓게(gap-7), 공지는 맨 위 말고 추천 띠 아래, 책 찾기는 책 칸 위로
+          히어로는 헤더에 바로 붙임(위 여백 0, 12/3 승은) */}
+      <div className="flex flex-col gap-7 px-4 pb-4">
         <HeroCard openCount={openInfo.count} openScope={openInfo.label} todayBook={todayBook} />
         <EventSummaryCard eventCount={eventCount} programCount={programCount} />
         <RecommendCard />

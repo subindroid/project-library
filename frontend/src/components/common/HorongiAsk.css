@@ -1,0 +1,63 @@
+/* 말하는 호롱이 (추천 질문 S9 1/5~5/5, 12/3 승은): 홈 히어로 호롱이와 같은 조각·같은 움직임 */
+.horongi-ask {
+  display: flex;
+  align-items: flex-end;
+  gap: 10px;
+}
+.horongi-ask__figure {
+  position: relative;
+  flex-shrink: 0;
+  width: 68px; /* 12/3 승은: 조금 더 크게 */
+  aspect-ratio: 360 / 430;
+  animation: horongi-ask-float 5s ease-in-out infinite; /* 둥실 */
+}
+.horongi-ask__figure .body {
+  position: absolute;
+  inset: 0;
+  transform: scaleX(-1); /* 좌우 반전: 말풍선(오른쪽)을 바라보게 (12/3 승은) */
+}
+.horongi-ask__figure img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.horongi-ask__figure .flame-out,
+.horongi-ask__figure .flame-in {
+  transform-origin: 50% 96.5%;
+  animation: horongi-ask-flicker 6s ease-in-out infinite;
+}
+.horongi-ask__figure .flame-in { animation-delay: -0.8s; }
+.horongi-ask__figure .eye {
+  transform-origin: 38.9% 77.4%;
+  animation: horongi-ask-blink 4.5s infinite;
+}
+/* 말풍선: 한지 바탕, 꼬리는 호롱이 쪽(왼쪽 아래) */
+.horongi-ask__bubble {
+  position: relative;
+  margin-bottom: 14px;
+  padding: 10px 14px;
+  border-radius: 14px;
+  border-bottom-left-radius: 4px;
+  background: #fffdf8;
+  border: 1px solid #e5dccd;
+  box-shadow: 0 3px 10px rgba(40, 20, 10, 0.08);
+}
+@keyframes horongi-ask-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-5px); }
+}
+@keyframes horongi-ask-flicker {
+  0%, 100% { transform: skewX(-4deg); }
+  50% { transform: skewX(4deg); }
+}
+@keyframes horongi-ask-blink {
+  0%, 92%, 100% { transform: scaleY(1); }
+  95% { transform: scaleY(0.1); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .horongi-ask__figure,
+  .horongi-ask__figure img {
+    animation: none;
+  }
+}

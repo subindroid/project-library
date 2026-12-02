@@ -7,6 +7,7 @@ import { getVisitableLibraries } from '../../api/libraryApi'
 import { useAuth } from '../../context/AuthContext'
 import BookCover from '../../components/common/BookCover'
 import Skeleton from '../../components/common/Skeleton'
+import HorongiFigure from '../../components/common/HorongiFigure'
 import HoldingSheet from '../../components/book/HoldingSheet'
 import LibraryName from '../../components/library/LibraryName'
 
@@ -26,7 +27,10 @@ const slotPairText = (pair) => {
 
 function Tag({ children }) {
   return (
-    <span className="rounded-full border border-[#D9D9D9] bg-white px-3 py-1 text-xs text-[#616161]">{children}</span>
+    // 보기만 하는 이름표: 행사 상세와 같은 작은 갈색 테두리 네모 (8.8, 12/3)
+    <span className="rounded-[2px] border border-[#B9A88F] bg-[#FFFDF8] px-2.5 py-1 font-['Gowun_Dodum'] text-xs text-[#8B6B4A]">
+      {children}
+    </span>
   )
 }
 
@@ -34,24 +38,30 @@ function Tag({ children }) {
 function RecommendCard({ book, onHolding }) {
   const popular = book.filledBy === 'POPULAR'
   return (
-    <li className="flex gap-3 rounded-xl border border-[#D9D9D9] bg-white p-3">
-      <Link to={`/books/${book.isbn13}`} className="shrink-0">
-        <BookCover src={book.coverUrl} width={64} />
+    // 한지 카드 + 홈 책 칸과 같은 나무 액자 표지 (8.8, 12/3)
+    <li className="flex gap-3 rounded-[3px] border border-[#B9A88F] bg-[#FFFDF8] p-3">
+      <Link to={`/books/${book.isbn13}`} className="w-[68px] shrink-0">
+        <BookCover src={book.coverUrl} width="fill" framed />
       </Link>
       <div className="flex min-w-0 flex-1 flex-col">
         {popular && (
-          <span className="mb-1 self-start rounded-full bg-tint px-2 py-0.5 text-[10px] text-[#616161]">인기 도서</span>
+          <span className="mb-1 self-start rounded-[2px] border border-[#2C4A7E] px-1.5 py-0.5 font-['Gowun_Batang'] text-[10px] text-[#2C4A7E]">
+            인기 도서
+          </span>
         )}
-        <Link to={`/books/${book.isbn13}`} className="line-clamp-2 text-sm font-bold text-[#212121]">
+        <Link to={`/books/${book.isbn13}`} className="line-clamp-2 font-['Gowun_Batang'] text-[15px] font-bold text-[#2A1E16]">
           {book.title ?? '정보 없음'}
         </Link>
-        <p className="mt-0.5 truncate text-xs text-[#9E9E9E]">{book.author}</p>
-        <p className="mt-1 line-clamp-2 text-xs text-[#616161]">{book.reason || POPULAR_REASON}</p>
-        <div className="mt-2 flex gap-3 text-xs">
-          <button type="button" onClick={() => onHolding(book)} className="flex items-center gap-0.5 text-[#212121]">
+        <p className="mt-0.5 truncate font-['Gowun_Dodum'] text-xs text-[#8B6B4A]">{book.author}</p>
+        {/* 추천 이유: 호롱이가 해 주는 말처럼 */}
+        <p className="mt-1.5 line-clamp-2 font-['Gowun_Dodum'] text-[13px] leading-snug text-[#5C4A3A]">
+          “{book.reason || POPULAR_REASON}”
+        </p>
+        <div className="mt-2 flex gap-4 font-['Gowun_Batang'] text-xs">
+          <button type="button" onClick={() => onHolding(book)} className="flex items-center gap-0.5 font-bold text-[#A8352A]">
             <MapPin size={12} aria-hidden="true" /> 소장 도서관 보기 ›
           </button>
-          <Link to={`/books/${book.isbn13}`} className="text-[#616161]">
+          <Link to={`/books/${book.isbn13}`} className="text-[#8B6B4A]">
             책 자세히 ›
           </Link>
         </div>
@@ -138,14 +148,18 @@ export default function RecommendResultPage() {
   return (
     <div className="flex flex-col">
       <header className="flex h-14 items-center justify-center border-b border-[#EEEEEE]">
-        <h1 className="text-base font-bold text-[#212121]">추천 결과</h1>
+        <h1 className="font-['Gowun_Batang'] text-base font-bold text-[#4A3424]">추천 결과</h1>
       </header>
 
-      <div className="flex flex-col gap-5 px-4 py-5">
-        {/* ① 고른 키워드 (선택 안 함은 안 보임) */}
+      <div className="relative flex flex-col gap-5 px-4 py-5">
+        {/* 오른쪽 위 호롱이: AI 추천이 나오면 기쁜 표정, 인기 도서로 대신 보여 줄 땐 기본 (12/3 승은) */}
+        <span className="absolute top-1 right-3">
+          <HorongiFigure size={112} mood={mode === 'AI' ? 'happy' : 'default'} />
+        </span>
+        {/* ① 고른 키워드 (선택 안 함은 안 보임). 오른쪽은 호롱이 자리라 비워 둠(pr-28) */}
         {mode === 'AI' && routeState.tags?.length > 0 && (
-          <section>
-            <p className="mb-2 text-xs text-[#9E9E9E]">{name}님이 고른 키워드</p>
+          <section className="pr-28">
+            <p className="mb-2 font-['Gowun_Batang'] text-xs text-[#8B6B4A]">{name}님이 고른 키워드</p>
             <div className="flex flex-wrap gap-1.5">
               {routeState.tags.map((tag) => (
                 <Tag key={tag}>{tag}</Tag>
@@ -157,12 +171,12 @@ export default function RecommendResultPage() {
         {/* ② 책 카드 */}
         <section className="flex flex-col gap-3">
           {mode === 'AI' ? (
-            <h2 className="text-lg font-bold text-[#212121]">
+            <h2 className="font-['Gowun_Batang'] text-lg font-bold text-[#2A1E16]">
               {name}님께 맞는 책 {books.length}권
             </h2>
           ) : (
             <>
-              <h2 className="text-lg font-bold text-[#212121]">지금 인기 있는 책 5권</h2>
+              <h2 className="font-['Gowun_Batang'] text-lg font-bold text-[#2A1E16]">지금 인기 있는 책 5권</h2>
               <p className="rounded-lg bg-tint px-3 py-2 text-xs text-[#616161]">
                 추천이 오래 걸려서 인기 도서를 보여 드려요
               </p>
@@ -182,7 +196,7 @@ export default function RecommendResultPage() {
               </ul>
               {/* ③ AI 책이 모자라 인기 도서로 채웠을 때만 구분선 (5권 다 AI면 없음) */}
               {mode === 'AI' && filledBooks.length > 0 && (
-                <p className="border-t border-[#EEEEEE] pt-3 text-xs text-[#9E9E9E]">
+                <p className="border-t border-dashed border-[#D9CBB5] pt-3 font-['Gowun_Dodum'] text-xs text-[#8B6B4A]">
                   취향에 딱 맞는 책이 부족해서, 요즘 많이 읽는 책으로 채웠어요
                 </p>
               )}
@@ -197,8 +211,8 @@ export default function RecommendResultPage() {
 
         {/* ⑤ 갈 수 있는 도서관 ('어디서 상관없음'이면 칸 없음) */}
         {visit && !visit.anyPlace && (
-          <section className="rounded-xl bg-tint p-4">
-            <h2 className="text-base font-bold text-[#212121]">{name}님이 갈 수 있는 도서관</h2>
+          <section className="rounded-[3px] border border-[#E5DCCD] bg-[#F4EEE3] p-4">
+            <h2 className="font-['Gowun_Batang'] text-base font-bold text-[#2A1E16]">{name}님이 갈 수 있는 도서관</h2>
             <div className="mt-2 flex flex-wrap gap-1.5">
               <Tag>{dayTag}</Tag>
               <Tag>{slotTag}</Tag>
@@ -206,7 +220,7 @@ export default function RecommendResultPage() {
                 <Tag key={t}>{t}</Tag>
               ))}
             </div>
-            <p className="mt-2 text-xs text-[#9E9E9E]">책이 있는지는 책마다 확인해 주세요</p>
+            <p className="mt-2 font-['Gowun_Dodum'] text-xs text-[#8B6B4A]">책이 있는지는 책마다 확인해 주세요</p>
 
             {visitable == null ? (
               <div className="mt-3 flex flex-col gap-2">
@@ -216,30 +230,30 @@ export default function RecommendResultPage() {
             ) : visitable.error ? (
               <p className="mt-3 text-sm text-[#616161]">{visitable.error.message}</p>
             ) : visitable.data.libraries.length === 0 ? (
-              <Link to="/libraries" className="mt-3 block text-sm text-[#616161]">
+              <Link to="/libraries" className="mt-3 block font-['Gowun_Batang'] text-sm text-[#8B6B4A]">
                 고른 시간에 열린 도서관이 없어요 · 도서관 찾기 ›
               </Link>
             ) : (
               <ul className="mt-2">
                 {visitable.data.libraries.map((lib) => (
-                  <li key={lib.id} className="border-b border-[#E6E0D4] last:border-b-0">
+                  <li key={lib.id} className="border-b border-dashed border-[#D9CBB5] last:border-b-0">
                     <Link to={`/libraries/${lib.id}`} className="flex items-center gap-2 py-3">
                       <div className="min-w-0 flex-1">
-                        <p className="text-sm font-medium text-[#212121]">
+                        <p className="font-['Gowun_Batang'] text-sm font-bold text-[#2A1E16]">
                           <LibraryName name={lib.name} />
                         </p>
-                        <p className="mt-0.5 text-xs text-[#616161]">
+                        <p className="mt-0.5 font-['Gowun_Dodum'] text-xs text-[#8B6B4A]">
                           {lib.districtName}
                           {lib.distanceKm != null && ` · ${lib.distanceKm}km`}
                           {` · ${lib.todayHours ? `오늘 ${lib.todayHours}` : '오늘 휴관'}`}
                         </p>
                         {lib.matchedSlots?.length > 0 && (
-                          <p className="mt-0.5 text-[11px] text-[#9E9E9E]">
+                          <p className="mt-0.5 font-['Gowun_Dodum'] text-[11px] text-[#A8352A]">
                             {lib.matchedSlots.map(slotPairText).join(' · ')}에 열려요
                           </p>
                         )}
                       </div>
-                      <ChevronRight size={16} aria-hidden="true" className="shrink-0 text-[#9E9E9E]" />
+                      <ChevronRight size={16} aria-hidden="true" className="shrink-0 text-[#B9A88F]" />
                     </Link>
                   </li>
                 ))}

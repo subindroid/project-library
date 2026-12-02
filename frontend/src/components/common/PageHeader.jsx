@@ -12,7 +12,7 @@ export default function PageHeader({ title, onBack, signboard = false }) {
 
   return (
     <header className="relative flex h-14 items-center justify-center border-b border-[#EEEEEE]">
-      {signboard && <GiwaStrip size={43} className="absolute inset-x-0 top-1/2 -translate-y-1/2" />}
+      {signboard && <GiwaStrip size={56} className="absolute inset-x-0 top-1/2 -translate-y-1/2" />}
       <button
         type="button"
         onClick={onBack ?? (() => navigate(-1))}

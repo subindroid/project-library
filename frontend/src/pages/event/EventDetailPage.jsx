@@ -96,6 +96,25 @@ function EventImage({ src, title }) {
   )
 }
 
+// 맨 위 큰 일력 (8.8, 12/3): 위 띠 = 월(행사 빨강·프로그램 남색), 가운데 = 시작일 크게, 아래 = 요일 또는 ~끝나는 날
+function BigDate({ event, program }) {
+  const start = new Date(`${event.startDate}T00:00:00`)
+  const end = new Date(`${event.endDate}T00:00:00`)
+  const oneDay = event.startDate === event.endDate
+  const shown = program ? end : start // 프로그램은 '언제까지'가 중요
+  return (
+    <div className="flex w-[68px] shrink-0 flex-col self-start overflow-hidden rounded-[3px] border border-[#B9A88F] bg-[#FFFDF8] text-center">
+      <span className={`py-0.5 font-['Gowun_Batang'] text-xs text-[#FFF8EE] ${program ? 'bg-[#2C4A7E]' : 'bg-[#A8352A]'}`}>
+        {shown.getMonth() + 1}월
+      </span>
+      <span className="pt-1 font-['Gowun_Batang'] text-[28px] leading-8 font-bold text-[#2A1E16]">{pad(shown.getDate())}</span>
+      <span className="pb-1.5 font-['Gowun_Dodum'] text-[11px] text-[#8B6B4A]">
+        {program ? '까지' : oneDay ? `${WEEKDAY_KO[start.getDay()]}요일` : `~${pad(end.getMonth() + 1)}.${pad(end.getDate())}`}
+      </span>
+    </div>
+  )
+}
+
 // ④ 정보 표 한 줄
 function InfoRow({ label, value }) {
   return (
@@ -161,20 +180,34 @@ export default function EventDetailPage() {
     // 보기만 하는 이름표: 누르는 칩과 헷갈리지 않게 작은 갈색 테두리 네모 (12/1 밤)
     const chipClass = "rounded-[2px] border border-[#B9A88F] px-2 py-0.5 font-['Gowun_Dodum'] text-xs text-[#8B6B4A]"
 
+    const program = event.kind === 'PROGRAM'
+
     return (
       <div className="flex flex-col gap-4 p-4">
-        {/* 끝난 행사: 맨 위 안내 (문구표) */}
+        {/* ① 고지문 머리 (8.8, 12/3): 큰 일력 + 종류 리본 + 제목 + 이름표 → '언제·무엇'을 먼저 */}
+        <div className="-mx-4 -mt-4 flex gap-4 border-b border-[#E5DCCD] bg-[#F4EEE3] px-4 pt-6 pb-5">
+          <BigDate event={event} program={program} />
+          <div className="flex min-w-0 flex-col gap-2">
+            <span
+              className={`self-start border-l-[3px] pl-1.5 font-['Gowun_Batang'] text-xs font-bold ${
+                program ? 'border-[#2C4A7E] text-[#2C4A7E]' : 'border-[#A8352A] text-[#A8352A]'
+              }`}
+            >
+              {program ? '책 프로그램' : '책 행사'}
+            </span>
+            <h2 className="font-['Gowun_Batang'] text-xl leading-snug font-bold break-keep text-[#2A1E16]">{event.title}</h2>
+            {/* 칩 (보기만). 요금 빈칸이면 무료/유료 칩 숨김 */}
+            <div className="flex flex-wrap gap-1.5">
+              {event.category && <span className={chipClass}>{event.category}</span>}
+              {event.free != null && <span className={chipClass}>{event.free ? '무료' : '유료'}</span>}
+            </div>
+          </div>
+        </div>
+
+        {/* 끝난 행사: 안내 (문구표) */}
         {ended && <p className="rounded-[3px] bg-[#F4EEE3] px-3 py-2 font-['Gowun_Batang'] text-sm text-[#8B6B4A]">종료된 행사예요</p>}
 
         <EventImage src={event.imageUrl} title={event.title} />
-
-        {/* ③ 칩 (보기만). 요금 빈칸이면 무료/유료 칩 숨김 */}
-        <div className="flex flex-wrap gap-2">
-          {event.category && <span className={chipClass}>{event.category}</span>}
-          {event.free != null && <span className={chipClass}>{event.free ? '무료' : '유료'}</span>}
-        </div>
-
-        <h2 className="font-['Gowun_Batang'] text-xl font-bold text-[#4A3424]">{event.title}</h2>
 
         {/* ④ 정보 표. 도서관 줄은 도서관에 연결된 행사만 */}
         <dl className="rounded-[3px] border border-[#B9A88F] bg-[#FFFDF8] px-3">
@@ -200,8 +233,9 @@ export default function EventDetailPage() {
         {event.programText && <ExpandableText title="행사 안내" text={event.programText} />}
 
         {/* ⑥ 신청·안내: 바깥 주소라 <a> + 새 창 (퀴즈 6·7). 주소가 없으면 숨김, 끝난 행사면 비활성 */}
+        {/* 화면 아래(하단 탭 위)에 붙어 있어서 정보를 보다가 바로 누를 수 있음 (12/3) */}
         {event.linkUrl && (
-          <div className="flex flex-col gap-2">
+          <div className="sticky bottom-14 z-10 -mx-4 flex flex-col gap-2 border-t border-[#E5DCCD] bg-paper/95 px-4 pt-3 pb-3">
             <p className="font-['Gowun_Dodum'] text-xs text-[#8B6B4A]">신청 여부는 기관 페이지에서 확인해 주세요</p>
             {ended ? (
               <button

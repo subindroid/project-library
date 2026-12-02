@@ -22,6 +22,7 @@ import {
 import Signboard from '../../components/common/Signboard'
 import GiwaStrip from '../../components/common/GiwaStrip'
 import { getTimeSlot } from '../../utils/timeSlot'
+import HorongiAsk from '../../components/common/HorongiAsk'
 
 const MAX_GENRES = 3 // 장르 최대 3개 (AI-02 검증)
 const MAX_KEYWORDS = 5 // 키워드 최대 5개, 고른 장르 합쳐서 (11/27 3 → 5)
@@ -90,23 +91,24 @@ function LimitNote({ show, max }) {
 }
 
 // 5/5 '어디서' 고르기 한 줄 (라디오처럼 하나만)
+// 5/5 어디서 고르기 카드 (8.8, 12/3): 한지 카드, 고르면 빨간 테두리 + 옅은 붉은 바탕, 동그라미도 빨강
 function PlaceOption({ selected, onSelect, children, extra }) {
   return (
     <div
-      className={`flex flex-col gap-2 rounded-xl border px-4 py-3 ${
-        selected ? 'border-[#212121] bg-white' : 'border-[#D9D9D9] bg-white'
+      className={`flex flex-col gap-2.5 rounded-[3px] border px-4 py-3.5 transition-colors ${
+        selected ? 'border-[#A8352A] bg-[#FBF1EC]' : 'border-[#B9A88F] bg-[#FFFDF8]'
       }`}
     >
       <button type="button" role="radio" aria-checked={selected} onClick={onSelect} className="flex items-center gap-3 text-left">
         <span
           className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full border-2 ${
-            selected ? 'border-[#212121]' : 'border-[#BDBDBD]'
+            selected ? 'border-[#A8352A]' : 'border-[#B9A88F]'
           }`}
           aria-hidden="true"
         >
-          {selected && <span className="h-2.5 w-2.5 rounded-full bg-primary" />}
+          {selected && <span className="h-2.5 w-2.5 rounded-full bg-[#A8352A]" />}
         </span>
-        <span className="text-sm font-medium text-[#212121]">{children}</span>
+        <span className="font-['Gowun_Batang'] text-[15px] font-bold text-[#2A1E16]">{children}</span>
       </button>
       {selected && extra}
     </div>
@@ -373,11 +375,12 @@ export default function RecommendPage() {
       if (!genres) return <Skeleton className="h-24 w-full" />
       return (
         <>
-          <h2 className="text-lg font-bold text-[#212121]">어떤 장르를 좋아해요?</h2>
-          <p className="text-sm text-[#616161]">최대 {MAX_GENRES}개까지 골라 주세요</p>
-          <div className="flex flex-wrap gap-2">
+          <HorongiAsk hint={<>최대 {MAX_GENRES}개까지 골라 주세요</>}>어떤 장르를 좋아해요?</HorongiAsk>
+          {/* 장르 12개 = 3칸씩 4줄 격자, 칸 폭 똑같이 (12/3 승은: 마지막 줄에 하나만 남는 게 어색) */}
+          <div className="grid grid-cols-3 gap-x-2 gap-y-3">
             {genres.map((g) => (
               <Chip
+                className="h-10! w-full px-1! text-[14px]!"
                 key={g.id}
                 on={picked.genreIds.includes(g.id)}
                 onClick={() => {
@@ -407,14 +410,13 @@ export default function RecommendPage() {
       const groups = current.groups.filter((group) => group.keywords.length > 0)
       return (
         <>
-          <h2 className="text-lg font-bold text-[#212121]">요즘 끌리는 키워드는요?</h2>
-          <p className="text-sm text-[#616161]">최대 {MAX_KEYWORDS}개까지 골라 주세요</p>
+          <HorongiAsk hint={<>최대 {MAX_KEYWORDS}개까지 골라 주세요</>}>요즘 끌리는 키워드는요?</HorongiAsk>
           {groups.map((group) => (
-            <div key={group.genreId} className="flex flex-col gap-2">
-              <p className="text-xs font-bold text-[#616161]">{group.genreName}</p>
-              <div className="flex flex-wrap gap-2">
+            <div key={group.genreId} className="mt-2 flex flex-col gap-2.5">
+              <p className="font-['Gowun_Batang'] text-xs font-bold text-[#8B6B4A]">{group.genreName}</p>
+              <div className="flex flex-wrap gap-x-2.5 gap-y-3">
                 {group.keywords.map((k) => (
-                  <Chip
+                  <Chip className="h-10! px-4! text-[15px]!"
                     key={k}
                     on={picked.keywords.includes(k)}
                     onClick={() => {
@@ -437,22 +439,26 @@ export default function RecommendPage() {
     if (step === 'profile') {
       return (
         <>
-          <h2 className="text-lg font-bold text-[#212121]">누구를 위한 책인가요?</h2>
-          <p className="text-sm text-[#616161]">다른 사람 책을 골라도 돼요. 고른 값은 저장하지 않아요</p>
-          <p className="mt-2 text-sm font-bold text-[#212121]">성별</p>
-          <div className="flex flex-wrap gap-2">
+          <HorongiAsk hint={<>다른 사람 책을 골라도 돼요. 고른 값은 저장하지 않아요</>}>누구를 위한 책인가요?</HorongiAsk>
+          <p className="mt-4 font-['Gowun_Batang'] text-sm font-bold text-[#4A3424]">성별</p>
+          <div className="flex flex-wrap gap-x-2.5 gap-y-3">
             {GENDERS.map((g) => (
-              <Chip key={g.value} on={picked.gender === g.value} onClick={() => update({ gender: g.value })}>
+              <Chip className="h-10! px-4! text-[15px]!" key={g.value} on={picked.gender === g.value} onClick={() => update({ gender: g.value })}>
                 {g.label}
               </Chip>
             ))}
           </div>
-          <p className="mt-2 text-sm font-bold text-[#212121]">연령대</p>
-          <div className="flex flex-wrap gap-2">
-            {AGES.map((a) => (
-              <Chip key={a.value} on={picked.ageGroup === a.value} onClick={() => update({ ageGroup: a.value })}>
-                {a.label}
-              </Chip>
+          <p className="mt-4 font-['Gowun_Batang'] text-sm font-bold text-[#4A3424]">연령대</p>
+          {/* 두 줄로 나눔: 10~40대 / 50대 이상·선택 안 함 (12/3 승은: '선택 안 함'만 혼자 남는 게 어색) */}
+          <div className="flex flex-col gap-3">
+            {[AGES.slice(0, 4), AGES.slice(4)].map((row) => (
+              <div key={row[0].value} className="flex flex-wrap gap-x-2.5 gap-y-3">
+                {row.map((a) => (
+                  <Chip className="h-10! px-4! text-[15px]!" key={a.value} on={picked.ageGroup === a.value} onClick={() => update({ ageGroup: a.value })}>
+                    {a.label}
+                  </Chip>
+                ))}
+              </div>
             ))}
           </div>
         </>
@@ -462,20 +468,19 @@ export default function RecommendPage() {
     if (step === 'time') {
       return (
         <>
-          <h2 className="text-lg font-bold text-[#212121]">언제 도서관에 갈 수 있어요?</h2>
-          <p className="text-sm text-[#616161]">여러 개 골라도 돼요</p>
-          <p className="mt-2 text-sm font-bold text-[#212121]">요일</p>
-          <div className="flex flex-wrap gap-2">
+          <HorongiAsk hint={<>여러 개 골라도 돼요</>}>언제 도서관에 갈 수 있어요?</HorongiAsk>
+          <p className="mt-4 font-['Gowun_Batang'] text-sm font-bold text-[#4A3424]">요일</p>
+          <div className="flex flex-wrap gap-x-2.5 gap-y-3">
             {DAYS.map((d) => (
-              <Chip key={d.value} on={picked.days.includes(d.value)} onClick={() => update({ days: toggleWithAny(picked.days, d.value) })}>
+              <Chip className="h-10! px-4! text-[15px]!" key={d.value} on={picked.days.includes(d.value)} onClick={() => update({ days: toggleWithAny(picked.days, d.value) })}>
                 {d.label}
               </Chip>
             ))}
           </div>
-          <p className="mt-2 text-sm font-bold text-[#212121]">시간대</p>
-          <div className="flex flex-wrap gap-2">
+          <p className="mt-4 font-['Gowun_Batang'] text-sm font-bold text-[#4A3424]">시간대</p>
+          <div className="flex flex-wrap gap-x-2.5 gap-y-3">
             {SLOTS.map((s) => (
-              <Chip key={s.value} on={picked.slots.includes(s.value)} onClick={() => update({ slots: toggleWithAny(picked.slots, s.value) })}>
+              <Chip className="h-10! px-4! text-[15px]!" key={s.value} on={picked.slots.includes(s.value)} onClick={() => update({ slots: toggleWithAny(picked.slots, s.value) })}>
                 {s.label}
               </Chip>
             ))}
@@ -492,14 +497,13 @@ export default function RecommendPage() {
     ]
     return (
       <>
-        <h2 className="text-lg font-bold text-[#212121]">어느 쪽 도서관이 좋아요?</h2>
-        <p className="text-sm text-[#616161]">고른 시간에 열려 있는 도서관을 같이 찾아 드려요</p>
-        <div role="radiogroup" className="mt-2 flex flex-col gap-2">
+        <HorongiAsk hint={<>고른 시간에 열려 있는 도서관을 같이 찾아 드려요</>}>어느 쪽 도서관이 좋아요?</HorongiAsk>
+        <div role="radiogroup" className="mt-2 flex flex-col gap-3">
           <PlaceOption
             selected={placeMode === 'NEAR'}
             onSelect={() => choosePlace('NEAR')}
             extra={
-              <p className="flex items-center gap-1 pl-8 text-xs text-[#616161]">
+              <p className="flex items-center gap-1 pl-8 font-['Gowun_Dodum'] text-xs text-[#8B6B4A]">
                 <MapPin size={12} aria-hidden="true" />
                 {locating
                   ? '위치 찾는 중…'
@@ -517,7 +521,7 @@ export default function RecommendPage() {
             selected={placeMode === 'DISTRICT'}
             onSelect={() => choosePlace('DISTRICT')}
             extra={
-              <div className="flex flex-col gap-1 pl-8">
+              <div className="flex flex-col gap-2 pl-8">
                 {locationFailed && <p className="text-xs text-[#C62828]">위치를 쓸 수 없어요. 구를 골라 주세요</p>}
                 {pickedDistricts.map((code, index) => {
                   // 다른 칸에서 고른 구는 이 칸 목록에서 뺌
@@ -536,7 +540,7 @@ export default function RecommendPage() {
                           type="button"
                           onClick={() => removeDistrict(index)}
                           aria-label={`구 ${index + 1} 지우기`}
-                          className="flex h-10 w-10 shrink-0 items-center justify-center text-[#9E9E9E]"
+                          className="flex h-9 w-9 shrink-0 items-center justify-center text-[#8B6B4A]"
                         >
                           <X size={18} aria-hidden="true" />
                         </button>
@@ -545,7 +549,11 @@ export default function RecommendPage() {
                   )
                 })}
                 {pickedDistricts.length < MAX_DISTRICTS && (
-                  <button type="button" onClick={addDistrict} className="self-start py-1 text-sm text-[#616161]">
+                  <button
+                    type="button"
+                    onClick={addDistrict}
+                    className="self-start rounded-[3px] border border-dashed border-[#B9A88F] px-3 py-1.5 font-['Gowun_Batang'] text-sm text-[#8B6B4A]"
+                  >
                     + 구 추가하기
                   </button>
                 )}
@@ -555,7 +563,7 @@ export default function RecommendPage() {
             구 고르기
           </PlaceOption>
           <PlaceOption selected={placeMode === 'ANY'} onSelect={() => choosePlace('ANY')}>
-            상관없음 <span className="text-xs text-[#9E9E9E]">(책만 추천받기)</span>
+            상관없음 <span className="font-['Gowun_Dodum'] text-xs font-normal text-[#8B6B4A]">(책만 추천받기)</span>
           </PlaceOption>
         </div>
       </>
@@ -568,7 +576,7 @@ export default function RecommendPage() {
     <div className="flex min-h-[80vh] flex-col">
       {/* 위: ← 이전 단계 · n/5 · ✕ 그만두기 */}
       <header className="relative flex h-14 items-center justify-between border-b border-[#EEEEEE] px-2">
-        <GiwaStrip size={43} className="absolute inset-x-0 top-1/2 -translate-y-1/2" />
+        <GiwaStrip size={56} className="absolute inset-x-0 top-1/2 -translate-y-1/2" />
         {/* [이전]은 아래 [다음] 옆으로 (#96 리뷰, 원래 SB) → 여기는 자리만 맞춤 */}
         <span className="h-11 w-11" aria-hidden="true" />
         {/* 현판 (12/1 승은). 몇 번째 질문인지는 현판 안에 작게 */}
@@ -582,12 +590,13 @@ export default function RecommendPage() {
           <X size={22} aria-hidden="true" />
         </button>
       </header>
-      {/* 진행 막대 */}
-      <div className="h-1 bg-[#EEEEEE]">
-        <div className="h-full bg-primary transition-all" style={{ width: `${((stepIndex + 1) / STEPS.length) * 100}%` }} />
+      {/* 진행 막대: 현판이 헤더 바닥까지 내려와서 조금 띄우고 굵게 (12/3 승은: 잘 안 보임) */}
+      <div className="mx-4 mt-3 h-1.5 overflow-hidden rounded-full bg-[#E5DCCD]">
+        <div className="h-full rounded-full bg-[#A8352A] transition-all" style={{ width: `${((stepIndex + 1) / STEPS.length) * 100}%` }} />
       </div>
 
-      <div className="flex flex-1 flex-col gap-3 p-4">{renderStep()}</div>
+      {/* 12/3 승은: 칩이 위로 몰려 보여서 위 여백·칸 사이·칩 크기를 키움 */}
+      <div className="flex flex-1 flex-col gap-5 px-4 pt-7 pb-4">{renderStep()}</div>
       <div className="flex gap-2 p-4">
         <button
           type="button"

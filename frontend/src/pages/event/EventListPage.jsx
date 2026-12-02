@@ -289,7 +289,7 @@ export default function EventListPage() {
     <div className="flex flex-col">
       {/* 하단 탭 첫 화면이라 ← 없음 (SB S4 공통) */}
       <header className="relative flex h-14 items-center justify-center border-b border-[#EEEEEE]">
-        <GiwaStrip size={43} className="absolute inset-x-0 top-1/2 -translate-y-1/2" />
+        <GiwaStrip size={56} className="absolute inset-x-0 top-1/2 -translate-y-1/2" />
         <Signboard>행사</Signboard>
       </header>
 

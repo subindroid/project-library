@@ -102,7 +102,7 @@ export default function RecommendLoadingPage() {
           <h1 className="text-base font-bold text-[#212121]">추천 결과</h1>
         </header>
         <div className="flex flex-col items-center gap-4 px-4 py-10">
-          <HorongiFigure size={110} gray />
+          <HorongiFigure size={130} mood="sad" />
           <p className="text-base font-bold text-[#212121]">호롱이가 책을 찾지 못했어요…</p>
           {current?.error?.status === 401 && (
             <p className="text-sm text-[#616161]">로그인이 풀렸어요. 다시 로그인해 주세요.</p>

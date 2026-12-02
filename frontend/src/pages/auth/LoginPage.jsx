@@ -4,6 +4,7 @@ import PageHeader from '../../components/common/PageHeader'
 import { useAuth } from '../../context/AuthContext'
 import { useToast } from '../../context/ToastContext'
 import { clearReturnTo, saveReturnTo } from '../../utils/returnTo'
+import HorongiFigure from '../../components/common/HorongiFigure'
 
 // S6 로그인
 export default function LoginPage() {
@@ -40,11 +41,14 @@ export default function LoginPage() {
 
       {/* ② 호롱이 그림 · 서비스명 · 소개 */}
       <div className="flex flex-col items-center gap-3 px-4 pt-10 text-center">
-        {/* TODO: 호롱이 그림 */}
-        <div className="flex h-28 w-28 items-center justify-center rounded-full bg-[#EEEEEE] text-xs text-[#9E9E9E]">
-          호롱이 그림
-        </div>
-        <p className="text-2xl font-bold text-[#212121]">서로(書路)</p>
+        <HorongiFigure size={120} />
+        {/* 서비스명 = 캘리 로고 (스플래시·홈 헤더와 같은 그림) + 작은 한자 (12/3) */}
+        <p className="flex flex-col items-center gap-1">
+          <img src="/brand/logo-ink.webp" alt="서로(書路)" className="h-16 w-auto" />
+          <span aria-hidden="true" className="font-['Gowun_Batang'] text-sm tracking-[0.3em] text-[#8B6B4A]">
+            書路
+          </span>
+        </p>
         <p className="text-sm text-[#616161]">책으로 가는 길, 호롱이가 비춰줄게요</p>
       </div>
 

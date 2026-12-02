@@ -157,7 +157,7 @@ export default function MyPage() {
     <div className="flex flex-col">
       {/* 하단 탭 첫 화면이라 ← 없음. ① 오른쪽 위 [로그아웃] (SB S8, 퀴즈 1) */}
       <header className="relative flex h-14 items-center justify-center border-b border-[#EEEEEE]">
-        <GiwaStrip size={43} className="absolute inset-x-0 top-1/2 -translate-y-1/2" />
+        <GiwaStrip size={56} className="absolute inset-x-0 top-1/2 -translate-y-1/2" />
         <Signboard>마이페이지</Signboard>
         <button
           type="button"
