@@ -304,14 +304,34 @@ public class LibraryQueryService {
                 library.getLat().doubleValue(), library.getLng().doubleValue());
     }
 
-    /* NAME = 이름 가나다순, DISTANCE = 가까운 순(좌표 없는 도서관은 맨 뒤). 같으면 번호 순 */
+    /*
+     * [12/2 멘토링 8] 먼저 운영 상태 순서(openRank) → 그다음 NAME 이름 가나다순 / DISTANCE 가까운 순
+     * (좌표 없는 도서관은 맨 뒤). 같으면 번호 순
+     * 전에는 이름순만이라 "강남구"처럼 이름이 앞쪽인 휴관 중 도서관이 맨 위에 몰려 보였음
+     */
     private static Comparator<Found> comparator(Sort sort) {
+        Comparator<Found> byRank = Comparator.comparingInt((Found f) -> openRank(f.library(), f.openNow()));
         Comparator<Found> byName = Comparator.comparing((Found f) -> f.library().getName())
                 .thenComparing(f -> f.library().getId());
         if (sort == Sort.DISTANCE) {
-            return Comparator.comparing(Found::distanceKm, Comparator.nullsLast(Comparator.naturalOrder()))
+            return byRank.thenComparing(Found::distanceKm, Comparator.nullsLast(Comparator.naturalOrder()))
                     .thenComparing(byName);
         }
-        return byName;
+        return byRank.thenComparing(byName);
+    }
+
+    /*
+     * [12/2 멘토링 8] 목록에서 위에 올 순서 (숫자가 작을수록 위)
+     *   0 지금 운영 중 → 1 지금은 닫힘(오늘 휴관·운영 전·끝남) → 2 운영시간 모름 → 3 휴관 중(CLOSED_TEMP, 맨 아래)
+     * 휴관 중은 빼지 않고 맨 아래로: 이름으로 찾는 사람은 "휴관 중"이라는 걸 알아야 해서
+     */
+    static int openRank(Library library, Boolean openNow) {
+        if (library.getStatus() == LibraryStatus.CLOSED_TEMP) {
+            return 3;
+        }
+        if (openNow == null) {
+            return 2;
+        }
+        return openNow ? 0 : 1;
     }
 }
