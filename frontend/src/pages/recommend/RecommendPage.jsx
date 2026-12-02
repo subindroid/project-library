@@ -565,7 +565,7 @@ export default function RecommendPage() {
             {stepIndex + 1}/{STEPS.length}
           </span>
         </Signboard>
-        <button type="button" onClick={() => setExitOpen(true)} aria-label="추천 그만두기" className="flex h-11 w-11 items-center justify-center text-[#FFF8EE] drop-shadow-[0_1px_1px_rgba(0,0,0,0.5)]">
+        <button type="button" onClick={() => setExitOpen(true)} aria-label="추천 그만두기" className="relative flex h-11 w-11 items-center justify-center text-[#FFF8EE] drop-shadow-[0_1px_1px_rgba(0,0,0,0.5)]">
           <X size={22} aria-hidden="true" />
         </button>
       </header>

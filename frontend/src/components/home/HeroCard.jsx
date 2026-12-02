@@ -181,7 +181,7 @@ export default function HeroCard({ openCount, openScope, todayBook }) {
 
       {/* -mx-4: 홈 양옆 여백 밖으로 → 앱 양끝까지 (12/1 승은: 띠들과 맞춤). 끝까지 차서 둥근 모서리는 뺌 */}
   return (
-    <div className={`hero-card relative z-10 -mx-4 ${slot === 'night' ? 'night' : ''}`}>
+    <div className={`hero-card relative z-20 -mx-4 ${slot === 'night' ? 'night' : ''}`}>
       <div className="relative overflow-hidden">
         <HeroArt slot={slot} />
         <Link to="/libraries" className="hero-strip">
