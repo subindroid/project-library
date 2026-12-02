@@ -53,23 +53,27 @@ function randomExcept(prev, count) {
   return index
 }
 
-// 이번에 볼 편 번호를 고르고 기기에 적어 둠 (한 추천에 한 번만 부름, 열자마자 읽음 처리)
-export function takeStoryIndex() {
+// 이번에 볼 편 번호만 고름 (기기에 안 적음 → useState 초기값에서 불러도 안전)
+export function pickStoryIndex() {
   const count = HORONGI_STORIES.length
   try {
     const saved = JSON.parse(localStorage.getItem(STORY_KEY)) // 없으면 null
-    let index
-    if (!saved) {
-      index = 0 // 처음 → 1편
-    } else if (!saved.allSeen && saved.last + 1 < count) {
-      index = saved.last + 1 // 다음 편
-    } else {
-      index = randomExcept(saved.last, count) // 다 봤으면 랜덤, 직전 편은 빼고
-    }
-    const allSeen = Boolean(saved?.allSeen) || index === count - 1
-    localStorage.setItem(STORY_KEY, JSON.stringify({ last: index, allSeen }))
-    return index
+    if (!saved) return 0 // 처음 → 1편
+    if (!saved.allSeen && saved.last + 1 < count) return saved.last + 1 // 다음 편
+    return randomExcept(saved.last, count) // 다 봤으면 랜덤, 직전 편은 빼고
   } catch {
     return randomExcept(-1, count) // 저장소를 못 쓰거나 글자가 깨졌으면 랜덤
+  }
+}
+
+// 이 편을 봤다고 기기에 적음 (같은 값으로 여러 번 불러도 결과 같음)
+export function markStorySeen(index) {
+  const count = HORONGI_STORIES.length
+  try {
+    const saved = JSON.parse(localStorage.getItem(STORY_KEY))
+    const allSeen = Boolean(saved?.allSeen) || index === count - 1
+    localStorage.setItem(STORY_KEY, JSON.stringify({ last: index, allSeen }))
+  } catch {
+    // 저장 못 해도 화면은 그대로
   }
 }
