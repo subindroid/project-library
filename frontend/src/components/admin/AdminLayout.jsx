@@ -11,7 +11,7 @@ const MENUS = [
   { to: '/admin/libraries', label: '도서관 관리' }, // A2
   { to: '/admin/events', label: '행사 관리' }, // A3
   { to: '/admin/members', label: '회원 · 리뷰' }, // A4
-  { to: '/admin/contents', label: '장르 · 공지 · 알림' }, // A5
+  { to: '/admin/contents', label: '장르 · 공지 · 알림 · 금칙어' }, // A5
   { to: '/admin/action-logs', label: '작업 기록 (선택)' }, // A6
 ]
 
@@ -28,14 +28,14 @@ function loadSidebarOpen() {
 export default function AdminLayout() {
   const { me, setMe } = useAuth()
   const navigate = useNavigate()
-    const [sidebarOpen, setSidebarOpen] = useState(loadSidebarOpen)
+  const [sidebarOpen, setSidebarOpen] = useState(loadSidebarOpen)
 
   if (me === undefined) return null // 로그인 확인 중
   if (me === null || me.role !== 'ADMIN') return <Navigate to="/" replace />
 
   const handleLogout = () => {
     logout()
-      .catch(() => {}) // 실패해도 화면은 비회원으로
+      .catch(() => { }) // 실패해도 화면은 비회원으로
       .finally(() => {
         setMe(null)
         navigate('/', { replace: true })
