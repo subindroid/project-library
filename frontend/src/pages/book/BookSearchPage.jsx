@@ -27,7 +27,7 @@ const MODES = [
 // 0권 문구 (줄거리는 SB 그대로, 구절은 "장면·등장인물"이 안 맞아서 바꿈)
 const NOT_FOUND_TEXT = {
   PLOT: '찾지 못했어요\n장면이나 등장인물을 더 자세히 적어 보세요',
-  QUOTE: '찾지 못했어요\n기억나는 문장을 조금 더 적어 보세요',
+  QUOTE: '찾지 못했어요\n기억나는 장면이나 인물을 같이 적어 보세요', // #117 구절은 장면·인물 단서가 있어야 잘 찾음
 }
 
 // 최근 검색 3개는 기기에 (SB ④ 기기 저장). [{ mode, text }]
@@ -217,7 +217,8 @@ const FAIL_TEXT = '책을 찾지 못했어요\n다시 시도해 주세요'
         <p className="mt-4 rounded-lg bg-[#F5F5F5] px-3 py-2 text-xs text-[#616161]">
           AI가 추측한 책이에요. 책 소개로 확인해 보세요
         </p>
-        <BookGroup title="잘 맞는 책" books={matches} />
+        {/* #117 구절은 짐작으로 고른 책이라 단정하지 않음 */}
+        <BookGroup title={result.mode === 'QUOTE' ? '이 구절이 나온 책일 수 있어요' : '잘 맞는 책'} books={matches} />
         <BookGroup title="비슷한 책" books={similar} />
       </>
     )

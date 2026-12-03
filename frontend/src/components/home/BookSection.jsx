@@ -111,7 +111,7 @@ export default function BookSection({ popular, rising, failed, onRetry }) {
   }
 
   // 기준 문구는 서버 baseDate 그대로 (S11과 같은 내용, NFR-06)
-  // 12/1 밤 승은: 책 위로 옮기고 두 단으로 — 큰 단(범위) + 작은 단(출처·날짜)
+  // 두 단: 큰 단(범위) + 작은 단(출처·날짜). 12/2 피드백으로 다시 책 아래로
   const scopeText = list?.baseDate == null ? null : tab === 'popular' ? '서울 · 최근 30일' : '전국'
   const sourceText = list?.baseDate == null ? null : `도서관 정보나루 · ${dotDate(list.baseDate)} 기준`
   // '책' 제목은 뺌 (12/1 승은: …). 화면 읽기용 이름표만
@@ -134,14 +134,6 @@ export default function BookSection({ popular, rising, failed, onRetry }) {
         </Link>
       </div>
 
-      {/* 기준 (책 바로 위, 작게) */}
-      {scopeText && (
-        <p className="-mb-1 flex items-baseline gap-1.5 text-[#8B6B4A]">
-          <span className="font-['Gowun_Batang'] text-xs">{scopeText}</span>
-          <span className="font-['Gowun_Dodum'] text-[10px] text-[#A8957A]">{sourceText}</span>
-        </p>
-      )}
-
       {/* 슬라이드: 칸 3개를 나란히 놓고 한 칸(1/3)씩 왼쪽으로 밈. 만지면 자동 넘김 멈춤
           칸마다 양옆 4px 여유 (-mx-1 + px-1): 도장 테두리가 가장자리에서 잘리거나 옆 칸 도장이 비치지 않게 (12/1 밤) */}
       <div className="-mx-1 overflow-hidden" onPointerDown={() => setAutoplay(false)}>
@@ -159,6 +151,13 @@ export default function BookSection({ popular, rising, failed, onRetry }) {
         </div>
       </div>
 
+      {/* 기준 (책 아래, 작게 — 12/2 피드백: 책 위에 있으면 책보다 먼저 읽혀서) */}
+      {scopeText && (
+        <p className="-mt-1 flex flex-wrap items-baseline gap-x-1.5 text-[#8B6B4A]">
+          <span className="font-['Gowun_Batang'] text-xs">{scopeText}</span>
+          <span className="font-['Gowun_Dodum'] text-[10px] text-[#A8957A]">{sourceText}</span>
+        </p>
+      )}
     </section>
   )
 }

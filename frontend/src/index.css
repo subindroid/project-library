@@ -25,7 +25,7 @@
    화면마다 버튼을 다시 쓰지 않고, 이미 쓰고 있는 bg-primary(파랑 버튼)에 모양을 얹음
    @layer 밖에 써서 Tailwind 클래스(rounded-lg 등)보다 이 규칙이 이김
    ① 파랑 버튼·링크 = 낙관(도장) 이중선 + 거의 각진 모서리 + 고운바탕 (칩의 붉은 도장과 짝)
-   ② 그중 큰 버튼(h-12, 보통 화면에 하나) = 위 단청 초록 · 아래 금색 줄
+   ② 큰 버튼(h-12)도 같은 파랑 도장 (12/2 피드백: 위아래 초록·금색 줄이 깨져 보여서 뺌)
    ③ 스위치(role=switch)는 버튼이지만 빼고, 누를 수 없을 때(disabled)는 회색 그대로 */
 button.bg-primary:not([role='switch']),
 a.bg-primary {
@@ -39,9 +39,6 @@ a.bg-primary {
 }
 button.bg-primary.h-12:not([role='switch']) {
   border-radius: 2px;
-  box-shadow: none;
-  border-top: 3px solid #3e8c6e;
-  border-bottom: 3px solid #c9a43a;
 }
 /* 비활성: 도장선·단청 줄 다 빼고 회색만 (12/1 승은: 누를 수 없는데 금박이 있으면 거슬림)
    .h-12 규칙보다 조건이 적으면 지니까, 큰 버튼용도 같이 적음
@@ -61,4 +58,57 @@ button.border.bg-white:not(.text-left) {
   border-radius: 3px;
   color: #4a3424;
   font-family: 'Gowun Batang', serif;
+}
+
+/* ── 12/3 전체 정리 (8.8, 승은: "저런 거 있으면 다 바꿔 줘") ─────────────────
+   화면마다 고치지 않고, 남아 있는 옛 모양(회색 테두리·둥근 카드·알약 버튼)을 한 번에 한지 쪽으로
+   [class~="…"] = 그 클래스를 '정확히' 가진 요소만 (빨간 오류 테두리처럼 다른 색으로 바뀐 칸은 안 건드림) */
+
+/* ⑤ 회색 테두리 → 갈색 (카드·입력칸·버튼), 아주 옅은 회색 선 → 옅은 갈색 (구분선·헤더 밑줄) */
+[class~='border-[#D9D9D9]'],
+[class~='border-[#d9d9d9]'],
+[class~='border-[#E0E0E0]'] {
+  border-color: #b9a88f;
+}
+[class~='border-[#EEEEEE]'],
+[class~='border-[#eeeeee]'] {
+  border-color: #e5dccd;
+}
+
+/* ⑥ 테두리 있는 둥근 상자·옅은 바탕 상자 → 거의 각지게 (현판·액자·칩과 같은 3px)
+   테두리나 bg-tint가 없는 둥근 것(행사 띠 그림, 사진 등)은 그대로 */
+:is([class~='rounded-lg'], [class~='rounded-xl'], [class~='rounded-2xl']):is([class~='border'], [class~='bg-tint']) {
+  border-radius: 3px;
+}
+
+/* ⑦ 알약 모양 작은 버튼(내 위치·해제 등, px-3이 있는 것) → 한지 네모. 색 고르는 동그라미는 px-3이 없어서 그대로 */
+button[class~='rounded-full'][class~='border'][class~='px-3'] {
+  border-radius: 3px;
+  background-color: #fffdf8;
+  color: #4a3424;
+  font-family: 'Gowun Batang', serif;
+}
+
+/* ⑧ 버튼처럼 생긴 링크(테두리 + 둥근 모서리, 예: 이메일로 시작하기) → 보조 버튼과 같은 한지 */
+a[class~='border']:is([class~='rounded-lg'], [class~='rounded-xl']) {
+  background-color: #fffdf8;
+  color: #4a3424;
+  font-family: 'Gowun Batang', serif;
+}
+
+/* ⑨ 검은 테두리 작은 버튼(중복 확인·인증 등) → 진갈색 테두리 한지 */
+button[class~='border-[#212121]'] {
+  border-color: #8b6b4a;
+  background-color: #fffdf8;
+  color: #4a3424;
+  font-family: 'Gowun Batang', serif;
+}
+button[class~='border-[#212121]']:disabled {
+  border-color: #d9cbb5;
+  color: #c9bda8;
+}
+
+/* ⑩ 작은 알약 이름표(분류 등, 회색 바탕) → 각진 이름표 */
+span[class~='rounded-full'][class~='bg-tint'] {
+  border-radius: 2px;
 }

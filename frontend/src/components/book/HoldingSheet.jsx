@@ -69,7 +69,8 @@ function Message({ text, onRetry, actionLabel = '다시 시도' }) {
 // 목록 아래 안내 (문구표 · API 문서)
 function Notes({ checkedAt }) {
   return (
-    <div className="mt-3 flex flex-col gap-1 text-xs text-[#9E9E9E]">
+    // mt-6: [더 보기]가 없을 때도 목록과 안내 사이를 띄움 (12/2 피드백)
+    <div className="mt-6 flex flex-col gap-1 text-xs text-[#9E9E9E]">
       <p>{toDot(checkedAt)} 조회 기준</p>
       <p>대출 가능 여부는 도서관마다 달라요. 방문 전 꼭 확인하세요</p>
       {/* 정보나루 서울 참여 도서관은 약 360곳 (우리 1,338곳 중, 10/15 결정 로그). #78 리뷰 1 */}

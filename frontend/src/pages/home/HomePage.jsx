@@ -169,12 +169,19 @@ export default function HomePage() {
   return (
     <div>
       <HomeHeader />
-      <div className="flex flex-col gap-4 p-4">
-        {/* 여기에 칸을 위에서부터 하나씩 추가 */}
-        {notice === undefined ? <Skeleton className="h-11 w-full rounded-xl" /> : <NoticeBanner notice={notice} />}
+      {/* 12/2 피드백: 칸 사이 여백 넓게(gap-7), 공지는 맨 위 말고 추천 띠 아래, 책 찾기는 책 칸 위로
+          히어로는 헤더에 바로 붙임(위 여백 0, 12/3 승은) */}
+      <div className="flex flex-col gap-7 px-4 pb-4">
         <HeroCard openCount={openInfo.count} openScope={openInfo.label} todayBook={todayBook} />
         <EventSummaryCard eventCount={eventCount} programCount={programCount} />
         <RecommendCard />
+        {notice === undefined ? <Skeleton className="h-11 w-full rounded-xl" /> : <NoticeBanner notice={notice} />}
+        <Link
+          to="/books/search"
+          className="flex items-center justify-center gap-1.5 rounded-[3px] border border-[#B9A88F] bg-[#FFFDF8] py-4 text-center font-['Gowun_Batang'] text-sm text-[#4A3424]"
+        >
+          <Search size={16} className="text-[#8B6B4A]" aria-hidden="true" />책 찾기 (제목·저자·기억나는 내용) ›
+        </Link>
         <BookSection
           popular={books?.popular ?? null}
           rising={books?.rising ?? null}
@@ -185,12 +192,6 @@ export default function HomePage() {
             setBooksReload((n) => n + 1)
           }}
         />
-        <Link
-          to="/books/search"
-          className="flex items-center justify-center gap-1.5 rounded-xl border border-[#d9d9d9] bg-white py-4 text-center text-sm font-medium text-[#212121]"
-        >
-          <Search size={16} aria-hidden="true" />책 찾기 (제목·저자·기억나는 내용) ›
-        </Link>
         {/* 누구에게나 보임. 가릴지는 카드가 review로 정함 */}
         <RecentReviews reviews={reviews} />
       </div>

@@ -9,9 +9,9 @@ export default function NoticeBanner({ notice }) {
   return (
     <Link
       to={`/notices?open=${notice.id}`}
-      className="flex items-center gap-1.5 rounded-xl border border-[#d9d9d9] bg-white px-4 py-3 text-sm text-[#212121]"
+      className="flex items-center gap-1.5 rounded-[3px] border border-[#B9A88F] bg-[#FFFDF8] px-4 py-3 font-['Gowun_Batang'] text-sm text-[#4A3424]"
     >
-      <Megaphone size={16} className="shrink-0 text-[#616161]" aria-hidden="true" />
+      <Megaphone size={16} className="shrink-0 text-[#8B6B4A]" aria-hidden="true" />
       <span className="truncate">공지 · {notice.title} ›</span>
     </Link>
   )

@@ -4,12 +4,12 @@ import { ChevronLeft } from 'lucide-react'
 import { getRecommendations } from '../../api/recommendApi'
 import HorongiFigure from '../../components/common/HorongiFigure'
 import Popup from '../../components/common/Popup'
-import { HORONGI_STORIES, takeStoryIndex } from './horongiStories'
+import { HORONGI_STORIES, markStorySeen, pickStoryIndex } from './horongiStories'
 
 // S10 추천 로딩 · S10-1 호롱이 이야기 · S10-3 추천 실패 (SB v1.1, API-AI-02)
 // 마법사가 넘긴 값(location.state: request·visit·tags)으로 AI-02를 부름
 // 시간 규칙(화면 타이머, 서버는 최대 약 58초): 25초 "조금만 더" → 40초 [인기 도서 5권 바로 보기] → 60초 실패
-// 이야기는 같은 화면 안에서 바꿔 보여 줌 → 보는 중에도 요청·타이머가 그대로 감
+// 12/2 멘토링 8: [호롱이 이야기 보기] 버튼 없이 기다리는 화면에 이야기를 바로 보여 줌 (한 추천에 한 편)
 // 결과가 와도 자동으로 안 넘어감 → [찾은 책 보러가기] (SB ④)
 const LINES = ['호롱이가 서재 사이를 날아다니는 중…', '호롱이가 빛을 비추는 중…', '호롱이가 책장을 넘겨 보는 중…']
 const MAX_RETRY = 2 // [다시 시도하기] 연속 2번까지
@@ -42,8 +42,7 @@ export default function RecommendLoadingPage() {
   const [startedAt, setStartedAt] = useState(() => Date.now())
   const [elapsed, setElapsed] = useState(0) // 초
   const [ai, setAi] = useState(null) // { key, data, error, doneAt }
-  const [view, setView] = useState('loading') // loading · story
-  const [storyIndex, setStoryIndex] = useState(null)
+  const [storyIndex] = useState(pickStoryIndex) // 한 추천에 한 편 (다시 시도해도 같은 편)
   const [exitOpen, setExitOpen] = useState(false)
 
   // 1초마다 지난 시간
@@ -51,6 +50,11 @@ export default function RecommendLoadingPage() {
     const timer = setInterval(() => setElapsed(Math.floor((Date.now() - startedAt) / 1000)), 1000)
     return () => clearInterval(timer)
   }, [startedAt])
+
+  // 본 편을 기기에 적기 (다음 추천 때 다음 편)
+  useEffect(() => {
+    markStorySeen(storyIndex)
+  }, [storyIndex])
 
   // AI-02 (시도마다 한 번)
   useEffect(() => {
@@ -86,12 +90,6 @@ export default function RecommendLoadingPage() {
     setAttempt((n) => n + 1)
     setStartedAt(Date.now())
     setElapsed(0)
-    setView('loading')
-  }
-
-  const openStory = () => {
-    if (storyIndex == null) setStoryIndex(takeStoryIndex()) // 한 추천에 한 편
-    setView('story')
   }
 
   // ── S10-3 추천 실패 ──
@@ -102,7 +100,7 @@ export default function RecommendLoadingPage() {
           <h1 className="text-base font-bold text-[#212121]">추천 결과</h1>
         </header>
         <div className="flex flex-col items-center gap-4 px-4 py-10">
-          <HorongiFigure size={110} gray />
+          <HorongiFigure size={130} mood="sad" />
           <p className="text-base font-bold text-[#212121]">호롱이가 책을 찾지 못했어요…</p>
           {current?.error?.status === 401 && (
             <p className="text-sm text-[#616161]">로그인이 풀렸어요. 다시 로그인해 주세요.</p>
@@ -148,37 +146,8 @@ export default function RecommendLoadingPage() {
     <TimeNotes elapsed={elapsed} canPopular={elapsed >= 40} onPopular={() => goResult('POPULAR')} />
   )
 
-  // ── S10-1 호롱이 이야기 ──
-  if (view === 'story') {
-    return (
-      <div className="flex flex-col">
-        <header className="relative flex h-14 items-center justify-center border-b border-[#EEEEEE]">
-          <button
-            type="button"
-            onClick={() => setView('loading')}
-            aria-label="로딩 화면으로"
-            className="absolute left-2 flex h-11 w-11 items-center justify-center text-[#212121]"
-          >
-            <ChevronLeft size={24} aria-hidden="true" />
-          </button>
-          <h1 className="text-base font-bold text-[#212121]">호롱이 이야기</h1>
-        </header>
-        <div className="flex flex-col gap-4 px-4 py-6">
-          <div className="flex aspect-[4/3] items-center justify-center rounded-2xl bg-tint">
-            <HorongiFigure size={120} />
-          </div>
-          <p className="break-keep text-center text-base leading-relaxed text-[#212121]">
-            {HORONGI_STORIES[storyIndex ?? 0]}
-          </p>
-          {goButton}
-          {notes}
-        </div>
-      </div>
-    )
-  }
-
-  // ── S10 추천 로딩 ──
-  const storyButtonShown = !(done && current.doneAt < 5) // 5초 전에 결과가 오면 이야기 버튼 없이
+  // ── S10 추천 로딩 + S10-1 호롱이 이야기 (한 화면) ──
+  const story = HORONGI_STORIES[storyIndex] // { lines: [두 문장], image }
   return (
     <div className="flex flex-col">
       <header className="relative flex h-14 items-center justify-center border-b border-[#EEEEEE]">
@@ -194,24 +163,30 @@ export default function RecommendLoadingPage() {
       </header>
 
       <div className="flex flex-col gap-4 px-4 py-6">
-        <div className="flex aspect-[4/3] items-center justify-center rounded-2xl bg-tint">
-          <div className={done ? '' : 'animate-pulse'}>
-            <HorongiFigure size={120} />
+        {/* 장면 그림 (832×624 = 4:3). 아직 없으면 호롱이 기본 그림 */}
+        {story.image ? (
+          <img src={story.image} alt="" className="block aspect-[4/3] w-full rounded-[3px] object-cover" />
+        ) : (
+          <div className="flex aspect-[4/3] items-center justify-center rounded-[3px] bg-tint">
+            <div className={done ? '' : 'animate-pulse'}>
+              <HorongiFigure size={120} />
+            </div>
           </div>
-        </div>
-        <div className="text-center" aria-live="polite">
-          <p className="text-base font-bold text-[#212121]">{done ? '호롱이가 책을 찾았어요!' : line}</p>
-          <p className="mt-1 text-xs text-[#9E9E9E]">주제·시간·지역을 함께 보고 있어요</p>
-        </div>
-        {storyButtonShown && (
-          <button
-            type="button"
-            onClick={openStory}
-            className="rounded-lg border border-[#D9D9D9] bg-white py-3 text-sm font-medium text-[#212121] disabled:opacity-40"
-          >
-            호롱이 이야기 보기
-          </button>
         )}
+        <section aria-label={`호롱이 이야기 ${storyIndex + 1}/${HORONGI_STORIES.length}`} className="flex flex-col gap-2">
+          <p className="text-center font-['Gowun_Batang'] text-xs text-[#8B6B4A]">
+            호롱이 이야기 {storyIndex + 1}/{HORONGI_STORIES.length}
+          </p>
+          {/* 장면마다 두 문장 (12/2: 10편 → 5장면) */}
+          <div className="flex flex-col gap-2 break-keep text-center font-['Gowun_Batang'] text-base leading-relaxed text-[#2A1E16]">
+            {story.lines.map((text) => (
+              <p key={text}>{text}</p>
+            ))}
+          </div>
+        </section>
+        <p className="text-center text-sm font-bold text-[#4A3424]" aria-live="polite">
+          {done ? '호롱이가 책을 찾았어요!' : line}
+        </p>
         {goButton}
         {notes}
       </div>

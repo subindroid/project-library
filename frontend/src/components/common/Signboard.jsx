@@ -6,6 +6,7 @@
 // 그림 오기 전엔 진한 나무색 판으로 자리만
 const IMAGE = '/brand/signboard.webp' // 12/1 승은 그림 (붉은 테두리 + 단청 모서리, 가운데 진한 갈색)
 
+// translate-y-[6px]: 헤더(56) 안에서 아래로 붙여서, 현판 밑으로 기와가 안 보이게 (12/3 승은. 기와 56px = 헤더 높이)
 export default function Signboard({ as: Tag = 'h1', className = '', children }) {
   const style = IMAGE
     ? {
@@ -17,7 +18,7 @@ export default function Signboard({ as: Tag = 'h1', className = '', children }) 
 
   return (
     <Tag
-      className={`relative inline-flex h-11 items-center px-4 font-['Gowun_Batang'] text-base font-bold whitespace-nowrap text-[#FFF8EE] ${className}`}
+      className={`relative inline-flex h-11 translate-y-[6px] items-center px-5 font-['Gowun_Batang'] text-[17px] font-bold tracking-[0.18em] whitespace-nowrap text-[#FFF8EE] ${className}`}
       style={style}
     >
       {children}

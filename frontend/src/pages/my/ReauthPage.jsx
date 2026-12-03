@@ -14,8 +14,8 @@ import PageHeader from '../../components/common/PageHeader'
 const COPY = {
   edit: {
     title: '한 번 더 확인할게요',
-    kakaoDesc: '내 정보를 안전하게 고치기 위해\n카카오로 다시 로그인해 주세요',
-    emailDesc: '내 정보를 안전하게 고치기 위해\n비밀번호를 한 번 더 입력해 주세요',
+    kakaoDesc: '내 정보를 안전하게 수정하기 위해\n카카오로 다시 로그인해 주세요',
+    emailDesc: '내 정보를 안전하게 수정하기 위해\n비밀번호를 한 번 더 입력해 주세요',
     kakaoButton: '카카오로 다시 확인',
     emailButton: '확인',
   },
@@ -74,14 +74,16 @@ export default function ReauthPage() {
 
       {isKakao ? (
         // S8-2 · S8-3 카카오 회원
-        <div className="flex flex-col items-center gap-4 px-4 py-10 text-center">
-          <HorongiFigure size={100} />
-          <h2 className="text-xl font-bold text-[#212121]">{copy.title}</h2>
-          <p className="whitespace-pre-line text-sm text-[#616161]">{copy.kakaoDesc}</p>
+        // 12/3 승은: 호롱이 크게 + 바탕체 (밤티 탈출)
+        <div className="flex flex-col items-center gap-4 px-4 pt-12 pb-10 text-center">
+          <HorongiFigure size={150} />
+          <h2 className="mt-2 font-['Gowun_Batang'] text-[22px] font-bold text-[#2A1E16]">{copy.title}</h2>
+          <p className="mb-4 whitespace-pre-line font-['Gowun_Dodum'] text-[15px] leading-relaxed text-[#5C4A3A]">{copy.kakaoDesc}</p>
           <button
             type="button"
             onClick={goKakao}
-            className="h-12 w-full rounded-xl bg-[#FEE500] text-sm font-bold text-[#191919]"
+            // 카카오 버튼은 카카오 디자인 규칙(노란 바탕·검은 글씨) 그대로, 모서리만 앱과 맞춤
+            className="h-12 w-full rounded-[6px] bg-[#FEE500] text-[15px] font-bold text-[#191919]"
           >
             {copy.kakaoButton}
           </button>
@@ -89,7 +91,7 @@ export default function ReauthPage() {
       ) : (
         // S8-2e · S8-3e 이메일 회원
         <form onSubmit={handleSubmit} className="flex flex-col gap-3 px-4 py-6">
-          <p className="whitespace-pre-line text-base font-bold text-[#212121]">
+          <p className="whitespace-pre-line font-['Gowun_Batang'] text-base font-bold text-[#2A1E16]">
             {purpose === 'withdraw' ? `${copy.title}\n${copy.emailDesc}` : copy.emailDesc}
           </p>
           <input

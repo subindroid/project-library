@@ -55,7 +55,7 @@ const PHOTO_TEXT = {
   CHECK_FAILED: '지금은 사진을 확인할 수 없어요. 잠시 뒤에 다시 시도해 주세요.',
 }
 
-const labelClass = 'mt-5 text-sm font-medium text-[#212121]'
+const labelClass = 'mt-8 text-sm font-medium text-[#212121]' // mt-8: 칸 사이 여백 넓게 (12/2 피드백)
 
 export default function MyEditPage() {
   const navigate = useNavigate()
@@ -91,7 +91,7 @@ export default function MyEditPage() {
   // ③ 종류 칩: 카카오 사진은 카카오 회원만
   const typeOptions = [
     ['HORONGI', '기본'],
-    ['NONE', '호롱이 없이'],
+    ['NONE', '배경만'],
     ...(me.provider === 'KAKAO' ? [['KAKAO', '카카오 프로필 사진']] : []),
     ['PHOTO', '내 사진'],
   ]
@@ -223,7 +223,7 @@ export default function MyEditPage() {
                 color: form.profileColor,
                 imageUrl: photoPending ? pendingPhoto.url : me.profile?.imageUrl,
               }}
-              size={88}
+              size={112}
             />
             <span className="text-xs text-[#9E9E9E]">미리보기</span>
           </div>

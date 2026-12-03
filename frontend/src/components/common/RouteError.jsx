@@ -1,9 +1,9 @@
 import { isRouteErrorResponse, useRouteError } from 'react-router-dom'
+import HorongiFigure from './HorongiFigure'
 
 // 화면 오류 · 없는 주소 (router의 errorElement). 라우터 기본 영어 빨간 화면 대신
 // App 밖에서 그려지니까 앱 폭·바탕을 여기서 직접 줌 (하단 탭은 없음)
 // [홈으로]는 <a>: 오류 난 상태를 지우려고 페이지를 새로 불러옴
-const HORONGI_LAYERS = ['out', 'inn', 'face', 'eye'] // 홈 히어로와 같은 호롱이 그림 겹치기
 
 export default function RouteError() {
   const error = useRouteError()
@@ -11,16 +11,8 @@ export default function RouteError() {
 
   return (
     <div className="mx-auto flex min-h-screen max-w-md flex-col items-center justify-center gap-4 bg-paper px-6 text-center">
-      <div className="relative h-[120px] w-[100px]" aria-hidden="true">
-        {HORONGI_LAYERS.map((layer) => (
-          <img
-            key={layer}
-            src={`/hero/horongi/${layer}.webp`}
-            alt=""
-            className={`absolute inset-0 h-full w-full object-contain ${notFound ? '' : 'grayscale'}`}
-          />
-        ))}
-      </div>
+      {/* 없는 주소 = 기본 호롱이, 화면 오류 = 우는 호롱이 (12/3) */}
+      <HorongiFigure size={130} mood={notFound ? 'default' : 'sad'} />
 
       <h1 className="text-lg font-bold text-[#212121]">
         {notFound ? '찾는 화면이 없어요' : '문제가 생겼어요'}

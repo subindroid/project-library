@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom'
-import { Check, Lamp, Star } from 'lucide-react'
+import { Check, Star } from 'lucide-react'
 import { getBook } from '../../api/bookApi'
 import { deleteMyReview } from '../../api/readingLogApi'
 import BookCover from '../../components/common/BookCover'
@@ -8,6 +8,7 @@ import ImageZoom from '../../components/common/ImageZoom'
 import { ZoomIn } from 'lucide-react'
 import EmptyState from '../../components/common/EmptyState'
 import ExpandableText from '../../components/common/ExpandableText'
+import HorongiAsk from '../../components/common/HorongiAsk'
 import HoldingSheet from '../../components/book/HoldingSheet'
 import LoginRequiredPopup from '../../components/auth/LoginRequiredPopup'
 import PageHeader from '../../components/common/PageHeader'
@@ -138,12 +139,12 @@ export default function BookDetailPage() {
   const renderReviews = (book) => {
     const header = (
       <div className="flex items-center justify-between">
-        <h3 className="text-base font-bold text-[#212121]">서로의 책 이야기</h3>
+        <h3 className="font-['Gowun_Batang'] text-base font-bold text-[#4A3424]">서로의 책 이야기</h3>
         {book.ratingAverage != null && (
-          <span className="flex items-center gap-1 text-sm text-[#212121]">
-            <Star size={14} aria-hidden="true" className="fill-[#212121] text-[#212121]" />
+          <span className="flex items-center gap-1 text-sm text-[#4A3424]">
+            <Star size={14} aria-hidden="true" className="fill-[#C9A43A] text-[#C9A43A]" />
             {book.ratingAverage.toFixed(1)}
-            <span className="text-[#9E9E9E]">· 리뷰 {book.reviewCount}개</span>
+            <span className="text-[#8B6B4A]">· 리뷰 {book.reviewCount}개</span>
           </span>
         )}
       </div>
@@ -235,24 +236,24 @@ export default function BookDetailPage() {
 
     return (
       <div className="flex flex-col gap-6 p-4">
-        {/* ① 표지 + 제목·저자·출판사 */}
-        <div className="flex gap-4">
+        {/* ① 전시된 책 (8.8, 12/3): 옅은 한지 띠 위 가운데에 큰 액자 표지 + 제목·저자 */}
+        <div className="-mx-4 -mt-4 flex flex-col items-center gap-3 border-b border-[#E5DCCD] bg-[#F4EEE3] px-4 pt-7 pb-6 text-center">
           {/* 표지가 있으면 누르면 크게 (S5 포스터와 같은 부품) */}
           {book.coverUrl ? (
             <button
               type="button"
               onClick={() => setCoverZoomed(true)}
               aria-label={`『${book.title}』 표지 크게 보기`}
-              className="relative shrink-0"
+              className="relative shrink-0 drop-shadow-[0_10px_16px_rgba(42,30,22,0.25)]"
             >
-              <BookCover src={book.coverUrl} width={100} framed />
+              <BookCover src={book.coverUrl} width={150} framed />
               {/* 돋보기: 액자 테두리에 안 걸치게 안쪽으로 (12/1) */}
-              <span className="absolute bottom-2 right-2 flex h-6 w-6 items-center justify-center rounded-full bg-black/50 text-white">
-                <ZoomIn size={14} aria-hidden="true" />
+              <span className="absolute right-3 bottom-3 flex h-7 w-7 items-center justify-center rounded-full bg-[#4A3424]/70 text-[#FFF8EE]">
+                <ZoomIn size={15} aria-hidden="true" />
               </span>
             </button>
           ) : (
-            <BookCover src={book.coverUrl} width={100} framed />
+            <BookCover src={book.coverUrl} width={150} framed />
           )}
           {coverZoomed && (
             <ImageZoom
@@ -262,27 +263,26 @@ export default function BookDetailPage() {
               onClose={() => setCoverZoomed(false)}
             />
           )}
-          <div className="flex min-w-0 flex-col gap-1">
-            <h2 className="text-lg font-bold text-[#212121]">{book.title ?? NO_INFO}</h2>
-            <p className="text-sm text-[#616161]">{book.author ?? NO_INFO}</p>
-            <p className="text-xs text-[#9E9E9E]">{subInfo || NO_INFO}</p>
-            {/* 주제 칩 (KDC 이름, 10/29 결정). 없으면 숨김 */}
-            {cleanKdcName(book.kdcName) && (
-              <span className="mt-1 w-fit rounded-full bg-tint px-2 py-0.5 text-xs text-[#616161]">
-                {cleanKdcName(book.kdcName)}
-              </span>
-            )}
+          <h2 className="mt-1 font-['Gowun_Batang'] text-[22px] leading-snug font-bold break-keep text-[#2A1E16]">
+            {book.title ?? NO_INFO}
+          </h2>
+          <div className="flex flex-col gap-0.5 font-['Gowun_Dodum']">
+            <p className="text-sm text-[#5C4A3A]">{book.author ?? NO_INFO}</p>
+            <p className="text-xs text-[#8B6B4A]">{subInfo || NO_INFO}</p>
           </div>
+          {/* 주제 이름표 (KDC 이름, 10/29 결정). 없으면 숨김 */}
+          {cleanKdcName(book.kdcName) && (
+            <span className="rounded-[2px] border border-[#B9A88F] bg-[#FFFDF8] px-2 py-0.5 font-['Gowun_Dodum'] text-xs text-[#8B6B4A]">
+              {cleanKdcName(book.kdcName)}
+            </span>
+          )}
         </div>
 
-        {/* ② 호롱이의 추천 이유: 추천 결과에서 왔을 때만 */}
+        {/* ② 호롱이의 추천 이유: 추천 결과에서 왔을 때만. 호롱이가 말풍선으로 (추천 질문과 같은 부품) */}
         {reason && (
-          <section className="rounded-xl bg-tint px-4 py-3">
-            <p className="flex items-center gap-1 text-sm font-bold text-[#212121]">
-              <Lamp size={16} aria-hidden="true" /> 호롱이의 추천 이유
-            </p>
-            <p className="mt-1 text-sm text-[#616161]">{reason}</p>
-          </section>
+          <HorongiAsk say label="호롱이의 추천 이유">
+            {reason}
+          </HorongiAsk>
         )}
 
         {/* ③ 버튼 두 개. 이미 기록한 책이면 테두리 버튼 "✓ 내 서재에 있어요 · ★n" (문구표) */}
