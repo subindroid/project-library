@@ -2,12 +2,17 @@ package com.mercury.backend.notification.service;
 
 import java.time.Clock;
 import java.time.LocalDateTime;
+import java.util.Map;
 import java.util.Optional;
 
 import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.mercury.backend.global.exception.BusinessException;
+import com.mercury.backend.global.exception.ErrorCode;
 import com.mercury.backend.notification.domain.NotificationLog;
 import com.mercury.backend.notification.domain.NotificationType;
 import com.mercury.backend.notification.dto.PushSendResult;
@@ -28,6 +33,8 @@ import lombok.RequiredArgsConstructor;
 @Service
 @RequiredArgsConstructor
 public class NotificationLogService {
+
+    static final int MAX_SIZE = 100;     // [8.3] ADM-17 한 번에 최대 100줄
 
     private final NotificationLogRepository notificationLogRepository;
     private final Clock clock;
@@ -65,5 +72,24 @@ public class NotificationLogService {
                 .orElseGet(() -> notificationLogRepository.save(
                         NotificationLog.start(type, refKey, title, body, null, null, LocalDateTime.now(clock))));
         log.add(result.target(), result.success(), result.fail());
+    }
+
+    /* [8.3] ADM-16 보낸 뒤 그 줄 다시 읽기 (finish가 채운 숫자까지) */
+    @Transactional(readOnly = true)
+    public NotificationLog get(Long id) {
+        return notificationLogRepository.findById(id)
+                .orElseThrow(() -> new BusinessException(ErrorCode.NOT_FOUND));
+    }
+
+    /* [8.3] ADM-17 GET /api/admin/notifications?type=&page=&size= 보낸 알림 기록 (최신순) */
+    @Transactional(readOnly = true)
+    public Page<NotificationLog> search(NotificationType type, int page, int size) {
+        if (page < 0) {
+            throw new BusinessException(ErrorCode.INVALID_INPUT, Map.of("field", "page"));
+        }
+        if (size < 1 || size > MAX_SIZE) {
+            throw new BusinessException(ErrorCode.INVALID_INPUT, Map.of("field", "size"));
+        }
+        return notificationLogRepository.adminSearch(type, PageRequest.of(page, size));
     }
 }
