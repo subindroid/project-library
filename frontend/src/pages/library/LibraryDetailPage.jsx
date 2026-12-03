@@ -224,14 +224,21 @@ export default function LibraryDetailPage() {
 
       <div className="p-4">
         {/* ② 지도 (이 도서관 마커 1개, 보기만) */}
-        <LibraryMap lat={library.lat} lng={library.lng} />
+        {/* 12/3 승은: 행사 포스터·책 표지와 같은 나무 액자 */}
+        <div style={{ borderStyle: 'solid', borderWidth: 10, borderImage: 'url(/home/home-frame.webp) 10 / 10px stretch' }}>
+          <LibraryMap lat={library.lat} lng={library.lng} />
+        </div>
 
         {/* ③ 이름 + ④ 즐겨찾기 */}
         <div className="mt-4 flex items-center justify-between gap-2">
           {/* break-keep: 표시한 자리에서만 줄바꿈 / wrap-anywhere: 그래도 넘치면 아무 데서나 */}
-          <h2 className="min-w-0 break-keep text-xl font-bold text-[#212121] wrap-anywhere">
-            <LibraryName name={library.name} />
-          </h2>
+          {/* 12/3 승은 그림: 도서관 = 책으로 들어가는 문 */}
+          <div className="flex min-w-0 items-center gap-2">
+            <img src="/brand/library-gate.webp" alt="" className="h-12 w-12 shrink-0" />
+            <h2 className="min-w-0 break-keep text-xl font-bold text-[#212121] wrap-anywhere">
+              <LibraryName name={library.name} />
+            </h2>
+          </div>
           <button
             type="button"
             onClick={handleStarClick}

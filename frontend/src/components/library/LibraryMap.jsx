@@ -39,11 +39,11 @@ export default function LibraryMap({ lat, lng }) {
 
   // 문구표 11/16: 좌표 없음 / 지도 못 불러옴 → 같은 회색 자리에 글자
   const placeholderClass =
-    'flex aspect-square w-full items-center justify-center rounded-lg bg-[#EEEEEE] text-sm text-[#9E9E9E]'
+    'flex aspect-square w-full items-center justify-center bg-[#EEEEEE] text-sm text-[#9E9E9E]'
   if (!hasLocation) return <div className={placeholderClass}>위치 정보 없음</div>
   if (failed) return <div className={placeholderClass}>지도를 불러오지 못했어요</div>
 
   return (
-    <div ref={mapRef} aria-label="도서관 위치 지도" className="aspect-square w-full overflow-hidden rounded-lg bg-[#EEEEEE]" />
+    <div ref={mapRef} aria-label="도서관 위치 지도" className="aspect-square w-full overflow-hidden bg-[#EEEEEE]" />
   )
 }
