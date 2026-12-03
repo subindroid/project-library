@@ -73,7 +73,7 @@ project-library/
 ### 5-1. 코드 받기
 
 ```powershell
-git clone <https://github.com/subindroid/project-library.git>
+git clone https://github.com/subindroid/project-library.git
 cd project-library
 git switch dev
 ```
@@ -125,7 +125,7 @@ cd backend
 .\mvnw.cmd spring-boot:run
 ```
 
-- 로그에 `Started BackendApplication`이 나오면 OK. 다른 창에서 `curl.exe <http://localhost:8080/api/health`> → `{"status":"ok",…}`.
+- 로그에 `Started BackendApplication`이 나오면 OK. 다른 창에서 `curl.exe http://localhost:8080/api/health` → `{"status":"ok",…}`.
 - `.env`는 `backend/`에서 켜든 최상위에서 켜든 찾아요 (`spring.config.import`에 두 경로 다 적혀 있음).
 - VS Code에서는 `BackendApplication.java`의 **Run**을 눌러도 돼요.
 - `MAIL_MODE`를 비워 두면 메일을 실제로 안 보내고 **백엔드 로그에 인증 코드를 찍어요** (`서로 인증 코드: 123456`). 키 없이 가입을 시험할 때 써요.
