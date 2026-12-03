@@ -16,7 +16,7 @@ export const HORONGI_STORIES = [
       '넉넉지 않은 형편에도 호롱불은 한 줄이라도 더 빛을 건네고 싶었어요.',
       "밤을 밝히고 싶은 간절한 마음은 마침내 따뜻한 정령 '호롱이'로 피어났어요.",
     ],
-    image: null,
+    image: '/story/story-2.webp',
   },
   {
     lines: [
@@ -81,7 +81,17 @@ export function markStorySeen(index) {
 // 새로고침해도 같은 장면 (12/3): 이 탭에서 같은 추천 화면(주소 기록 한 칸 = location.key)이면 아까 고른 장면을 다시 씀
 // sessionStorage = 탭을 닫으면 사라짐. 다른 추천을 시작하면 key가 달라서 다음 장면으로
 const STORY_FOR_KEY = 'horongiStoryFor'
+export const STORY_PREVIEW_KEY = 'horongiStoryPreview' // 개발 중 장면 미리 보기 (아래 storyIndexFor)
 export function storyIndexFor(pageKey) {
+  // 개발 중에만: 주소에 ?story=3 을 붙여 추천 표지로 들어오면 다음 추천에서 3번 장면 (그림 확인용, 배포 화면엔 없음)
+  if (import.meta.env.DEV) {
+    const preview = Number(sessionStorage.getItem(STORY_PREVIEW_KEY))
+    if (preview >= 1 && preview <= HORONGI_STORIES.length) {
+      sessionStorage.removeItem(STORY_PREVIEW_KEY)
+      sessionStorage.setItem(STORY_FOR_KEY, JSON.stringify({ pageKey, index: preview - 1 }))
+      return preview - 1
+    }
+  }
   try {
     const saved = JSON.parse(sessionStorage.getItem(STORY_FOR_KEY))
     if (saved?.pageKey === pageKey && Number.isInteger(saved.index) && saved.index < HORONGI_STORIES.length) {

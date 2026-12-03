@@ -23,6 +23,7 @@ import Signboard from '../../components/common/Signboard'
 import GiwaStrip from '../../components/common/GiwaStrip'
 import { getTimeSlot } from '../../utils/timeSlot'
 import HorongiAsk from '../../components/common/HorongiAsk'
+import { STORY_PREVIEW_KEY } from './horongiStories'
 
 const MAX_GENRES = 3 // 장르 최대 3개 (AI-02 검증)
 const MAX_KEYWORDS = 5 // 키워드 최대 5개, 고른 장르 합쳐서 (11/27 3 → 5)
@@ -139,7 +140,14 @@ export default function RecommendPage() {
   }
 
   // S10-2 [다시 추천 받기]로 오면 S9-0을 건너뛰고 1/5부터 (빈 상태)
-  const restart = useLocation().state?.restart === true
+  const route = useLocation()
+  const restart = route.state?.restart === true
+  // 개발 중에만: /recommend?story=3 → 다음 추천 기다리는 화면에 3번 장면 (그림 확인용)
+  useEffect(() => {
+    if (!import.meta.env.DEV) return
+    const n = new URLSearchParams(route.search).get('story')
+    if (n) sessionStorage.setItem(STORY_PREVIEW_KEY, n)
+  }, [route.search])
   const [step, setStep] = useState(restart ? 'genre' : 'intro') // intro · genre · keyword · profile · time · place
   const [picked, setPicked] = useState({
     genreIds: [],

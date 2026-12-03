@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
+import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { Star } from 'lucide-react'
 import { getBook, getBookReviews } from '../../api/bookApi'
 import { deleteMyReview } from '../../api/readingLogApi'
@@ -39,6 +39,7 @@ function ListSkeleton() {
 export default function BookReviewsPage() {
   const { isbn } = useParams()
   const navigate = useNavigate()
+  const location = useLocation()
   const showToast = useToast()
   const { me } = useAuth()
   const [searchParams, setSearchParams] = useSearchParams()
@@ -132,6 +133,16 @@ export default function BookReviewsPage() {
 
     const error = bookResult.error ?? list.error
     if (error) {
+      // 비회원(401): 다시 시도해도 똑같으니 로그인으로 → 로그인하고 이 화면으로 돌아옴 (12/3 승은)
+      if (error.code === 'LOGIN_REQUIRED' || error.status === 401) {
+        return (
+          <EmptyState
+            message={'로그인하면 리뷰를 볼 수 있어요'}
+            actionLabel="로그인하러 가기"
+            onAction={() => navigate('/login', { state: { from: location.pathname + location.search } })}
+          />
+        )
+      }
       return BACK_CODES.includes(error.code) ? (
         <EmptyState message={error.message} actionLabel="뒤로 가기" onAction={goBack} />
       ) : (
