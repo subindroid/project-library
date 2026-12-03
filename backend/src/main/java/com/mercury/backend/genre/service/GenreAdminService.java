@@ -19,6 +19,8 @@ import com.mercury.backend.genre.domain.GenreKeyword;
 import com.mercury.backend.genre.dto.GenreAdminView;
 import com.mercury.backend.genre.dto.GenreCreateRequest;
 import com.mercury.backend.genre.dto.GenreEditRequest;
+import com.mercury.backend.genre.dto.KeywordCreateRequest;
+import com.mercury.backend.genre.dto.KeywordEditRequest;
 import com.mercury.backend.genre.repository.GenreKdcRepository;
 import com.mercury.backend.genre.repository.GenreKeywordRepository;
 import com.mercury.backend.genre.repository.GenreRepository;
@@ -28,7 +30,7 @@ import com.mercury.backend.global.exception.ErrorCode;
 import lombok.RequiredArgsConstructor;
 
 /*
- * [8.3] 관리자 장르 A5 (API-ADM-14, ADM-06 ①) — 5단계에서 키워드 칩(ADM-22)도 여기에 더해요
+ * [8.3] 관리자 장르 A5 (API-ADM-14, ADM-06 ①) + [5단계] 장르별 키워드 칩 (API-ADM-22, ADM-06 ②)
  * 7.1 GenreService(마법사가 읽기)와 따로 둔 이유: GenreServiceTest가 GenreService를 저장소 2개로 만들어서,
  *   저장소를 더 받게 바꾸면 7.1 테스트를 고쳐야 해요. 읽기(누구나)와 고치기(관리자)를 나누면 서로 안 건드려요
  *
@@ -99,6 +101,66 @@ public class GenreAdminService {
         List<String> saved = genreKdcRepository.findByGenreIdOrderByKdcPrefixAsc(id).stream()
                 .map(GenreKdc::getKdcPrefix).toList();               // DB에 들어간 그대로 다시 읽어서 응답에
         return new GenreAdminView(genre, saved, genreKeywordRepository.countByGenreId(id));
+    }
+
+    /* ===== [5단계] 키워드 칩 (ADM-22) ===== */
+
+    /* GET /api/admin/genres/{id}/keywords: 없는 장르면 404 */
+    @Transactional(readOnly = true)
+    public List<GenreKeyword> keywords(Integer genreId) {
+        findGenre(genreId);
+        return genreKeywordRepository.findByGenreIdOrderBySortOrderAscIdAsc(genreId);
+    }
+
+    /* POST /api/admin/genres/{id}/keywords: 같은 장르에 같은 칩이 있으면 409 DUPLICATED {field:"keyword"} */
+    @Transactional
+    public GenreKeyword addKeyword(Integer genreId, KeywordCreateRequest req, Long adminId) {
+        findGenre(genreId);
+        String keyword = cleanText(req.keyword(), 30, "keyword");
+        if (genreKeywordRepository.existsByGenreIdAndKeyword(genreId, keyword)) {
+            throw duplicated("keyword");
+        }
+        int sortOrder = req.sortOrder() != null ? req.sortOrder() : genreKeywordRepository.findMaxSortOrder(genreId) + 1;
+        return genreKeywordRepository.saveAndFlush(GenreKeyword.create(genreId, keyword, sortOrder, adminId, now()));
+    }
+
+    /* PATCH /api/admin/genre-keywords/{id}: 보낸 칸만 */
+    @Transactional
+    public GenreKeyword editKeyword(Integer id, KeywordEditRequest req, Long adminId) {
+        if (req.isEmpty()) {
+            throw invalid("body");
+        }
+        GenreKeyword chip = findKeyword(id);
+        String keyword = req.keyword() == null ? null : cleanText(req.keyword(), 30, "keyword");
+        if (keyword != null && genreKeywordRepository.existsByGenreIdAndKeywordAndIdNot(chip.getGenreId(), keyword, id)) {
+            throw duplicated("keyword");
+        }
+        chip.edit(keyword, req.sortOrder(), adminId, now());
+        genreKeywordRepository.flush();
+        return chip;
+    }
+
+    /*
+     * DELETE /api/admin/genre-keywords/{id}
+     * 그 장르의 마지막 칩이면 400 {field:"lastKeyword"} [제안]
+     *   이유: 칩이 0개인 장르를 마법사에서 고르면 2/5 단계(키워드 1~5개 고르기)를 못 넘어가요(AI-02 검사)
+     *   바꾸고 싶으면 새 칩을 먼저 넣고 옛 칩을 지우면 돼요
+     */
+    @Transactional
+    public void deleteKeyword(Integer id) {
+        GenreKeyword chip = findKeyword(id);
+        if (genreKeywordRepository.countByGenreId(chip.getGenreId()) <= 1) {
+            throw invalid("lastKeyword");
+        }
+        genreKeywordRepository.delete(chip);
+    }
+
+    private Genre findGenre(Integer id) {
+        return genreRepository.findById(id).orElseThrow(() -> new BusinessException(ErrorCode.NOT_FOUND));
+    }
+
+    private GenreKeyword findKeyword(Integer id) {
+        return genreKeywordRepository.findById(id).orElseThrow(() -> new BusinessException(ErrorCode.NOT_FOUND));
     }
 
     /*
