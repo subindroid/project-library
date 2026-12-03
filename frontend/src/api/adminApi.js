@@ -70,3 +70,26 @@ export const getAdminCodeLinks = (params) => client.get('/admin/code-links', { p
 // API-ADM-11 처리. body = { action: CONFIRM | APPLY | ACKNOWLEDGE | REJECT } 또는 { action: 'CHANGE', libraryId }
 // 응답 = 처리한 뒤 그 줄. 409 CODE_LINK_TAKEN = 그 도서관에 같은 출처 코드가 이미 있음
 export const handleAdminCodeLink = (id, body) => client.patch(`/admin/code-links/${id}`, body)
+
+// ── A5 공지 · 전체 알림 (#120) ──
+
+// API-ADM-15 공지 목록 (숨긴 공지도, 최신순). params = { keyword, page, size }
+// 한 줄 = { id, title, content, visible, createdBy, updatedBy, createdAt, updatedAt } (본문까지 와서 목록에서 바로 고치기 가능)
+export const getAdminNotices = (params) => client.get('/admin/notices', { params })
+
+// API-ADM-15 작성 → 201 + 새 공지. body = { title(100자), content(5000자), visible(안 보내면 true) }
+export const createAdminNotice = (body) => client.post('/admin/notices', body)
+
+// API-ADM-15 수정 = 보낸 칸만. 숨기기만 { visible: false }. 빈 글자는 400
+export const updateAdminNotice = (id, body) => client.patch(`/admin/notices/${id}`, body)
+
+// API-ADM-15 삭제 (진짜로 지움, 보낸 알림 기록은 남음). 잠깐 내리기만 하려면 visible=false
+export const deleteAdminNotice = (id) => client.delete(`/admin/notices/${id}`)
+
+// API-ADM-16 공지 전체 알림 → 보낸 기록 한 줄 { targetCount, successCount, failCount, … }
+// 하루 1회(날짜 기준). 숨긴 공지 400 / 밤 9시~아침 9시 409 PUSH_QUIET_HOURS / 오늘 이미 보냄 409 NOTICE_PUSH_ALREADY_SENT
+// / 서버에 알림 키 없음 503 PUSH_UNAVAILABLE → 화면은 서버 message를 그대로 보여 줌
+export const pushAdminNotice = (id) => client.post(`/admin/notices/${id}/push`)
+
+// API-ADM-17 보낸 알림 기록 (자동 알림 포함, 최신순). params = { type: EVENT_NEW | POPULAR_MONTHLY | NOTICE | REVIEW_REMIND, page, size }
+export const getAdminNotifications = (params) => client.get('/admin/notifications', { params })

@@ -58,7 +58,7 @@ export default function ReadingLogPage() {
 
   const loading = result?.key !== reloadKey
 
-  // 처음(page 0)부터 받기. 삭제한 뒤에도 reloadKey를 올려서 처음부터 다시 받음 (퀴즈 3)
+  // 처음(page 0)부터 받기. 삭제한 뒤에도 reloadKey를 올려서 처음부터 다시 받음
   useEffect(() => {
     let ignore = false
     getMyReadingLogs({ page: 0, size: PAGE_SIZE })
@@ -91,7 +91,7 @@ export default function ReadingLogPage() {
       .finally(() => setLoadingMore(false))
   }
 
-  // [삭제] → LOG-04 (별점·리뷰·내 서재 기록 통째로, 퀴즈 2)
+  // [삭제] → LOG-04 (별점·리뷰·내 서재 기록 통째로)
   const handleDelete = () => {
     const log = target
     setTarget(null)
@@ -182,7 +182,7 @@ export default function ReadingLogPage() {
 
   return (
     <div className="flex flex-col">
-      {/* ① ← 뒤로 / ② [+ 추가]: S14 책 검색이 아직 없어서 S11 인기 도서로 (SB 메모, 퀴즈 4) */}
+      {/* ① ← 뒤로 / ② [+ 추가]: S14 책 검색이 아직 없어서 S11 인기 도서로 (SB 메모) */}
       <div className="relative">
         <PageHeader title="내 서재" />
         <Link

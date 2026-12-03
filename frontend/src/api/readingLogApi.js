@@ -14,7 +14,7 @@ export const createReadingLog = (body) => client.post('/me/reading-logs', body)
 // API-LOG-03 별점·리뷰 고치기 (보낸 칸만 바뀜). review: null 이면 리뷰 글만 지움
 export const updateReadingLog = (logId, body) => client.patch(`/me/reading-logs/${logId}`, body)
 
-// 내 리뷰 삭제 = LOG-03 review: null (별점·내 서재는 그대로, S12 퀴즈 5)
+// 내 리뷰 삭제 = LOG-03 review: null (별점·내 서재는 그대로)
 export const deleteMyReview = (logId) => client.patch(`/me/reading-logs/${logId}`, { review: null })
 
 // API-LOG-04 내 서재에서 빼기 (별점·리뷰 같이 지워짐). data = null

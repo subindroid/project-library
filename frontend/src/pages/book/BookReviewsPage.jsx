@@ -34,7 +34,7 @@ function ListSkeleton() {
   )
 }
 
-// S12-3 서로의 책 이야기 (그 책의 리뷰 전체, API-BOOK-04). 회원만: router의 RequireMember가 막음 (퀴즈 1)
+// S12-3 서로의 책 이야기 (그 책의 리뷰 전체, API-BOOK-04). 회원만: router의 RequireMember가 막음
 // 책 상세(BOOK-03)도 같이 부름: 제목·평균 별점 + "어느 줄이 내 리뷰인지"(myReadingLog.id) 알려고
 export default function BookReviewsPage() {
   const { isbn } = useParams()
@@ -43,7 +43,7 @@ export default function BookReviewsPage() {
   const { me } = useAuth()
   const [searchParams, setSearchParams] = useSearchParams()
 
-  // 정렬은 URL에 (S4·S11처럼 뒤로 가기·새로고침해도 그대로, 퀴즈 6). 이상한 값이면 최신순
+  // 정렬은 URL에 (S4·S11처럼 뒤로 가기·새로고침해도 그대로). 이상한 값이면 최신순
   const sortParam = searchParams.get('sort')
   const sort = SORT_VALUES.includes(sortParam) ? sortParam : 'LATEST'
 
@@ -54,7 +54,7 @@ export default function BookReviewsPage() {
   const [deletePopupOpen, setDeletePopupOpen] = useState(false)
   const [deleting, setDeleting] = useState(false)
 
-  // 이름표 방식. 목록 이름표에 sort가 들어 있어서, 정렬을 바꾸면 page 0부터 새로 받음 (퀴즈 2)
+  // 이름표 방식. 목록 이름표에 sort가 들어 있어서, 정렬을 바꾸면 page 0부터 새로 받음
   const bookKey = `${isbn}|${reloadKey}`
   const listKey = `${isbn}|${sort}|${reloadKey}`
   const loading = bookResult?.key !== bookKey || list?.key !== listKey
@@ -94,7 +94,7 @@ export default function BookReviewsPage() {
     setSearchParams(value === 'LATEST' ? {} : { sort: value }, { replace: true })
   }
 
-  // [더 보기]: 다음 page를 받아서 뒤에 붙임 (퀴즈 3)
+  // [더 보기]: 다음 page를 받아서 뒤에 붙임
   // 받는 사이에 정렬을 바꿨으면(이름표가 달라졌으면) 버림
   const loadMore = () => {
     const key = list.key
@@ -160,7 +160,7 @@ export default function BookReviewsPage() {
           </p>
         </div>
 
-        {/* ② 정렬 + [나도 기록하기] (내 기록이 없는 책만, 퀴즈 5) */}
+        {/* ② 정렬 + [나도 기록하기] (내 기록이 없는 책만) */}
         <div className="flex items-center gap-2">
           <div className="flex w-40">
             <Dropdown label="정렬" value={sort} options={SORT_OPTIONS} onChange={changeSort} />
@@ -177,7 +177,7 @@ export default function BookReviewsPage() {
           )}
         </div>
 
-        {/* ③ 목록: 서버가 준 순서 그대로 (내 리뷰는 서버가 맨 위에 넣어 줌, 퀴즈 4) */}
+        {/* ③ 목록: 서버가 준 순서 그대로 (내 리뷰는 서버가 맨 위에 넣어 줌) */}
         {list.items.length === 0 ? (
           // 첫 리뷰 독려 (11/25). 기록이 없는 사람은 위 [나도 기록하기], 별점만 남긴 사람은 여기 [리뷰 쓰기]
           <div className="flex flex-col items-center gap-3 py-8 text-center">

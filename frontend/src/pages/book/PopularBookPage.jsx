@@ -70,20 +70,20 @@ function ListSkeleton() {
   )
 }
 
-// S11 인기 도서 (SB v1.1, API-BOOK-01). 탭·연령대·성별은 주소창에 (퀴즈 1)
+// S11 인기 도서 (SB v1.1, API-BOOK-01). 탭·연령대·성별은 주소창에
 export default function PopularBookPage() {
   const [searchParams, setSearchParams] = useSearchParams()
   const { me } = useAuth()
   const showToast = useToast()
 
   const listType = searchParams.get('list') === 'TRENDING' ? 'TRENDING' : 'POPULAR'
-  // 주소에 없으면: 회원은 내 연령대·성별, 비회원은 전체 (SB ③④, 퀴즈 3)
+  // 주소에 없으면: 회원은 내 연령대·성별, 비회원은 전체 (SB ③④)
   const ageParam = searchParams.get('age')
   const genderParam = searchParams.get('gender')
   const ageGroup = AGE_VALUES.includes(ageParam) ? ageParam : (me?.ageGroup ?? 'ALL')
   const gender = GENDER_VALUES.includes(genderParam) ? genderParam : (me?.gender ?? 'ALL')
 
-  const ready = me !== undefined // 로그인 확인 중엔 안 부름 → 전체 목록이 번쩍 보였다 바뀌지 않게 (퀴즈 2)
+  const ready = me !== undefined // 로그인 확인 중엔 안 부름 → 전체 목록이 번쩍 보였다 바뀌지 않게
   const [reloadKey, setReloadKey] = useState(0)
   const [result, setResult] = useState(null) // { key, data, error }
   const [loadingMore, setLoadingMore] = useState(false)
@@ -119,7 +119,7 @@ export default function PopularBookPage() {
     setSearchParams(next, { replace: true })
   }
 
-  // [더보기]: 다음 20권 이어 붙이기 (100권까지, 퀴즈 7)
+  // [더보기]: 다음 20권 이어 붙이기 (100권까지)
   const handleMore = () => {
     setLoadingMore(true)
     getPopularBooks({ listType, ageGroup, gender, page: result.data.page + 1, size: PAGE_SIZE[listType] })
@@ -144,7 +144,7 @@ export default function PopularBookPage() {
     const { items, totalCount, baseDate } = result.data
     if (items.length === 0) {
       return filtered ? (
-        // [필터 풀기] = 전체·전체 "로 적기". 주소에서 지우면 회원은 다시 내 값으로 돌아가서 (퀴즈 4)
+        // [필터 풀기] = 전체·전체 "로 적기". 주소에서 지우면 회원은 다시 내 값으로 돌아가서
         <EmptyState
           message="조건에 맞는 인기 도서가 없어요"
           actionLabel="필터 풀기"
@@ -179,7 +179,7 @@ export default function PopularBookPage() {
             {loadingMore ? '불러오는 중…' : `더보기 (${items.length}/${totalCount})`}
           </button>
         )}
-        {/* 기준 문구: 날짜는 서버 baseDate 그대로 (퀴즈 8, NFR-06) */}
+        {/* 기준 문구: 날짜는 서버 baseDate 그대로 (NFR-06) */}
         <p className="mt-3 text-xs text-[#9E9E9E]">
           {listType === 'POPULAR'
             ? `도서관 정보나루 · 서울 · ${dotDate(baseDate)} 기준 최근 30일`
@@ -203,7 +203,7 @@ export default function PopularBookPage() {
           </Chip>
         </div>
 
-        {/* ③④ 연령대·성별: 인기 대출만 (급상승은 전국 전체라 숨김, 퀴즈 6) */}
+        {/* ③④ 연령대·성별: 인기 대출만 (급상승은 전국 전체라 숨김) */}
         {listType === 'POPULAR' && (
           <div className="flex items-center gap-2">
             <Dropdown className="w-28 shrink-0" label="연령대" value={ageGroup} options={AGE_OPTIONS} onChange={(v) => changeParams({ age: v })} />

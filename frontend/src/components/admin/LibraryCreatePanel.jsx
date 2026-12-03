@@ -4,7 +4,7 @@ import { createAdminLibrary, geocodeAddress } from '../../api/adminApi'
 import { useToast } from '../../context/ToastContext'
 
 // A2 도서관 직접 등록 (ADM-07 → 201, source = MANUAL: 서울 수집이 안 건드림)
-// 필수: 이름 · 종류 · 구 · 주소 (퀴즈 1). 운영시간은 등록 뒤 상세 칸에서 (퀴즈 2)
+// 필수: 이름 · 종류 · 구 · 주소. 운영시간은 등록 뒤 상세 칸에서
 const TYPE_OPTIONS = [
   ['PUBLIC', '공공'],
   ['SMALL', '작은'],
@@ -96,7 +96,7 @@ export default function LibraryCreatePanel({ districts, onClose, onCreated }) {
     createAdminLibrary(body)
       .then((created) => {
         showToast(`${created.name}을(를) 등록했어요. 운영시간을 넣어 주세요`)
-        onCreated(created) // 부르는 쪽이 목록 새로고침 + 상세 칸 열기 (퀴즈 3)
+        onCreated(created) // 부르는 쪽이 목록 새로고침 + 상세 칸 열기
       })
       .catch((err) => {
         const field = err.detail?.field

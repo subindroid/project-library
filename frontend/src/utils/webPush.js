@@ -31,7 +31,7 @@ export async function getPushStatus() {
 }
 
 // [알림 받기] → ON | DENIED | UNSUPPORTED
-// publicKey는 S15가 미리 받아 둠 → 클릭하자마자 권한부터 (아이폰은 클릭 직후가 아니면 막을 수 있음, 퀴즈 1)
+// publicKey는 S15가 미리 받아 둠 → 클릭하자마자 권한부터 (아이폰은 클릭 직후가 아니면 막을 수 있음)
 export async function turnOnPush(publicKey) {
   const permission = await Notification.requestPermission()
   if (permission === 'denied') return 'DENIED' // 차단: 브라우저가 다시 안 물음 → 안내만

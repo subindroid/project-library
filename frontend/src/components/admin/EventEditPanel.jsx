@@ -4,7 +4,7 @@ import { getAdminLibraries, updateAdminEvent } from '../../api/adminApi'
 import { useToast } from '../../context/ToastContext'
 
 // A3 보정 칸 (ADM-13). 행사 한 줄(목록 응답)을 그대로 받음 (행사 상세 API는 따로 없음)
-// 보낸 칸만 바뀜. 지우기는 null (퀴즈 1). 도서관·제목·시간·요금을 고치면 수집이 이 행사를 안 덮어씀(manualOverride)
+// 보낸 칸만 바뀜. 지우기는 null. 도서관·제목·시간·요금을 고치면 수집이 이 행사를 안 덮어씀(manualOverride)
 const FREE_OPTIONS = [
   ['', '확인 필요'],
   ['true', '무료'],

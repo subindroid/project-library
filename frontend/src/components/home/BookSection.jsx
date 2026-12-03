@@ -16,8 +16,8 @@ const dotDate = (dateText) => dateText?.replaceAll('-', '.')
 
 // S1 홈 책 칸: 이달의 인기 / 대출 급상승 탭 + 책 3권 + 전체 보기(S11)
 // popular·rising = BOOK-01 응답 data (null = 받는 중). failed면 "불러오지 못했어요" + [다시 시도] (문구표 S1)
-// 11/25: 6초마다 왼쪽으로 슬라이드. 칩을 누르거나 책 칸을 만지면 이번 방문 동안 멈춤 (퀴즈 4)
-//        '동작 줄이기'면 자동으로 안 넘어감 (퀴즈 5, 히어로와 같은 규칙)
+// 11/25: 6초마다 왼쪽으로 슬라이드. 칩을 누르거나 책 칸을 만지면 이번 방문 동안 멈춤
+//        '동작 줄이기'면 자동으로 안 넘어감 (히어로와 같은 규칙)
 export default function BookSection({ popular, rising, failed, onRetry }) {
   const [slide, setSlide] = useState(0) // 지금 보이는 칸 번호 (0·1·2)
   const [animate, setAnimate] = useState(true) // false = 순간 이동 중 (움직임 없이)
@@ -28,7 +28,7 @@ export default function BookSection({ popular, rising, failed, onRetry }) {
   const tab = SLIDES[slide]
   const list = tab === 'popular' ? popular : rising
 
-  // 자동 넘김: 지금 칸에서 6초 뒤 다음 칸(왼쪽)으로. 받는 중·실패면 안 넘김. 홈을 떠나면 타이머 지움 (퀴즈 3)
+  // 자동 넘김: 지금 칸에서 6초 뒤 다음 칸(왼쪽)으로. 받는 중·실패면 안 넘김. 홈을 떠나면 타이머 지움
   // 칸이 바뀔 때마다 타이머를 새로 걸어서 늘 '바뀐 뒤 6초'
   // 복사본(마지막 칸)에 머물러 있으면(탭을 뒤에 둬서 transitionend가 안 온 경우) 여기서도 처음으로 (#78 리뷰 3)
   useEffect(() => {

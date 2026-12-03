@@ -18,11 +18,15 @@ export default function FavoriteLibraryRow({ library, onRemoved }) {
   if (library.active) {
     return (
       <li className="border-b border-[#EEEEEE]">
-        <Link to={`/libraries/${library.libraryId}`} className="block py-3">
-          <p className="text-sm font-medium text-[#212121]">
-            <LibraryName name={library.name} />
-          </p>
-          <p className="mt-1 text-xs text-[#616161]">{getStatusText(library)}</p>
+        {/* 대문 주춧돌이 아래 구분선에 딱 닿게 세움 (12/3 승은): 줄 아래 여백은 글씨 쪽에만 */}
+        <Link to={`/libraries/${library.libraryId}`} className="flex items-end gap-3 pt-2">
+          <img src="/brand/library-gate.webp" alt="" className="block h-12 w-12 shrink-0" />
+          <div className="min-w-0 self-center pt-1">
+            <p className="text-sm font-medium text-[#212121]">
+              <LibraryName name={library.name} />
+            </p>
+            <p className="mt-1 text-xs text-[#616161]">{getStatusText(library)}</p>
+          </div>
         </Link>
       </li>
     )
@@ -39,8 +43,10 @@ export default function FavoriteLibraryRow({ library, onRemoved }) {
   }
 
   return (
-    <li className="flex items-center justify-between gap-2 border-b border-[#EEEEEE] py-3">
-      <div className="min-w-0">
+    <li className="flex items-end justify-between gap-3 border-b border-[#EEEEEE] pt-2">
+      {/* 운영 정보 없는 도서관은 대문도 흐리게 */}
+      <img src="/brand/library-gate.webp" alt="" className="block h-12 w-12 shrink-0 opacity-40 grayscale" />
+      <div className="min-w-0 flex-1 self-center pt-1">
         <p className="text-sm font-medium text-[#9E9E9E]">
           <LibraryName name={library.name} />
         </p>
@@ -50,7 +56,7 @@ export default function FavoriteLibraryRow({ library, onRemoved }) {
         type="button"
         onClick={() => setPopupOpen(true)}
         disabled={removing}
-        className="h-8 shrink-0 rounded-full border border-[#D9D9D9] bg-white px-3 text-xs text-[#616161] disabled:opacity-40"
+        className="h-8 shrink-0 self-center rounded-full border border-[#D9D9D9] bg-white px-3 text-xs text-[#616161] disabled:opacity-40"
       >
         해제
       </button>

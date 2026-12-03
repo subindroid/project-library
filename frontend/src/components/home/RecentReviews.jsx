@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { Lock } from 'lucide-react'
 import ProfileAvatar from '../common/ProfileAvatar'
 import LoginRequiredPopup from '../auth/LoginRequiredPopup'
+import ReviewBanner from '../common/ReviewBanner'
 
 // 별점 숫자 → 별 글자 (4 → ★★★★☆)
 function toStars(rating) {
@@ -29,7 +30,7 @@ export default function RecentReviews({ reviews }) {
 
   return (
     <section className="flex flex-col gap-3">
-      <h2 className="font-['Gowun_Batang'] text-base font-bold text-[#4A3424]">서로의 책 이야기</h2>
+      <ReviewBanner />
       {reviews.map((item) => {
         const guest = item.review == null // 비회원이면 서버가 review·authorName·authorProfile을 null로 줌
         const body = (

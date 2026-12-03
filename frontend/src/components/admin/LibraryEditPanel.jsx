@@ -5,7 +5,7 @@ import { useToast } from '../../context/ToastContext'
 import LibraryHoursEditor from './LibraryHoursEditor'
 
 // A2 상세 칸 (ADM-06 보기 · ADM-08 수정 · ADM-18 좌표 찾기)
-// 부르는 쪽이 key={도서관 id}를 줌 → 다른 도서관을 누르면 칸이 새로 만들어지고, 늦게 온 앞 도서관 응답은 버림 (퀴즈 4)
+// 부르는 쪽이 key={도서관 id}를 줌 → 다른 도서관을 누르면 칸이 새로 만들어지고, 늦게 온 앞 도서관 응답은 버림
 const SOURCE_TEXT = { SEOUL: '서울', D4L: '정보나루', MANUAL: '직접 등록' }
 
 // INVALID_INPUT detail.field → 화면 이름
@@ -33,7 +33,7 @@ const toForm = (d) => ({
   lng: d.lng != null ? String(d.lng) : '',
 })
 
-// 바뀐 칸만 모으기 (퀴즈 2). 지운 칸은 '' (퀴즈 1). 문제가 있으면 error
+// 바뀐 칸만 모으기. 지운 칸은 ''. 문제가 있으면 error
 function buildBody(form, original) {
   const before = toForm(original)
   const body = {}
@@ -107,7 +107,7 @@ export default function LibraryEditPanel({ libraryId, onClose, onSaved }) {
       })
   }
 
-  // 후보 고르기 → 좌표 칸 채움 (서울 밖은 버튼이 막혀 있음, 퀴즈 3)
+  // 후보 고르기 → 좌표 칸 채움 (서울 밖은 버튼이 막혀 있음)
   const pickCandidate = (c) => {
     setForm((prev) => ({ ...prev, lat: String(c.lat), lng: String(c.lng) }))
     setGeo({ loading: false, items: null })

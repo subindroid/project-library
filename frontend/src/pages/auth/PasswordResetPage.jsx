@@ -14,7 +14,7 @@ const labelClass = 'mt-2 text-sm font-medium text-[#212121]'
 const submitClass = 'mt-4 h-12 rounded-lg bg-primary text-sm font-bold text-white disabled:bg-[#BDBDBD]'
 
 // S17-2 비밀번호 찾기(1단계: 이메일 인증) → S17-3 새 비밀번호 정하기(2단계)
-// 한 화면에서 단계만 바꿈 → 인증한 이메일이 화면 상태에 그대로 있음 (퀴즈 2)
+// 한 화면에서 단계만 바꿈 → 인증한 이메일이 화면 상태에 그대로 있음
 export default function PasswordResetPage() {
   const { me } = useAuth()
   const navigate = useNavigate()
@@ -29,7 +29,7 @@ export default function PasswordResetPage() {
 
   const canSave = isValidPassword(password) && password2 !== '' && password === password2 && !submitting
 
-  // 로그인한 사람은 못 들어옴 (SB S17-2, 퀴즈 5)
+  // 로그인한 사람은 못 들어옴 (SB S17-2)
   if (me) return <Navigate to="/" replace />
 
   const handleEmailChange = (value) => {
@@ -45,11 +45,11 @@ export default function PasswordResetPage() {
     resetPassword(email.trim(), password)
       .then(() => {
         showToast('비밀번호를 바꿨어요. 새 비밀번호로 로그인해 주세요')
-        navigate('/login/email', { replace: true }) // 뒤로가기로 여기 안 오게 (퀴즈 3)
+        navigate('/login/email', { replace: true }) // 뒤로가기로 여기 안 오게
       })
       .catch((err) => {
         if (err.code === 'EMAIL_NOT_VERIFIED') {
-          // 인증이 끝남(30분) 또는 이미 한 번 씀 → 1단계부터 (퀴즈 4)
+          // 인증이 끝남(30분) 또는 이미 한 번 씀 → 1단계부터
           showToast(err.message)
           emailCode.reset()
           setPassword('')
@@ -67,7 +67,7 @@ export default function PasswordResetPage() {
       <div className="flex flex-col">
         <PageHeader title="비밀번호 찾기" />
         <div className="flex flex-col gap-2 p-4">
-          {/* 이메일 (중복 확인 없음: 가입 여부가 드러나지 않게, 퀴즈 1) */}
+          {/* 이메일 (중복 확인 없음: 가입 여부가 드러나지 않게) */}
           <label className="text-sm font-medium text-[#212121]" htmlFor="reset-email">
             이메일
           </label>

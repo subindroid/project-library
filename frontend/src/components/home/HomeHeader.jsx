@@ -2,7 +2,7 @@ import { Link } from 'react-router-dom'
 import { useAuth } from '../../context/AuthContext'
 import ProfileAvatar from '../common/ProfileAvatar'
 
-// S1 홈 맨 위 줄: 앱 이름 + 로그인 / 회원이면 [작은 프로필] "○○님" → 마이페이지 (프로필은 #56 리뷰 2)
+// S1 홈 맨 위 줄: 앱 이름 + 로그인 / 회원이면 [작은 프로필] "○○님" → 내 정보 (프로필은 #56 리뷰 2)
 export default function HomeHeader() {
   const { me } = useAuth()
 

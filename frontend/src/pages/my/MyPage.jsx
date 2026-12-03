@@ -3,10 +3,8 @@ import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { ChevronRight } from 'lucide-react'
 import { logout } from '../../api/authApi'
 import { getFavorites } from '../../api/favoriteApi'
-import FavoriteLibraryRow from '../../components/library/FavoriteLibraryRow'
 import Popup from '../../components/common/Popup'
 import ProfileAvatar from '../../components/common/ProfileAvatar'
-import Skeleton from '../../components/common/Skeleton'
 import { useAuth } from '../../context/AuthContext'
 import { useToast } from '../../context/ToastContext'
 import useWithdraw from '../../hooks/useWithdraw'
@@ -20,16 +18,15 @@ import GiwaStrip from '../../components/common/GiwaStrip'
 const PROVIDER_LABEL = { KAKAO: '카카오 로그인', LOCAL: '이메일 로그인' }
 const GENDER_LABEL = { FEMALE: '여성', MALE: '남성' }
 const AGE_LABEL = { TEENS: '10대', TWENTIES: '20대', THIRTIES: '30대', FORTIES: '40대', FIFTIES_PLUS: '50대 이상' }
-const PREVIEW_COUNT = 3 // S8에 보이는 즐겨찾기 수. 넘으면 [전체 보기] (퀴즈 3)
 
 const cardClass = 'rounded-xl border border-[#D9D9D9] bg-white p-4'
 const menuClass = 'flex items-center justify-between border-b border-[#EEEEEE] py-4 text-sm text-[#212121]'
 
-// S8 마이페이지 (SB v1.2). 회원만 (router의 RequireMember가 막음)
+// S8 내 정보 (SB v1.2). 회원만 (router의 RequireMember가 막음)
 export default function MyPage() {
   const { me, setMe, refresh } = useAuth()
 
-  // 마이페이지를 열 때마다 /api/me 다시 받기 → 방금 남긴 별점이 '읽은 책 · 평균 별점'에 반영 (#83 수빈 부탁, 퀴즈 1)
+  // 내 정보를 열 때마다 /api/me 다시 받기 → 방금 남긴 별점이 '읽은 책 · 평균 별점'에 반영 (#83 수빈 부탁)
   useEffect(() => {
     refresh()
   }, [refresh])
@@ -38,7 +35,7 @@ export default function MyPage() {
 
   const [popupOpen, setPopupOpen] = useState(false)
   const [withdrawPopupOpen, setWithdrawPopupOpen] = useState(false)
-  // [앱으로 설치하기]: 앱으로 열었으면 메뉴 자체를 안 보여 줌 (퀴즈 3)
+  // [앱으로 설치하기]: 앱으로 열었으면 메뉴 자체를 안 보여 줌
   const [standalone] = useState(isStandalone)
   const installEvent = useInstallPrompt()
   const [installGuideOpen, setInstallGuideOpen] = useState(false)
@@ -51,7 +48,7 @@ export default function MyPage() {
   const withdrawNow = useWithdraw()
   const reauthHandled = useRef(false) // 개발 모드에서 effect가 두 번 돌아도 한 번만 처리
 
-  // 카카오 본인 확인에서 돌아옴 (/me?reauth=ok | fail): 나가기 전에 적어 둔 목적으로 이어서 (퀴즈 2)
+  // 카카오 본인 확인에서 돌아옴 (/me?reauth=ok | fail): 나가기 전에 적어 둔 목적으로 이어서
   useEffect(() => {
     const result = searchParams.get('reauth')
     if (!result || reauthHandled.current) return
@@ -70,24 +67,20 @@ export default function MyPage() {
 
   const [loggingOut, setLoggingOut] = useState(false)
 
-  // ⑤ 즐겨찾기 (API-FAV-01). 서버 순서 = 최근에 누른 것부터 (퀴즈 2)
-  const [favReloadKey, setFavReloadKey] = useState(0)
-  const [favResult, setFavResult] = useState(null) // { key, items, error }
-  const favLoading = favResult?.key !== favReloadKey
+  // ⑤ 즐겨찾기 곳 수만 (API-FAV-01). 목록은 S8-4에서 (12/3 승은: 내 정보가 길어져서 [보기 ›] 한 줄로)
+  const [favCount, setFavCount] = useState(null) // 모르면 null → 숫자 없이
 
   useEffect(() => {
     let ignore = false
     getFavorites()
       .then((items) => {
-        if (!ignore) setFavResult({ key: favReloadKey, items, error: null })
+        if (!ignore) setFavCount(items.length)
       })
-      .catch((err) => {
-        if (!ignore) setFavResult({ key: favReloadKey, items: [], error: err })
-      })
+      .catch(() => {}) // 실패해도 [보기 ›]는 그대로 (들어가서 다시 불러옴)
     return () => {
       ignore = true
     }
-  }, [favReloadKey])
+  }, [])
 
   const goHomeAsGuest = () => {
     setMe(null)
@@ -109,56 +102,14 @@ export default function MyPage() {
       })
       .finally(() => setLoggingOut(false))
   }
-    // 숨김 도서관 [해제] 성공 → 목록에서 그 줄만 빼기 (다시 안 불러도 됨)
-  const removeFromList = (libraryId) => {
-    setFavResult((prev) => ({ ...prev, items: prev.items.filter((l) => l.libraryId !== libraryId) }))
-  }
-  
-  // ⑤⑥⑦ 즐겨찾기 자리: 로딩 → 오류 → 0곳 → 앞 3곳
-  const renderFavorites = () => {
-    if (favLoading) {
-      return (
-        <div className="mt-2 flex flex-col gap-3 py-2">
-          <Skeleton className="h-4 w-2/3" />
-          <Skeleton className="h-4 w-1/2" />
-        </div>
-      )
-    }
-    if (favResult.error) {
-      return (
-        <p className="mt-2 text-sm text-[#616161]">
-          {favResult.error.message}{' '}
-          <button type="button" onClick={() => setFavReloadKey((n) => n + 1)} className="underline">
-            다시 시도
-          </button>
-        </p>
-      )
-    }
-    if (favResult.items.length === 0) {
-      return (
-        <Link to="/libraries" className="mt-2 block py-2 text-sm text-[#616161]">
-          즐겨찾기한 도서관이 없어요 · 도서관 찾기 ›
-        </Link>
-      )
-    }
-    return (
-      <ul className="mt-1">
-        {favResult.items.slice(0, PREVIEW_COUNT).map((library) => (
-          <FavoriteLibraryRow key={library.libraryId} library={library} onRemoved={removeFromList} />
-        ))}
-      </ul>
-    )
-  }
-
-  const favCount = favLoading || favResult.error ? null : favResult.items.length
   const reading = me.library // { readingCount, ratingAverage } (LOG 기록으로 서버가 셈, #83)
 
   return (
     <div className="flex flex-col">
-      {/* 하단 탭 첫 화면이라 ← 없음. ① 오른쪽 위 [로그아웃] (SB S8, 퀴즈 1) */}
+      {/* 하단 탭 첫 화면이라 ← 없음. ① 오른쪽 위 [로그아웃] (SB S8) */}
       <header className="relative flex h-14 items-center justify-center border-b border-[#EEEEEE]">
         <GiwaStrip size={56} className="absolute inset-x-0 top-1/2 -translate-y-1/2" />
-        <Signboard>마이페이지</Signboard>
+        <Signboard>내 정보</Signboard>
         <button
           type="button"
           onClick={() => setPopupOpen(true)}
@@ -182,7 +133,7 @@ export default function MyPage() {
         {/* ③ 내 정보 + ④ [수정] (본인 확인 API 전이라 토스트) */}
         <div className={cardClass}>
           <div className="flex justify-between text-sm">
-            <span className="font-medium text-[#212121]">내 정보</span>
+            <span className="font-medium text-[#212121]">회원 정보</span>
             <span className="text-[#616161]">
               {GENDER_LABEL[me.gender]} · {AGE_LABEL[me.ageGroup]}
             </span>
@@ -196,32 +147,33 @@ export default function MyPage() {
           </button>
         </div>
 
-        {/* ⑤ 즐겨찾기 n곳 + ⑥ [전체 보기] (4곳 이상일 때만) */}
-        <section>
-          <div className="flex items-center justify-between">
-            <h2 className="text-sm font-bold text-[#212121]">
-              즐겨찾기 도서관{favCount != null && ` ${favCount}곳`}
-            </h2>
-            {favCount != null && favCount > PREVIEW_COUNT && (
-              <Link to="/me/favorites" className="text-sm text-[#616161]">
-                전체 보기 ›
-              </Link>
-            )}
-          </div>
-          {renderFavorites()}
-        </section>
+        {/* ⑤ 즐겨찾기 도서관 → S8-4 (12/3: 미리보기 목록 대신 한 줄) */}
+        <Link
+          to="/me/favorites"
+          className="flex items-end gap-3 rounded-[3px] border border-[#B9A88F] bg-[#FFFDF8] pt-2 pr-4 pl-3"
+        >
+          {/* 대문 주춧돌이 카드 아래 선에 닿게 세움 */}
+          <img src="/brand/library-gate.webp" alt="" className="block h-[100px] w-[100px] shrink-0" />
+          <span className="flex flex-1 items-baseline gap-2 self-center">
+            <span className="font-['Gowun_Batang'] text-base font-bold text-[#4A3424]">즐겨찾기 도서관 보기 ›</span>
+            {favCount != null && <span className="font-['Gowun_Dodum'] text-xs text-[#8B6B4A]">{favCount}곳</span>}
+          </span>
+        </Link>
 
         {/* ⑧ 내 서재 카드 → S13 */}
-        <Link to="/me/reading-logs" className={`${cardClass} flex items-center justify-between`}>
+        {/* 12/3 승은 그림 (832×200, 오른쪽 책장). 왼쪽 빈 칸에 글씨 */}
+        <Link
+          to="/me/reading-logs"
+          className="flex aspect-[832/200] items-center rounded-[3px] border border-[#B9A88F] bg-[#FFFDF8] bg-[url('/brand/my-shelf.webp')] bg-cover bg-right px-4"
+        >
           <div>
-            <p className="text-sm font-medium text-[#212121]">내 서재</p>
-            <p className="mt-1 text-xs text-[#616161]">
+            <p className="font-['Gowun_Batang'] text-base font-bold text-[#4A3424]">내 서재 ›</p>
+            <p className="mt-1 font-['Gowun_Dodum'] text-xs text-[#8B6B4A]">
               {reading.readingCount === 0
                 ? '아직 기록한 책이 없어요'
                 : `읽은 책 ${reading.readingCount}권${reading.ratingAverage != null ? ` · 평균 별점 ★${reading.ratingAverage.toFixed(1)}` : ''}`}
             </p>
           </div>
-          <ChevronRight size={18} className="text-[#9E9E9E]" aria-hidden="true" />
         </Link>
 
         {/* ⑨ 알림 설정 · ⑩ 공지사항 */}

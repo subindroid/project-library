@@ -13,15 +13,14 @@ import { getPopularBooks, getRecentReviews, getTodayBook } from '../../api/bookA
 import { searchLibraries } from '../../api/libraryApi'
 import { getDistricts } from '../../api/districtApi'
 import { getMyLocation, isInSeoul, loadLastDistrict } from '../../utils/location'
-import { Search } from 'lucide-react'
 import { getNotices } from '../../api/noticeApi'
 import Skeleton from '../../components/common/Skeleton'
 
 // 홈 '지금 열린 도서관' 셀 범위 정하기 (11/25 승은)
-// ① 위치를 이미 허용 + 서울 안 → 내 주변 2km (홈에서 권한 창은 안 띄움: permissions로 상태만 봄, 퀴즈 1)
+// ① 위치를 이미 허용 + 서울 안 → 내 주변 2km (홈에서 권한 창은 안 띄움: permissions로 상태만 봄)
 // ② 아니면 S2·소장 시트에서 마지막으로 고른 구
 // ③ 둘 다 없으면(처음 온 사람) 서울 공공도서관 (작은도서관까지 세면 1,100곳+라 너무 큼)
-// 서울 밖이면 ①을 건너뜀 (퀴즈 2)
+// 서울 밖이면 ①을 건너뜀
 async function decideOpenScope() {
   try {
     const permission = await navigator.permissions?.query({ name: 'geolocation' })
@@ -51,7 +50,7 @@ export default function HomePage() {
   const { me } = useAuth()
   const isLoggedIn = Boolean(me)
   // 방금 올라온 리뷰 (BOOK-07). 비회원이면 서버가 review·authorName·authorProfile을 null로 줌
-  // 로그인 상태가 바뀌면 다시 받음 (서버가 로그인 여부로 가리니까, 퀴즈 1)
+  // 로그인 상태가 바뀌면 다시 받음 (서버가 로그인 여부로 가리니까)
   // 못 받으면 [] → 칸이 안 보임
   const [reviews, setReviews] = useState([])
   useEffect(() => {
@@ -69,7 +68,7 @@ export default function HomePage() {
   }, [isLoggedIn])
 
   // 공지 줄 = 최신 공지 1개 (COMMON-05 size=1)
-  // undefined = 받는 중(스켈레톤) / null = 없음·실패(칸 숨김) (퀴즈 1, 수빈 제안: 툭 튀어나오지 않게)
+  // undefined = 받는 중(스켈레톤) / null = 없음·실패(칸 숨김) (수빈 제안: 툭 튀어나오지 않게)
   const [notice, setNotice] = useState(undefined)
   useEffect(() => {
     let ignore = false
@@ -113,7 +112,7 @@ export default function HomePage() {
   const ageGroup = me?.ageGroup ?? 'ALL'
   const gender = me?.gender ?? 'ALL'
 
-  // 인기·급상승 3권씩 (퀴즈 1: size 3으로 두 번)
+  // 인기·급상승 3권씩 (size 3으로 두 번 부름)
   useEffect(() => {
     let ignore = false
     Promise.all([
@@ -156,7 +155,7 @@ export default function HomePage() {
         if (!ignore) setEventCount(data.totalCount)
       })
       .catch(() => {}) // 실패해도 홈은 조용히 '-'. 오류 내용은 client.js가 콘솔에 남김
-    getEvents({ kind: 'PROGRAM', size: 0 }) // 8.8 프로그램 띠 (퀴즈 1)
+    getEvents({ kind: 'PROGRAM', size: 0 }) // 8.8 프로그램 띠
       .then((data) => {
         if (!ignore) setProgramCount(data.totalCount)
       })
@@ -176,11 +175,13 @@ export default function HomePage() {
         <EventSummaryCard eventCount={eventCount} programCount={programCount} />
         <RecommendCard />
         {notice === undefined ? <Skeleton className="h-11 w-full rounded-xl" /> : <NoticeBanner notice={notice} />}
+        {/* 12/3 승은 그림 (896×128, 오른쪽 돋보기·책). 왼쪽 60%에 글씨 */}
         <Link
           to="/books/search"
-          className="flex items-center justify-center gap-1.5 rounded-[3px] border border-[#B9A88F] bg-[#FFFDF8] py-4 text-center font-['Gowun_Batang'] text-sm text-[#4A3424]"
+          className="flex aspect-[7/1] min-h-12 flex-col justify-center rounded-[3px] bg-[#323135] bg-[url('/brand/find-button.webp')] bg-cover bg-right pl-4"
         >
-          <Search size={16} className="text-[#8B6B4A]" aria-hidden="true" />책 찾기 (제목·저자·기억나는 내용) ›
+          <span className="font-['Gowun_Batang'] text-[15px] font-bold text-[#FFF8EE]">책 찾기 ›</span>
+          <span className="font-['Gowun_Dodum'] text-[11px] text-[#FFF8EE]/70">제목·저자·기억나는 내용으로</span>
         </Link>
         <BookSection
           popular={books?.popular ?? null}

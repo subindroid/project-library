@@ -1,18 +1,19 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { X } from 'lucide-react'
-import { searchBooksByAi } from '../../api/bookApi'
+import { searchBooks, searchBooksByAi } from '../../api/bookApi'
 import LoginRequiredPopup from '../../components/auth/LoginRequiredPopup'
 import BookCover from '../../components/common/BookCover'
 import Chip from '../../components/common/Chip'
 import EmptyState from '../../components/common/EmptyState'
 import HorongiFigure from '../../components/common/HorongiFigure'
 import PageHeader from '../../components/common/PageHeader'
+import Skeleton from '../../components/common/Skeleton'
 import { useAuth } from '../../context/AuthContext'
 import { AI_BOOK_LAST_KEY, AI_BOOK_RECENT_KEY } from '../../utils/aiBookSearchStorage'
 
 // S14 책 검색: 탭 [제목·저자로] / [기억나는 내용으로](S14-2)
-// 탭은 주소 ?tab=memory 에 둠 → S12 갔다가 뒤로 와도 같은 탭
+// 탭은 주소 ?tab=memory 에, 제목·저자 검색어는 ?q= 에 둠 → S12 책 상세에 갔다가 뒤로 와도 같은 탭·같은 검색
 
 const MAX_TEXT = 200 // 서버 SENTENCE_TOO_LONG과 같음
 const SLOW_MS = 20000 // 이 시간 넘으면 "조금만 더 기다려 주세요"
@@ -92,6 +93,191 @@ function BookGroup({ title, books }) {
         ))}
       </ul>
     </section>
+  )
+}
+
+// ── S14 [제목·저자로] (API-BOOK-02, 누구나) ──
+const TITLE_MAX = 100 // 서버 검색어 최대 글자 수와 같음
+const TITLE_PAGE = 20 // 한 번에 20권, [더 보기]로 20권씩 더
+const TITLE_RECENT_KEY = 'bookTitleRecent' // 최근 검색어 10개 (기기 저장, SB S14 ③)
+const TITLE_RECENT_MAX = 10
+
+function loadTitleRecent() {
+  try {
+    const list = JSON.parse(localStorage.getItem(TITLE_RECENT_KEY))
+    return Array.isArray(list) ? list.filter((q) => typeof q === 'string') : []
+  } catch {
+    return []
+  }
+}
+function saveTitleRecent(list) {
+  try {
+    localStorage.setItem(TITLE_RECENT_KEY, JSON.stringify(list))
+  } catch {
+    // 저장을 못 하면 다음에 최근 검색어가 안 보일 뿐
+  }
+}
+
+function TitleSearch({ query, onQuery }) {
+  const [text, setText] = useState(query)
+  const [nonce, setNonce] = useState(0) // 같은 검색어로 다시 찾을 때 올림 (주소가 안 바뀌어서)
+  const [res, setRes] = useState(null) // { key, data, error } — key가 지금 검색과 다르면 아직 찾는 중
+  const [moreLoading, setMoreLoading] = useState(false)
+  const [moreError, setMoreError] = useState(null)
+  const [recent, setRecent] = useState(loadTitleRecent)
+  const key = `${nonce}:${query}`
+
+  // 주소의 검색어(q)로 첫 쪽 부르기. 답은 key를 붙여 저장 → 검색어를 바꾼 뒤 늦게 온 앞 답은 안 쓰임
+  useEffect(() => {
+    if (!query) return
+    let ignore = false
+    searchBooks({ query, page: 0, size: TITLE_PAGE })
+      .then((data) => {
+        if (!ignore) setRes({ key, data, error: null })
+      })
+      .catch((error) => {
+        if (!ignore) setRes({ key, data: null, error })
+      })
+    return () => {
+      ignore = true
+    }
+  }, [key, query])
+
+  const current = res?.key === key ? res : null
+  const loading = query !== '' && current == null
+  const result = current?.data ?? null
+  const error = current?.error ?? null
+
+  const trimmed = text.trim()
+  const canSearch = trimmed !== '' && trimmed.length <= TITLE_MAX && !loading
+
+  const search = (q) => {
+    setText(q)
+    setMoreError(null)
+    const next = [q, ...recent.filter((r) => r !== q)].slice(0, TITLE_RECENT_MAX)
+    setRecent(next)
+    saveTitleRecent(next)
+    if (q === query) setNonce((n) => n + 1)
+    else onQuery(q)
+  }
+
+  const handleSubmit = (e) => {
+    e.preventDefault()
+    if (canSearch) search(trimmed)
+  }
+
+  const removeRecent = (q) => {
+    const next = recent.filter((r) => r !== q)
+    setRecent(next)
+    saveTitleRecent(next)
+  }
+
+  // [더 보기]: 다음 쪽을 받아 아래에 붙임 (같은 책이 두 번 오면 한 번만)
+  const loadMore = () => {
+    const at = key
+    setMoreLoading(true)
+    setMoreError(null)
+    searchBooks({ query: result.query, page: result.page + 1, size: TITLE_PAGE })
+      .then((data) => {
+        setRes((prev) => {
+          if (prev?.key !== at) return prev // 그사이 다른 검색을 했으면 버림
+          const seen = new Set(prev.data.items.map((b) => b.isbn13))
+          return { ...prev, data: { ...data, items: [...prev.data.items, ...data.items.filter((b) => !seen.has(b.isbn13))] } }
+        })
+      })
+      .catch(setMoreError)
+      .finally(() => setMoreLoading(false))
+  }
+
+  const renderResult = () => {
+    if (!query) return null
+    if (loading) {
+      return (
+        <div className="mt-4 flex flex-col gap-3">
+          {[0, 1, 2].map((n) => (
+            <Skeleton key={n} className="h-20 w-full" />
+          ))}
+        </div>
+      )
+    }
+    if (error) {
+      return <EmptyState message={error.message ?? '책을 찾지 못했어요\n다시 시도해 주세요'} actionLabel="다시 시도" onAction={() => search(query)} />
+    }
+    if (!result) return null
+    if (result.items.length === 0) {
+      return <EmptyState message={'찾지 못했어요\n다른 제목이나 저자 이름으로 찾아 보세요'} />
+    }
+    return (
+      <section className="mt-4">
+        <h2 className="font-['Gowun_Batang'] text-sm font-bold text-[#4A3424]">‘{result.query}’ 검색 결과</h2>
+        <ul className="mt-1">
+          {result.items.map((book) => (
+            <BookRow key={book.isbn13} book={book} />
+          ))}
+        </ul>
+        {result.hasNext && (
+          <button
+            type="button"
+            onClick={loadMore}
+            disabled={moreLoading}
+            className="mt-3 w-full rounded-[3px] border border-[#B9A88F] bg-[#FFFDF8] py-2.5 font-['Gowun_Batang'] text-sm text-[#4A3424] disabled:opacity-60"
+          >
+            {moreLoading ? '불러오는 중…' : '더 보기'}
+          </button>
+        )}
+        {moreError && <p className="mt-2 text-center text-xs text-[#A8352A]">{moreError.message}</p>}
+      </section>
+    )
+  }
+
+  return (
+    <>
+      <form onSubmit={handleSubmit} className="flex gap-2">
+        <input
+          type="search"
+          value={text}
+          onChange={(e) => setText(e.target.value)}
+          maxLength={TITLE_MAX}
+          placeholder="책 제목이나 저자 이름"
+          aria-label="책 제목이나 저자 이름"
+          enterKeyHint="search"
+          className="h-11 min-w-0 flex-1 rounded-[3px] border border-[#B9A88F] bg-[#FFFDF8] px-3 text-sm"
+        />
+        <button
+          type="submit"
+          disabled={!canSearch}
+          className="h-11 shrink-0 rounded-[3px] bg-[#A8352A] px-5 font-['Gowun_Batang'] text-sm text-[#FFF8EE] disabled:opacity-40"
+        >
+          찾기
+        </button>
+      </form>
+
+      {/* 최근 검색어 (검색 전에만, 누르면 바로 검색, ✕로 하나 지우기) */}
+      {!query && recent.length > 0 && (
+        <div className="mt-4">
+          <p className="font-['Gowun_Batang'] text-xs font-bold text-[#8B6B4A]">최근 검색</p>
+          <ul className="mt-1 flex flex-col">
+            {recent.map((q) => (
+              <li key={q} className="flex items-center">
+                <button type="button" onClick={() => search(q)} className="min-w-0 flex-1 truncate py-1.5 text-left text-sm text-[#4A3424]">
+                  {q}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => removeRecent(q)}
+                  aria-label={`최근 검색어 ${q} 지우기`}
+                  className="flex h-8 w-8 shrink-0 items-center justify-center text-[#9E9E9E]"
+                >
+                  <X size={14} aria-hidden="true" />
+                </button>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+
+      {renderResult()}
+    </>
   )
 }
 
@@ -313,7 +499,7 @@ export default function BookSearchPage() {
       setLoginOpen(true) // 비회원은 탭부터 막음 (SB ②)
       return
     }
-    setSearchParams(next === 'memory' ? { tab: 'memory' } : {}, { replace: true })
+    setSearchParams(next === 'memory' ? { tab: 'memory' } : {}, { replace: true }) // 탭을 바꾸면 제목 검색어는 지움
   }
 
   return (
@@ -334,8 +520,11 @@ export default function BookSearchPage() {
         {tab === 'memory' ? (
           <MemorySearch />
         ) : (
-          // TODO(API): BOOK-02 제목·저자 검색 (카카오, 20개씩 + 최근 검색어 10개) — 서버 API 생기면
-          <EmptyState message={'제목·저자 검색은 준비 중이에요\n기억나는 내용으로 찾아 보세요'} />
+          <TitleSearch
+            query={searchParams.get('q') ?? ''}
+            // 검색어를 주소에 남김 (replace: 검색할 때마다 뒤로 가기 기록이 쌓이지 않게)
+            onQuery={(q) => setSearchParams(q ? { q } : {}, { replace: true })}
+          />
         )}
       </div>
 

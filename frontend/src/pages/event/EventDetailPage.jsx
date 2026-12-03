@@ -12,7 +12,7 @@ import ExpandableText from '../../components/common/ExpandableText'
 const TARGET_LABEL = { CHILD: '어린이', ADULT: '성인', BOTH: '누구나' }
 const WEEKDAY_KO = ['일', '월', '화', '수', '목', '금', '토']
 const NO_INFO = '정보 없음'
-// 다시 시도해도 소용없는 오류 → [뒤로 가기] (S3과 같은 방식, 퀴즈 1)
+// 다시 시도해도 소용없는 오류 → [뒤로 가기] (S3과 같은 방식)
 const BACK_CODES = ['EVENT_NOT_FOUND', 'INVALID_INPUT']
 
 const pad = (n) => String(n).padStart(2, '0')
@@ -35,7 +35,7 @@ function formatPeriod(event) {
   return `${formatDay(event.startDate)} ~ ${formatDay(event.endDate)}`
 }
 
-// 요금: 요금 문구 → 무료 → 유료 → 정보 없음 (SB S5 ④, 퀴즈 3)
+// 요금: 요금 문구 → 무료 → 유료 → 정보 없음 (SB S5 ④)
 function formatFee(event) {
   if (event.feeText) return event.feeText
   if (event.free === true) return '무료'
@@ -43,7 +43,7 @@ function formatFee(event) {
   return NO_INFO
 }
 
-// 대상: 원문 → 나눈 값 → 정보 없음 (원문이 "우리 애가 갈 수 있나"에 더 쓸모 있음, 퀴즈 2)
+// 대상: 원문 → 나눈 값 → 정보 없음 (원문이 "우리 애가 갈 수 있나"에 더 쓸모 있음)
 function formatTarget(event) {
   return event.targetText ?? TARGET_LABEL[event.targetGroup] ?? NO_INFO
 }
@@ -142,7 +142,7 @@ export default function EventDetailPage() {
   const { id } = useParams()
   const navigate = useNavigate()
 
-  // 오늘: 처음 뜰 때 한 번만 읽음 (lint purity, 퀴즈 8)
+  // 오늘: 처음 뜰 때 한 번만 읽음 (lint purity)
   const [today] = useState(todayText)
   const [reloadKey, setReloadKey] = useState(0)
   const [result, setResult] = useState(null) // { key, event, error }
@@ -211,7 +211,7 @@ export default function EventDetailPage() {
 
         {/* ④ 정보 표. 도서관 줄은 도서관에 연결된 행사만 */}
         <dl className="rounded-[3px] border border-[#B9A88F] bg-[#FFFDF8] px-3">
-          {/* 도서관에 연결된 행사만: 누르면 S3 (지도·주소, #53 리뷰). 앱 안 이동이라 Link (퀴즈 5) */}
+          {/* 도서관에 연결된 행사만: 누르면 S3 (지도·주소, #53 리뷰). 앱 안 이동이라 Link */}
           {event.libraryId != null && event.libraryName && (
             <InfoRow
               label="도서관"
@@ -232,7 +232,7 @@ export default function EventDetailPage() {
         {/* ⑤ 행사 안내: 없으면 섹션 숨김 */}
         {event.programText && <ExpandableText title="행사 안내" text={event.programText} />}
 
-        {/* ⑥ 신청·안내: 바깥 주소라 <a> + 새 창 (퀴즈 6·7). 주소가 없으면 숨김, 끝난 행사면 비활성 */}
+        {/* ⑥ 신청·안내: 바깥 주소라 <a> + 새 창. 주소가 없으면 숨김, 끝난 행사면 비활성 */}
         {/* 화면 아래(하단 탭 위)에 붙어 있어서 정보를 보다가 바로 누를 수 있음 (12/3) */}
         {event.linkUrl && (
           <div className="sticky bottom-14 z-10 -mx-4 flex flex-col gap-2 border-t border-[#E5DCCD] bg-paper/95 px-4 pt-3 pb-3">

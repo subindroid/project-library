@@ -11,7 +11,7 @@ import LibraryName from '../library/LibraryName'
 const PAGE_SIZE = 5
 const toDot = (dateText) => dateText.replaceAll('-', '.') // "2026-11-23" → "2026.11.23"
 
-// 소장 도서관 한 줄: 줄 = S3(Link), 홈페이지 = 새 창(<a>) (퀴즈 7)
+// 소장 도서관 한 줄: 줄 = S3(Link), 홈페이지 = 새 창(<a>)
 function HoldingRow({ library }) {
   return (
     <li className="flex items-center justify-between gap-2 border-b border-[#EEEEEE] py-3">
@@ -21,11 +21,11 @@ function HoldingRow({ library }) {
         </p>
         <p className="mt-1 text-xs text-[#616161]">
           {library.districtName}
-          {/* 위치를 모르면 거리 칸 자체를 숨김 (퀴즈 8) */}
+          {/* 위치를 모르면 거리 칸 자체를 숨김 */}
           {library.distanceKm != null && ` · ${library.distanceKm}km`}
           {library.openNow && ' · 지금 열림'}
         </p>
-        {/* 국립중앙: 대출 불가 (퀴즈 6, 문구표) */}
+        {/* 국립중앙: 대출 불가 (문구표) */}
         {/* 추천 결과에서 연 시트: 고른 요일·시간에 열고 대출도 되는 곳 (BOOK-05 visitable, 7.1) */}
         {library.visitable && (
           <p className="mt-1 self-start text-xs font-medium text-[#2E7D32]">고른 시간에 갈 수 있어요</p>
@@ -79,8 +79,8 @@ function Notes({ checkedAt }) {
   )
 }
 
-// S12-2 소장 도서관 시트 (API-BOOK-05). S12 · 나중에 S10-2 추천 카드 · AI 책찾기 카드 공통 (퀴즈 2)
-// 부모가 [소장 도서관 보기]를 처음 누를 때 이 부품을 붙임 → 붙을 때 한 번만 부름 (퀴즈 1)
+// S12-2 소장 도서관 시트 (API-BOOK-05). S12 · 나중에 S10-2 추천 카드 · AI 책찾기 카드 공통
+// 부모가 [소장 도서관 보기]를 처음 누를 때 이 부품을 붙임 → 붙을 때 한 번만 부름
 // 닫아도 부품은 남아 있어서, 다시 열면 받아 둔 결과를 그대로 보여 줌 (다시 안 부름)
 // visit = { days, slots } (추천 결과에서만). 있으면 소장 조회에 같이 보내서 줄마다 '고른 시간에 갈 수 있어요' 배지
 export default function HoldingSheet({ open, isbn13, title, onClose, visit }) {
@@ -90,7 +90,7 @@ export default function HoldingSheet({ open, isbn13, title, onClose, visit }) {
   const [result, setResult] = useState(null) // { key, data, denied, error }
   const [shownCount, setShownCount] = useState(PAGE_SIZE)
 
-    // 위치 거부한 사람만 쓰는 구 고르기 ('' = 서울 전체). S2에서 마지막으로 고른 구로 시작 (퀴즈 2)
+    // 위치 거부한 사람만 쓰는 구 고르기 ('' = 서울 전체). S2에서 마지막으로 고른 구로 시작
   const [district, setDistrict] = useState(loadLastDistrict)
   const [districts, setDistricts] = useState([])
   const [withAdjacent, setWithAdjacent] = useState(false) // [옆 구도 보기]로 넓혔는지
@@ -119,7 +119,7 @@ export default function HoldingSheet({ open, isbn13, title, onClose, visit }) {
       .then(({ data, denied, outside }) => {
         if (!ignore) setResult({ key: requestKey, data, denied, outside, error: null })
       })
-      // 실패 상자·인터넷 끊김만 여기로 옴 (TIMEOUT 등은 위 data.status, 퀴즈 5)
+      // 실패 상자·인터넷 끊김만 여기로 옴 (TIMEOUT 등은 위 data.status)
       .catch((err) => {
         if (!ignore) setResult({ key: requestKey, data: null, denied: false, error: err })
       })
@@ -140,7 +140,7 @@ export default function HoldingSheet({ open, isbn13, title, onClose, visit }) {
     ...districts.map((d) => ({ value: d.code, label: d.name })),
   ]
 
-  // 다른 구를 고르면 옆 구 넓히기는 끔 (그 구엔 있을 수도 있어서, 퀴즈 3)
+  // 다른 구를 고르면 옆 구 넓히기는 끔 (그 구엔 있을 수도 있어서)
   const changeDistrict = (code) => {
     setDistrict(code)
     setShownCount(PAGE_SIZE)
@@ -148,7 +148,7 @@ export default function HoldingSheet({ open, isbn13, title, onClose, visit }) {
     saveLastDistrict(code)
   }
 
-  // [옆 구도 보기]: 다시 부르지 않고 받아 둔 목록에서 고른 구 + 옆 구로 거름 (퀴즈 1)
+  // [옆 구도 보기]: 다시 부르지 않고 받아 둔 목록에서 고른 구 + 옆 구로 거름
   const showAdjacent = () => {
     setWithAdjacent(true)
     setShownCount(PAGE_SIZE)
@@ -160,13 +160,13 @@ export default function HoldingSheet({ open, isbn13, title, onClose, visit }) {
   }
   
   // 받은 목록에서 (위치 거부면 구로 거르고) 보여 줄 만큼만 자름
-  // 구를 바꿔도·[더 보기]를 눌러도·[옆 구도 보기]를 눌러도 다시 안 부름 (퀴즈 1)
+  // 구를 바꿔도·[더 보기]를 눌러도·[옆 구도 보기]를 눌러도 다시 안 부름
   const renderList = (libraries) => {
     // 구 고르기는 위치를 거부한 사람에게만 (허용한 사람은 가까운 순이 곧 내 주변)
     const filtering = result.denied && district !== ''
     const chosen = districts.find((d) => d.code === district)
     const districtName = chosen?.name ?? '고른 구'
-    // 옆 구 = 구 목록(COMMON-02)의 adjacent (퀴즈 2). 못 받았으면 빈 목록 → 버튼 안 보임
+    // 옆 구 = 구 목록(COMMON-02)의 adjacent. 못 받았으면 빈 목록 → 버튼 안 보임
     const adjacentCodes = chosen?.adjacent ?? []
     const adjacentNames = districts
       .filter((d) => adjacentCodes.includes(d.code))
@@ -215,7 +215,7 @@ export default function HoldingSheet({ open, isbn13, title, onClose, visit }) {
         )}
         {emptyMessage ?? (
           <>
-            {/* 옆 구까지 넓혔으면 범위를 알려 줌 (퀴즈 4) */}
+            {/* 옆 구까지 넓혔으면 범위를 알려 줌 */}
             {filtering && withAdjacent && (
               <p className="mb-1 text-xs text-[#616161]">
                 {districtName}와 옆 구({adjacentNames})에서 찾았어요

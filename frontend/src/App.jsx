@@ -50,7 +50,7 @@ export default function App() {
   }, [showToast])
 
   const showSplash = !alreadyShown && (loaded ? !(timeUp || tapped) : true)
-  // 걷힌 뒤에도 0.5초는 화면에 남겨서 서서히 사라지게 (퀴즈 2)
+  // 걷힌 뒤에도 0.5초는 화면에 남겨서 서서히 사라지게
   const [splashMounted, setSplashMounted] = useState(!alreadyShown)
   useEffect(() => {
     if (showSplash || !splashMounted) return

@@ -61,7 +61,7 @@ function SummaryCard({ title, value, sub, warn }) {
   )
 }
 
-// ① 요약 카드 3개 + ② 외부 API 오늘 호출량 (ADM-01). 숫자를 누르면 같은 기준으로 그 목록 화면으로 (퀴즈 1)
+// ① 요약 카드 3개 + ② 외부 API 오늘 호출량 (ADM-01). 숫자를 누르면 같은 기준으로 그 목록 화면으로
 // "AI 오늘" 카드(SB)는 선택 기능 ADM-09라 API 없음 → 뺌
 function DashboardSummary({ data, failed, onRetry, today }) {
   if (failed) {
@@ -78,7 +78,7 @@ function DashboardSummary({ data, failed, onRetry, today }) {
     return <section className="rounded-xl border border-[#E0E0E0] bg-white p-5 text-sm text-[#9E9E9E]">불러오는 중…</section>
   }
 
-  const warned = data.apiUsage.filter((u) => u.warning) // 서버 계산 (퀴즈 2)
+  const warned = data.apiUsage.filter((u) => u.warning) // 서버 계산
   const stopped = data.apiUsage.filter((u) => u.stoppedAt)
   const t = data.todo
   const todoTotal = t.parseFail + t.unmatchedEvents + t.feeUnknownEvents + t.codeLinkReview

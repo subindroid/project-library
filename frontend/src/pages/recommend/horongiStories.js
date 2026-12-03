@@ -9,7 +9,7 @@ export const HORONGI_STORIES = [
       '옛날 옛적, 가난한 선비의 방에 호롱불 하나가 살고 있었어요.',
       '호롱불은 밤마다 책을 읽는 선비를 말없이 지켜보았답니다.',
     ],
-    image: null,
+    image: '/story/story-1.webp',
   },
   {
     lines: [
@@ -76,4 +76,25 @@ export function markStorySeen(index) {
   } catch {
     // 저장 못 해도 화면은 그대로
   }
+}
+
+// 새로고침해도 같은 장면 (12/3): 이 탭에서 같은 추천 화면(주소 기록 한 칸 = location.key)이면 아까 고른 장면을 다시 씀
+// sessionStorage = 탭을 닫으면 사라짐. 다른 추천을 시작하면 key가 달라서 다음 장면으로
+const STORY_FOR_KEY = 'horongiStoryFor'
+export function storyIndexFor(pageKey) {
+  try {
+    const saved = JSON.parse(sessionStorage.getItem(STORY_FOR_KEY))
+    if (saved?.pageKey === pageKey && Number.isInteger(saved.index) && saved.index < HORONGI_STORIES.length) {
+      return saved.index
+    }
+  } catch {
+    // 못 읽으면 새로 고름
+  }
+  const index = pickStoryIndex()
+  try {
+    sessionStorage.setItem(STORY_FOR_KEY, JSON.stringify({ pageKey, index }))
+  } catch {
+    // 못 쓰면 새로고침 때 다음 장면이 나올 뿐
+  }
+  return index
 }

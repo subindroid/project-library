@@ -15,7 +15,7 @@ import CodeLinkTab from '../../components/admin/CodeLinkTab'
 // 2단계 상세 수정 · 좌표 · 운영시간 · 도서관 추가 (#106), 코드 연결 확인 탭 (ADM-10·11, ?view=code-links)
 const SIZE = 20
 
-// 위쪽 탭. 코드 연결은 주소 ?view=code-links와 같이 움직임 (대시보드 링크, 퀴즈 6)
+// 위쪽 탭. 코드 연결은 주소 ?view=code-links와 같이 움직임 (대시보드 링크)
 const TABS = [
   { value: 'libraries', label: '도서관 목록' },
   { value: 'code-links', label: '코드 연결 확인' },
@@ -110,7 +110,7 @@ export default function AdminLibraryPage() {
     setQuery((q) => ({ ...q, keyword: draft.trim(), page: 0 }))
   }
 
-  // 조건이 바뀌면 늘 첫 쪽부터 (퀴즈 4)
+  // 조건이 바뀌면 늘 첫 쪽부터
   const changeFilter = (field) => (value) => setQuery((q) => ({ ...q, [field]: value, page: 0 }))
   const goPage = (page) => setQuery((q) => ({ ...q, page }))
 
@@ -122,14 +122,14 @@ export default function AdminLibraryPage() {
     }))
   
     
-  // 등록 성공: 추가 칸 닫고 → 목록 새로 → 새 도서관 상세 칸 열기 (운영시간 넣으라고, 퀴즈 3)
+  // 등록 성공: 추가 칸 닫고 → 목록 새로 → 새 도서관 상세 칸 열기 (운영시간 넣으라고)
   const handleCreated = (created) => {
     setCreating(false)
     setEditingId(created.id)
     setRetry((n) => n + 1)
   }
 
-  // 숨김 / 다시 보이기: 지우지 않고 active만 바꿈 (즐겨찾기 지킴, 퀴즈 2)
+  // 숨김 / 다시 보이기: 지우지 않고 active만 바꿈 (즐겨찾기 지킴)
   const handleConfirm = () => {
     const library = target
     const nextActive = !library.active

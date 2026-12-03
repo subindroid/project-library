@@ -17,7 +17,7 @@ export default function LoginPage() {
   const from = location.state?.from ?? '/' // 로그인 필요 팝업·홈이 넘겨준 원래 주소
   const kakaoError = searchParams.get('error') === 'kakao'
 
-  // 카카오 실패·취소로 돌아옴 (#47: 지금은 둘 다 error=kakao → 흔한 쪽인 '취소' 문구, 퀴즈 4)
+  // 카카오 실패·취소로 돌아옴 (#47: 지금은 둘 다 error=kakao → 흔한 쪽인 '취소' 문구)
   useEffect(() => {
     if (!kakaoError) return
     showToast('로그인이 취소됐어요')
@@ -29,7 +29,7 @@ export default function LoginPage() {
   if (me === undefined) return null
   if (me) return <Navigate to="/" replace />
 
-  // ③ 카카오: 페이지를 통째로 이동 (axios 아님, 퀴즈 1). 원래 주소는 탭에 맡김
+  // ③ 카카오: 페이지를 통째로 이동 (axios 아님). 원래 주소는 탭에 맡김
   const handleKakao = () => {
     saveReturnTo(from)
     window.location.href = '/api/auth/kakao/login'
