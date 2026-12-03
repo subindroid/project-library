@@ -13,24 +13,26 @@ import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.mercury.backend.admin.dto.AdminNoticeResponse;
+import com.mercury.backend.admin.dto.AdminNotificationResponse;
 import com.mercury.backend.global.common.ApiResponse;
 import com.mercury.backend.global.common.PageResponse;
 import com.mercury.backend.notification.dto.NoticeCreateRequest;
 import com.mercury.backend.notification.dto.NoticeEditRequest;
+import com.mercury.backend.notification.service.NoticePushService;
 import com.mercury.backend.notification.service.NoticeService;
 
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 
 /*
- * [8.3] 관리자 공지 A5 (API-ADM-15). /api/admin/** 는 SecurityConfig가 ADMIN만 들여보냄
- * 2단계에서 공지 전체 푸시(ADM-16) 주소 1개를 여기에 더해요
+ * [8.3] 관리자 공지 A5 (API-ADM-15, [2단계] ADM-16 전체 푸시). /api/admin/** 는 SecurityConfig가 ADMIN만 들여보냄
  */
 @RestController
 @RequiredArgsConstructor
 public class AdminNoticeController {
 
     private final NoticeService noticeService;
+    private final NoticePushService noticePushService;     // [2단계]
 
     /* GET /api/admin/notices?keyword=&page=0&size=20 (숨긴 것도, 최신순) */
     @GetMapping("/api/admin/notices")
@@ -67,5 +69,15 @@ public class AdminNoticeController {
     public ApiResponse<Void> delete(@PathVariable Long id) {
         noticeService.delete(id);
         return ApiResponse.ok(null);
+    }
+
+    /*
+     * [2단계] POST /api/admin/notices/{id}/push → 보낸 기록 한 줄 { id, notificationType:"NOTICE", targetCount, successCount, failCount, … }
+     * 하루 1회. 막히면 400(숨긴 공지) / 404 / 409 PUSH_QUIET_HOURS·NOTICE_PUSH_ALREADY_SENT / 503 PUSH_UNAVAILABLE
+     * "정말 보낼까요?" 확인 창은 화면(A5)이 띄워요 (ADM-06 보안 줄)
+     */
+    @PostMapping("/api/admin/notices/{id}/push")
+    public ApiResponse<AdminNotificationResponse> push(@PathVariable Long id, @AuthenticationPrincipal Long adminId) {
+        return ApiResponse.ok(AdminNotificationResponse.from(noticePushService.push(id, adminId)));
     }
 }
