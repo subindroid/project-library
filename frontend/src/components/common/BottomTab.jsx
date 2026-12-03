@@ -5,6 +5,8 @@ import { useAuth } from '../../context/AuthContext'
 import LoginRequiredPopup from '../auth/LoginRequiredPopup'
 
 // 하단 탭 4개 (화면 목록 '모든 화면 공통' 확정). 11/20 글자 위에 선 아이콘
+// 12/3 승은 그림: 칸마다 책장 한 칸(224×112, 지금은 넷 다 같은 그림). 고른 칸은 살짝 올라옴
+//   (띠 위에 칸을 띄엄띄엄 올리는 방식도 해 봤는데 별로라 되돌림, 12/3)
 const tabs = [
   { to: '/', label: '홈', end: true, Icon: House },
   { to: '/recommend', label: '추천', Icon: Sparkles },
@@ -18,7 +20,7 @@ export default function BottomTab() {
 
   return (
     <>
-      <nav className="fixed bottom-0 left-1/2 z-30 w-full max-w-md -translate-x-1/2 border-t border-[#EEE9DF] bg-paper">
+      <nav className="fixed bottom-0 left-1/2 z-30 w-full max-w-md -translate-x-1/2 bg-[#4A2E1C]">
         <ul className="flex">
           {tabs.map((tab) => (
             <li key={tab.to} className="flex-1">
@@ -33,8 +35,10 @@ export default function BottomTab() {
                   }
                 }}
                 className={({ isActive }) =>
-                  `flex h-14 flex-col items-center justify-center gap-0.5 text-[11px] ${
-                    isActive ? 'font-bold text-[#212121]' : 'text-[#9E9E9E]'
+                  `flex h-14 flex-col items-center justify-center gap-0.5 bg-[url('/brand/tab-shelf.webp')] bg-[length:100%_100%] font-['Gowun_Batang'] text-[11px] transition-transform duration-200 motion-reduce:transition-none ${
+                    isActive
+                      ? '-translate-y-1.5 font-bold text-[#FFF8EE] drop-shadow-[0_1px_1px_rgba(0,0,0,0.6)]'
+                      : 'text-[#FFF8EE]/65'
                   }`
                 }
               >

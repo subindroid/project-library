@@ -212,16 +212,19 @@ export default function MyPage() {
         </section>
 
         {/* ⑧ 내 서재 카드 → S13 */}
-        <Link to="/me/reading-logs" className={`${cardClass} flex items-center justify-between`}>
+        {/* 12/3 승은 그림 (832×200, 오른쪽 책장). 왼쪽 빈 칸에 글씨 */}
+        <Link
+          to="/me/reading-logs"
+          className="flex aspect-[832/200] items-center rounded-[3px] border border-[#B9A88F] bg-[#FFFDF8] bg-[url('/brand/my-shelf.webp')] bg-cover bg-right px-4"
+        >
           <div>
-            <p className="text-sm font-medium text-[#212121]">내 서재</p>
-            <p className="mt-1 text-xs text-[#616161]">
+            <p className="font-['Gowun_Batang'] text-base font-bold text-[#4A3424]">내 서재 ›</p>
+            <p className="mt-1 font-['Gowun_Dodum'] text-xs text-[#8B6B4A]">
               {reading.readingCount === 0
                 ? '아직 기록한 책이 없어요'
                 : `읽은 책 ${reading.readingCount}권${reading.ratingAverage != null ? ` · 평균 별점 ★${reading.ratingAverage.toFixed(1)}` : ''}`}
             </p>
           </div>
-          <ChevronRight size={18} className="text-[#9E9E9E]" aria-hidden="true" />
         </Link>
 
         {/* ⑨ 알림 설정 · ⑩ 공지사항 */}

@@ -17,6 +17,7 @@ import ReviewItem from '../../components/book/ReviewItem'
 import Skeleton from '../../components/common/Skeleton'
 import { useAuth } from '../../context/AuthContext'
 import { useToast } from '../../context/ToastContext'
+import ReviewBanner from '../../components/common/ReviewBanner'
 
 const NO_INFO = '정보 없음'
 // 다시 시도해도 소용없는 오류 → [뒤로 가기] (S5와 같은 방식, 퀴즈 7)
@@ -138,10 +139,10 @@ export default function BookDetailPage() {
   // 서로의 책 이야기 (퀴즈 3·8)
   const renderReviews = (book) => {
     const header = (
-      <div className="flex items-center justify-between">
-        <h3 className="font-['Gowun_Batang'] text-base font-bold text-[#4A3424]">서로의 책 이야기</h3>
+      <div className="flex flex-col gap-1">
+        <ReviewBanner as="h3" framed />
         {book.ratingAverage != null && (
-          <span className="flex items-center gap-1 text-sm text-[#4A3424]">
+          <span className="flex items-center justify-end gap-1 text-sm text-[#4A3424]">
             <Star size={14} aria-hidden="true" className="fill-[#C9A43A] text-[#C9A43A]" />
             {book.ratingAverage.toFixed(1)}
             <span className="text-[#8B6B4A]">· 리뷰 {book.reviewCount}개</span>

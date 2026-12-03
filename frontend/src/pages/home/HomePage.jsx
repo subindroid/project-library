@@ -13,7 +13,6 @@ import { getPopularBooks, getRecentReviews, getTodayBook } from '../../api/bookA
 import { searchLibraries } from '../../api/libraryApi'
 import { getDistricts } from '../../api/districtApi'
 import { getMyLocation, isInSeoul, loadLastDistrict } from '../../utils/location'
-import { Search } from 'lucide-react'
 import { getNotices } from '../../api/noticeApi'
 import Skeleton from '../../components/common/Skeleton'
 
@@ -176,11 +175,13 @@ export default function HomePage() {
         <EventSummaryCard eventCount={eventCount} programCount={programCount} />
         <RecommendCard />
         {notice === undefined ? <Skeleton className="h-11 w-full rounded-xl" /> : <NoticeBanner notice={notice} />}
+        {/* 12/3 승은 그림 (896×128, 오른쪽 돋보기·책). 왼쪽 60%에 글씨 */}
         <Link
           to="/books/search"
-          className="flex items-center justify-center gap-1.5 rounded-[3px] border border-[#B9A88F] bg-[#FFFDF8] py-4 text-center font-['Gowun_Batang'] text-sm text-[#4A3424]"
+          className="flex aspect-[7/1] min-h-12 flex-col justify-center rounded-[3px] bg-[#323135] bg-[url('/brand/find-button.webp')] bg-cover bg-right pl-4"
         >
-          <Search size={16} className="text-[#8B6B4A]" aria-hidden="true" />책 찾기 (제목·저자·기억나는 내용) ›
+          <span className="font-['Gowun_Batang'] text-[15px] font-bold text-[#FFF8EE]">책 찾기 ›</span>
+          <span className="font-['Gowun_Dodum'] text-[11px] text-[#FFF8EE]/70">제목·저자·기억나는 내용으로</span>
         </Link>
         <BookSection
           popular={books?.popular ?? null}
