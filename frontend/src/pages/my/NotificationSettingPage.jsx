@@ -8,8 +8,8 @@ import { useToast } from '../../context/ToastContext'
 import PageHeader from '../../components/common/PageHeader'
 
 // S15 알림 설정 (SB v1.1, API-ME-01 · ME-02). 회원만 (router의 RequireMember)
-// 스위치를 누르면 즉시 그 칸만 저장 (퀴즈 1). 알림 칸은 본인 확인 필요 없음 (퀴즈 2)
-// 화면은 먼저 바꿔 보여 주고, 실패하면 되돌림 (퀴즈 3). 성공하면 응답을 setMe (퀴즈 4)
+// 스위치를 누르면 즉시 그 칸만 저장. 알림 칸은 본인 확인 필요 없음
+// 화면은 먼저 바꿔 보여 주고, 실패하면 되돌림. 성공하면 응답을 setMe
 // 7.9 '이 기기로 받을지'는 [알림 받기] 따로 (PUSH-01~03, 수빈 md). 스위치는 '무엇을 받을지'만
 // 스위치를 다 꺼도 구독은 남김 (공지는 끌 수 없어서) → 지우는 건 위 박스의 [알림 끄기]
 const ITEMS = [
@@ -115,16 +115,16 @@ export default function NotificationSettingPage() {
     const next = !before
     setValues((prev) => ({ ...prev, [item.key]: next })) // 먼저 바꿔 보여 줌
     setSavingKey(item.key)
-    updateMe({ [item.field]: next }) // 그 칸만 (퀴즈 1)
-      .then((newMe) => setMe(newMe)) // 다른 화면도 같은 값 (퀴즈 4)
+    updateMe({ [item.field]: next }) // 그 칸만
+      .then((newMe) => setMe(newMe)) // 다른 화면도 같은 값
       .catch((err) => {
-        setValues((prev) => ({ ...prev, [item.key]: before })) // 실패하면 되돌림 (퀴즈 3)
+        setValues((prev) => ({ ...prev, [item.key]: before })) // 실패하면 되돌림
         showToast(err.message)
       })
       .finally(() => setSavingKey(null))
   }
 
-  // [알림 받기] (꼭 클릭 안에서 바로, 7.9 퀴즈 1)
+  // [알림 받기] (브라우저 규칙: 알림 권한은 꼭 클릭 안에서 바로 물어야 함, 7.9)
   const handlePushOn = () => {
     setPushBusy(true)
     turnOnPush(push.publicKey)

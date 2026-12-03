@@ -170,8 +170,8 @@ function Horongi({ corner, book }) {
 // S1 홈 큰 상자: 창밖 그림(시간대별) + 호롱이 + 지금 열려 있는 도서관 수 (11/24 승은)
 // - 아래 띠(카드 아래 약 1/3) 전체가 S2로 (11/25 #67 A 리뷰 → A안)
 //   위쪽 그림은 안 눌림: 카드가 커서 화면 내리다 실수로 눌리거나, 호롱이를 빗나가 누르는 걸 막으려고
-// - 띠는 그림 상자 안에 둬서 아래 모서리도 카드처럼 둥글게 잘림 (퀴즈 1)
-// - 호롱이(z-index 20)는 띠보다 위라 BR 자리에서 겹쳐도 호롱이가 먼저 받음 (퀴즈 2)
+// - 띠는 그림 상자 안에 둬서 아래 모서리도 카드처럼 둥글게 잘림
+// - 호롱이(z-index 20)는 띠보다 위라 BR 자리에서 겹쳐도 호롱이가 먼저 받음
 // - [도서관 찾기] 버튼을 빼고 '책으로 가는 길'을 그림 안으로 (둘 다 S2로 가서 겹쳐서)
 // - 호롱이는 카드 밖으로 살짝 빠져나와서, 위 공지·아래 행사 칸 모서리를 조금 걸침
 // openScope = 센 범위 이름 ('내 주변 2km' / '마포구' / '서울 공공도서관', 받는 중이면 null)
@@ -187,7 +187,7 @@ export default function HeroCard({ openCount, openScope, todayBook }) {
         {/* 그림 어디를 눌러도 도서관 찾기 (12/2 피드백). Tab·화면 읽기는 아래 띠 링크 하나로 */}
         <Link to="/libraries" tabIndex={-1} aria-hidden="true" className="absolute inset-0 z-[1]" />
         <Link to="/libraries" className="hero-strip">
-          {/* 바깥 띠가 Link라 글자는 span (a 안에 a 금지, 퀴즈 4) */}
+          {/* 바깥 띠가 Link라 글자는 span (a 안에 a 금지) */}
           <span className="hero-line">
             {/* 범위는 작은 줄에 (큰 줄이 길어지지 않게, 11/25) */}
             <small>책으로 가는 길{openScope && ` · ${openScope}`}</small>

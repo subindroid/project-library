@@ -2,10 +2,10 @@ import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 
 // S1 홈 행사·프로그램 띠 (8.8, 12/1 승은 그림): 빨강 = 책 행사, 파랑 = 책 프로그램
-// 6초마다 스르륵 바뀜 (두 장 겹쳐 두고 투명도만, 퀴즈 2)
+// 6초마다 스르륵 바뀜 (두 장 겹쳐 두고 투명도만)
 // 띠 아래 탭 대신 그림 오른쪽 아래 작은 점 두 개 (12/1 승은: 띠만 깔끔하게). 점을 누르면 그 띠로
-// 점은 링크 밖에 겹쳐 둠 (링크 안 버튼이면 점을 눌러도 S4로 가 버림, 퀴즈 4)
-// 동작 줄이기 설정이면 저절로 안 넘김 → 점으로만 (퀴즈 6)
+// 점은 링크 밖에 겹쳐 둠 (링크 안 버튼이면 점을 눌러도 S4로 가 버림)
+// 동작 줄이기 설정이면 저절로 안 넘김 → 점으로만
 // 숫자 = 지금 진행 중(ONGOING) totalCount. null이면(받는 중·실패) '-' (홈에선 토스트 안 띄움)
 const SLIDE_MS = 6000
 
@@ -24,7 +24,7 @@ export default function EventSummaryCard({ eventCount, programCount }) {
   useEffect(() => {
     if (!auto) return
     const timer = setInterval(() => setIndex((i) => (i + 1) % SLIDES.length), SLIDE_MS)
-    return () => clearInterval(timer) // 홈을 떠나거나 다시 셀 때 옛 타이머 끄기 (퀴즈 3)
+    return () => clearInterval(timer) // 홈을 떠나거나 다시 셀 때 옛 타이머 끄기
   }, [auto, round])
 
   const choose = (i) => {

@@ -50,8 +50,8 @@ function WriteSkeleton() {
   )
 }
 
-// S13-1 별점·리뷰 쓰기 (SB v1.1, API-LOG-02·03). 회원만: router의 RequireMember (퀴즈 1)
-// 새로 쓰기 / 수정은 BOOK-03 myReadingLog로 판단 (퀴즈 2)
+// S13-1 별점·리뷰 쓰기 (SB v1.1, API-LOG-02·03). 회원만: router의 RequireMember
+// 새로 쓰기 / 수정은 BOOK-03 myReadingLog로 판단
 export default function ReadingLogWritePage() {
   const { isbn } = useParams()
   const navigate = useNavigate()
@@ -85,7 +85,7 @@ export default function ReadingLogWritePage() {
   }, [requestKey, isbn])
 
   const myLog = result?.book?.myReadingLog ?? null
-  // 쓴 내용이 있나 = 처음 값과 달라졌나 (퀴즈 5)
+  // 쓴 내용이 있나 = 처음 값과 달라졌나
   const dirty = !loading && !result.error && (form.rating !== (myLog?.rating ?? 0) || form.review !== (myLog?.review ?? ''))
 
   // 앞 화면이 없으면(주소로 바로 옴) S12로
@@ -93,17 +93,17 @@ export default function ReadingLogWritePage() {
   const handleBack = () => (dirty ? setLeavePopupOpen(true) : goBack())
 
   const handleSave = () => {
-    const body = { rating: form.rating, review: form.review.trim() || null } // 빈칸·공백만이면 null (퀴즈 4)
+    const body = { rating: form.rating, review: form.review.trim() || null } // 빈칸·공백만이면 null
     setSaving(true)
     setErrorText('')
     const request = myLog ? updateReadingLog(myLog.id, body) : createReadingLog({ isbn13: isbn, ...body })
     request
       .then(() => {
         showToast('저장했어요')
-        goBack() // 이전 화면으로 → S12가 다시 불러서 버튼이 바뀜 (퀴즈 6)
+        goBack() // 이전 화면으로 → S12가 다시 불러서 버튼이 바뀜
       })
       .catch((err) => {
-        if (err.code === 'FORBIDDEN_WORD') setErrorText(err.message) // 칸 아래 (퀴즈 7)
+        if (err.code === 'FORBIDDEN_WORD') setErrorText(err.message) // 칸 아래
         else showToast(err.message)
         setSaving(false)
       })
@@ -166,7 +166,7 @@ export default function ReadingLogWritePage() {
           <p className="mt-1 text-xs text-[#9E9E9E]">리뷰는 '서로의 책 이야기'에 모두에게 보여요</p>
         </section>
 
-        {/* ⑤ 저장: 별점을 골라야 누를 수 있음 (퀴즈 3) */}
+        {/* ⑤ 저장: 별점을 골라야 누를 수 있음 */}
         <button
           type="button"
           onClick={handleSave}

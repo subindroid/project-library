@@ -3,7 +3,7 @@ import { X } from 'lucide-react'
 import { replaceLibraryHours } from '../../api/adminApi'
 import { useToast } from '../../context/ToastContext'
 
-// A2 운영시간 직접 입력 (ADM-09 PUT = 통째로 바꾸기, 퀴즈 1)
+// A2 운영시간 직접 입력 (ADM-09 PUT = 통째로 바꾸기)
 // 저장하면 hoursManual = true → 다음 서울 수집이 이 운영시간을 안 덮어씀
 const DAYS = [
   ['MON', '월'],
@@ -16,7 +16,7 @@ const DAYS = [
 ]
 const MAX_PERIODS = 3 // 하루 구간 (점심시간 등)
 
-// "09:00" ~ "23:59", 하루 끝은 "24:00" (퀴즈 3)
+// "09:00" ~ "23:59", 하루 끝은 "24:00"
 const TIME_RULE = /^(([01]\d|2[0-3]):[0-5]\d|24:00)$/
 
 const HOLIDAY_OPTIONS = [
@@ -47,7 +47,7 @@ function toDays(library) {
   return days
 }
 
-// 화면 → PUT body. 휴관 요일은 hours에 안 넣고 closedWeekdays에만 (퀴즈 2). 빈 구간은 뺌
+// 화면 → PUT body. 휴관 요일은 hours에 안 넣고 closedWeekdays에만. 빈 구간은 뺌
 function buildBody(days, holiday, nthRule) {
   const hours = []
   const closedWeekdays = []

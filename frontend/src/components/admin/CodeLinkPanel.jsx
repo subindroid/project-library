@@ -6,7 +6,7 @@ import { KIND_TEXT, SOURCE_TEXT, kindOf } from '../../utils/codeLink'
 // A2 코드 연결 확인 오른쪽 칸 (ADM-11). [지금 값 | 새 값] 나란히 (SB A2 11/5 v1.2, DATA-02 ②)
 // 부르는 쪽이 key={줄 id}를 줌 → 다른 줄을 누르면 칸이 새로 만들어져서 [변경] 검색도 비워짐
 
-// extDetail = JSON 글자 → 객체. 비었거나 깨졌으면 빈 객체 (퀴즈 5)
+// extDetail = JSON 글자 → 객체. 비었거나 깨졌으면 빈 객체
 function parseDetail(text) {
   if (!text) return {}
   try {
@@ -30,7 +30,7 @@ export default function CodeLinkPanel({ link, busy, onClose, onAction }) {
   const detail = parseDetail(link.extDetail)
   const lib = link.library // 붙은 도서관 (새 코드면 null일 수 있음)
 
-  // [다른 도서관 고르기]: 이름으로 찾아서 고르기 (ADM-05, 퀴즈 3)
+  // [다른 도서관 고르기]: 이름으로 찾아서 고르기 (ADM-05)
   const [changeOpen, setChangeOpen] = useState(false)
   const [draft, setDraft] = useState('')
   const [search, setSearch] = useState({ status: 'idle', items: [] }) // idle | loading | done | failed
@@ -49,7 +49,7 @@ export default function CodeLinkPanel({ link, busy, onClose, onAction }) {
   if (kind === 'NEW') {
     if (lib) note = '이 도서관과 같은 곳인지 확인하고 연결해 주세요'
     else if (link.source === 'SEOUL') note = '서울 데이터에 새로 생긴 도서관이에요. 등록하면 새 값으로 도서관을 만들어요'
-    else note = '연결할 우리 도서관을 골라 주세요' // 정보나루·국립은 새로 못 만듦 (퀴즈 2)
+    else note = '연결할 우리 도서관을 골라 주세요' // 정보나루·국립은 새로 못 만듦
   } else if (kind === 'CHANGED') {
     note = '승인하면 새 값으로 바꿔요 (좌표는 서울 안일 때만, 운영시간은 그대로)'
   } else if (kind === 'MISSING') {

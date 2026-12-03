@@ -5,6 +5,11 @@ import client from './client'
 // 급상승(TRENDING)은 ageGroup·gender·periodStart = null. 아직 수집 전이면 baseDate = null, items = [] (#74)
 export const getPopularBooks = (params) => client.get('/books/popular', { params })
 
+// API-BOOK-02 제목·저자 책 검색 (누구나, S14 [제목·저자로], #119). 카카오 정확도순
+// params = { query, page, size } → { query, items: [{ isbn13, title, author, publisher, coverUrl }], page, size, totalCount, hasNext }
+// [더 보기]는 hasNext로 (totalCount는 대략값). 검색어 없음·100자 넘음 400, 카카오 실패·오늘 몫 다 씀 502
+export const searchBooks = (params) => client.get('/books/search', { params })
+
 // API-BOOK-03 책 상세. 없는 책이면 404 BOOK_NOT_FOUND
 // 로그인했으면 myReadingLog·latestReviews(최신 3개)를 채움, 비회원은 null·[] (#74)
 // kdc·kdcName = 주제 (없으면 null → 주제 칩 숨김)

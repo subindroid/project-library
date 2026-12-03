@@ -1,5 +1,5 @@
 // PWA 설치 신호 보관함 (앱 전체 공용)
-// 크롬은 "설치할 수 있어요" 신호(beforeinstallprompt)를 페이지가 열릴 때 한 번 보냄 → 놓치면 다시 안 옴 (퀴즈 1)
+// 크롬은 "설치할 수 있어요" 신호(beforeinstallprompt)를 페이지가 열릴 때 한 번 보냄 → 놓치면 다시 안 옴
 // 그래서 main.jsx에서 앱 켤 때 바로 받아 두고, 처음 팝업 · 마이페이지 [앱으로 설치하기]가 꺼내 씀
 let deferredPrompt = null
 const listeners = new Set()
@@ -7,7 +7,7 @@ const notify = () => listeners.forEach((fn) => fn())
 
 export function initInstallPrompt() {
   window.addEventListener('beforeinstallprompt', (e) => {
-    e.preventDefault() // 크롬 자체 안내 대신 우리 버튼으로 (퀴즈 2)
+    e.preventDefault() // 크롬 자체 안내 대신 우리 버튼으로
     deferredPrompt = e
     notify()
   })
@@ -37,7 +37,7 @@ export async function promptInstall() {
   return outcome
 }
 
-// 홈 화면 앱으로 열었나 (그럼 설치 안내는 안 보여 줌, 퀴즈 3)
+// 홈 화면 앱으로 열었나 (그럼 설치 안내는 안 보여 줌)
 export const isStandalone = () =>
   window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true
 

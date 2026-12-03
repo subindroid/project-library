@@ -79,7 +79,7 @@ export default function LibraryDetailPage() {
   const navigate = useNavigate()
   const showToast = useToast()
   const { me, setMe } = useAuth()
-  // 즐겨찾기 요청 중 (답이 올 때까지 별 버튼 막기, 퀴즈 2·3)
+  // 즐겨찾기 요청 중 (답이 올 때까지 별 버튼 막기)
   const [saving, setSaving] = useState(false)
 
   // 화면이 뜰 때 + id나 reloadKey가 바뀔 때 서버에 물어봄
@@ -105,7 +105,7 @@ export default function LibraryDetailPage() {
     setReloadKey((key) => key + 1)
   }
 
-  // 즐겨찾기 요청이 실패했을 때: 로그인이 풀렸으면(401) 로그인 팝업, 아니면 서버 문구 토스트 (퀴즈 4·5)
+  // 즐겨찾기 요청이 실패했을 때: 로그인이 풀렸으면(401) 로그인 팝업, 아니면 서버 문구 토스트
   // 별은 안 바꿈 → 원래 모양 그대로
   const handleFavoriteError = (err) => {
     if (err.code === 'LOGIN_REQUIRED') {
@@ -116,7 +116,7 @@ export default function LibraryDetailPage() {
     showToast(err.message)
   }
 
-  // ☆ → ★ (API-FAV-02). 별은 서버 답(data.favorite)으로 바꿈 (퀴즈 1)
+  // ☆ → ★ (API-FAV-02). 별은 서버 답(data.favorite)으로 바꿈
   const handleAdd = () => {
     setSaving(true)
     addFavorite(id)
@@ -158,7 +158,7 @@ export default function LibraryDetailPage() {
     handleAdd()
   }
 
-  // 비회원 ☆ → 로그인 → 돌아왔을 때 즐겨찾기 이어서 (SB 노출 정책, 퀴즈 7)
+  // 비회원 ☆ → 로그인 → 돌아왔을 때 즐겨찾기 이어서 (SB 노출 정책)
   // 메모는 한 번 보면 바로 지움 (다른 도서관이면 오래된 메모라 그냥 버림)
   useEffect(() => {
     if (!me || !library) return

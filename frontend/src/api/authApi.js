@@ -38,7 +38,7 @@ export const resetPassword = (email, newPassword) => client.post('/auth/password
 // 틀리면 지금은 401 LOGIN_FAILED (11/9 결정은 400 PASSWORD_MISMATCH → 수빈께 말함). 화면은 둘 다 "비밀번호가 맞지 않아요."
 export const reauth = (password) => client.post('/auth/reauth', { password })
 
-// 카카오 회원 본인 확인: fetch가 아니라 이 주소로 페이지를 옮김 → 카카오 → /me?reauth=ok | fail (퀴즈 1)
+// 카카오 회원 본인 확인: fetch가 아니라 이 주소로 페이지를 옮김 → 카카오 → /me?reauth=ok | fail
 export const KAKAO_REAUTH_URL = '/api/auth/kakao/login?purpose=reauth'
 
 // API-ME-03 탈퇴 (본인 확인 5분 안, 넘으면 403 REAUTH_REQUIRED). 성공하면 서버가 세션을 끊음
@@ -50,12 +50,12 @@ export const withdraw = () =>
   })
 
 
-// API-ME-02 내 정보 수정 (보낸 칸만 바뀜, 퀴즈 1). 프로필 칸은 본인 확인 10분 안, 넘으면 403 REAUTH_REQUIRED
-// body 예) { gender: 'MALE' } · { nickname, profileType, profileColor }. 응답 = /api/me와 같은 모양 (퀴즈 4)
+// API-ME-02 내 정보 수정 (보낸 칸만 바뀜). 프로필 칸은 본인 확인 10분 안, 넘으면 403 REAUTH_REQUIRED
+// body 예) { gender: 'MALE' } · { nickname, profileType, profileColor }. 응답 = /api/me와 같은 모양
 export const updateMe = (body) => client.patch('/me', body)
 
 
-// API-ME-04 내 사진 올리기 (본인 확인 10분 안). FormData에 file, Content-Type은 안 적음 (브라우저가 경계까지 적음, 퀴즈 2)
+// API-ME-04 내 사진 올리기 (본인 확인 10분 안). FormData에 file, Content-Type은 안 적음 (브라우저가 경계까지 적음)
 // 서버가 512 정사각형 jpg로 줄이고 OpenAI로 검사 → 통과하면 프로필이 PHOTO. data = { profile: { type, color, imageUrl } }
 // 오류: 400 IMAGE_INVALID(형식·5MB) / 400 IMAGE_REJECTED(부적절) / 502 EXTERNAL_API_ERROR(검사 못 함) / 403 REAUTH_REQUIRED
 // 검사(약 4초)가 있어서 30초까지 기다림

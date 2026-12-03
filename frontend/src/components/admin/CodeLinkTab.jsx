@@ -70,7 +70,7 @@ export default function CodeLinkTab() {
     setQuery((q) => ({ ...q, page }))
   }
 
-  // 처리한 줄은 "확인 필요"가 아니니 목록에서 뺌 (다시 안 불러도 됨, 퀴즈 4)
+  // 처리한 줄은 "확인 필요"가 아니니 목록에서 뺌 (다시 안 불러도 됨)
   const removeRow = (id) =>
     setResult((prev) => ({
       ...prev,

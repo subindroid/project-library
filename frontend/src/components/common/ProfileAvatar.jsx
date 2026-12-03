@@ -3,7 +3,7 @@ import { useState } from 'react'
 // 프로필 동그라미 (S8 ②, 나중에 S8-1 · 상단 작은 프로필에서도 씀, #56 리뷰 2)
 // profile = /api/me 의 profile { type, color, imageUrl }
 //   HORONGI: 배경색 + 기본 호롱이 그림 (12/3 승은 그림) / NONE: 배경색만
-//   PHOTO · KAKAO: 사진. 못 불러오면 호롱이 기본 (SB S8 ② 예외, 퀴즈 7)
+//   PHOTO · KAKAO: 사진. 못 불러오면 호롱이 기본 (SB S8 ② 예외)
 // size = 지름(px). 숫자가 바뀌는 크기라 Tailwind 대신 style로
 const DEFAULT_COLOR = '#F1ECE2' // 색을 안 고른 사람 (index.css tint와 같은 색)
 

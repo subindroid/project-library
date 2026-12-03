@@ -20,7 +20,7 @@ import { useToast } from '../../context/ToastContext'
 import ReviewBanner from '../../components/common/ReviewBanner'
 
 const NO_INFO = '정보 없음'
-// 다시 시도해도 소용없는 오류 → [뒤로 가기] (S5와 같은 방식, 퀴즈 7)
+// 다시 시도해도 소용없는 오류 → [뒤로 가기] (S5와 같은 방식)
 const BACK_CODES = ['BOOK_NOT_FOUND', 'INVALID_INPUT']
 // 카카오 표지는 작은 썸네일(…/thumb/R120x174…?fname=원본주소). 크게 볼 땐 원본 주소를 꺼내 씀 (11/25)
 // 못 꺼내면 받은 주소 그대로
@@ -70,7 +70,7 @@ export default function BookDetailPage() {
   const { me } = useAuth()
   const showToast = useToast()
 
-  // 추천 결과(S10-2) [책 자세히]만 state로 이유를 줌. 다른 길로 오거나 새로고침하면 없음 → 칸 숨김 (퀴즈 1)
+  // 추천 결과(S10-2) [책 자세히]만 state로 이유를 줌. 다른 길로 오거나 새로고침하면 없음 → 칸 숨김
   const reason = location.state?.reason
 
   const [reloadKey, setReloadKey] = useState(0)
@@ -106,7 +106,7 @@ export default function BookDetailPage() {
   // 주소를 바로 열어서 앞 화면이 없으면 홈으로 (React Router가 history.state.idx에 몇 번째 화면인지 적어 둠)
   const goBack = () => (window.history.state?.idx > 0 ? navigate(-1) : navigate('/'))
 
-  // [읽었어요]: 비회원 → 로그인 필요 팝업 / 회원 → S13-1이 아직 없어서 토스트 (퀴즈 2)
+  // [읽었어요]: 비회원 → 로그인 필요 팝업 / 회원 → S13-1이 아직 없어서 토스트
   const handleRead = () => {
     if (!me) {
       setLoginPopupOpen(true)
@@ -127,7 +127,7 @@ export default function BookDetailPage() {
           book: {
             ...prev.book,
             reviewCount: prev.book.reviewCount - 1,
-            myReadingLog: { ...prev.book.myReadingLog, review: null }, // 별점·내 서재는 그대로 (퀴즈 5)
+            myReadingLog: { ...prev.book.myReadingLog, review: null }, // 별점·내 서재는 그대로
             latestReviews: prev.book.latestReviews.filter((r) => r.id !== logId),
           },
         }))
@@ -136,7 +136,7 @@ export default function BookDetailPage() {
       .finally(() => setDeleting(false))
   }
 
-  // 서로의 책 이야기 (퀴즈 3·8)
+  // 서로의 책 이야기
   const renderReviews = (book) => {
     const header = (
       <div className="flex flex-col gap-1">
@@ -317,7 +317,7 @@ export default function BookDetailPage() {
           </button>
         </div>
 
-        {/* ④ 책 소개: 서버가 정보나루 → 카카오 순으로 채워 줌, 둘 다 없으면 '정보 없음' (퀴즈 4) */}
+        {/* ④ 책 소개: 서버가 정보나루 → 카카오 순으로 채워 줌, 둘 다 없으면 '정보 없음' */}
         {book.description ? (
           <ExpandableText title="책 소개" text={book.description} />
         ) : (

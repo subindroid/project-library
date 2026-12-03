@@ -10,7 +10,7 @@ import { peekReturnTo } from '../../utils/returnTo'
 import BottomSheet from '../../components/common/BottomSheet'
 import { AGREEMENT_TEXTS } from './agreementTexts'
 
-// 연령대 글자 → API 값 (S2 DAY_PARAMS와 같은 방식, 퀴즈 5). 객체 순서 = 드롭다운 순서
+// 연령대 글자 → API 값 (S2 DAY_PARAMS와 같은 방식). 객체 순서 = 드롭다운 순서
 const AGE_GROUPS = {
   '10대': 'TEENS',
   '20대': 'TWENTIES',
@@ -22,7 +22,7 @@ const AGE_GROUPS = {
 // 닉네임 규칙 (서버 NicknameService와 같음, #42). 화면에서 먼저 걸러서 요청을 아낌
 const NICKNAME_RULE = /^[가-힣a-zA-Z0-9]{2,20}$/
 
-// 닉네임 확인 결과 → 문구 (문구표 S7, 퀴즈 1)
+// 닉네임 확인 결과 → 문구 (문구표 S7)
 const NICKNAME_TEXT = {
   AVAILABLE: '사용할 수 있는 닉네임이에요',
   DUPLICATE: '이미 쓰고 있는 닉네임이에요.',
@@ -49,7 +49,7 @@ export default function SignupInfoPage() {
   const { setMe } = useAuth()
   const showToast = useToast()
 
-  // 어디서 왔나 (퀴즈 2): 주소에 nickname이 있으면 카카오, 메모리에 draft가 있으면 이메일
+  // 어디서 왔나: 주소에 nickname이 있으면 카카오, 메모리에 draft가 있으면 이메일
   const kakaoNickname = searchParams.get('nickname')
   const isKakao = kakaoNickname !== null
   const [draft] = useState(getSignupDraft) // { email, password } 또는 null
@@ -67,13 +67,13 @@ export default function SignupInfoPage() {
     const [openDoc, setOpenDoc] = useState(null) // [보기]로 연 글 ('terms' | 'privacy')
   const [submitting, setSubmitting] = useState(false)
 
-  // 전체 동의는 저장하지 않고 계산 (퀴즈 4)
+  // 전체 동의는 저장하지 않고 계산
   const allAgreed = AGREEMENTS.every(({ key }) => agree[key])
   const requiredAgreed = agree.age14 && agree.terms && agree.privacy
   // ⑧ [가입 완료]: 닉네임 확인 + 성별 + 연령대 + 필수 동의
   const canSubmit = nicknameResult === 'AVAILABLE' && gender && ageLabel && requiredAgreed && !submitting
 
-  // 둘 다 없으면 가입할 재료가 없음 → S6 (퀴즈 3). 새로고침했거나 주소를 직접 친 경우
+  // 둘 다 없으면 가입할 재료가 없음 → S6. 새로고침했거나 주소를 직접 친 경우
   if (!isKakao && !draft) return <Navigate to="/login" replace />
 
   const handleNicknameChange = (value) => {
@@ -111,7 +111,7 @@ export default function SignupInfoPage() {
       .then((me) => {
         clearSignupDraft() // 비밀번호를 메모리에서도 지움
         setMe(me) // 가입하면 바로 로그인 상태
-        navigate('/signup/welcome', { replace: true, state: { from } }) // 뒤로가기로 S7에 안 오게 (퀴즈 6)
+        navigate('/signup/welcome', { replace: true, state: { from } }) // 뒤로가기로 S7에 안 오게
       })
       .catch((err) => {
         if (err.code === 'NICKNAME_DUPLICATED') setNicknameResult('DUPLICATE') // 확인 뒤 남이 먼저 가져감

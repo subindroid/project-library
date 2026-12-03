@@ -26,7 +26,7 @@ const menuClass = 'flex items-center justify-between border-b border-[#EEEEEE] p
 export default function MyPage() {
   const { me, setMe, refresh } = useAuth()
 
-  // 마이페이지를 열 때마다 /api/me 다시 받기 → 방금 남긴 별점이 '읽은 책 · 평균 별점'에 반영 (#83 수빈 부탁, 퀴즈 1)
+  // 마이페이지를 열 때마다 /api/me 다시 받기 → 방금 남긴 별점이 '읽은 책 · 평균 별점'에 반영 (#83 수빈 부탁)
   useEffect(() => {
     refresh()
   }, [refresh])
@@ -35,7 +35,7 @@ export default function MyPage() {
 
   const [popupOpen, setPopupOpen] = useState(false)
   const [withdrawPopupOpen, setWithdrawPopupOpen] = useState(false)
-  // [앱으로 설치하기]: 앱으로 열었으면 메뉴 자체를 안 보여 줌 (퀴즈 3)
+  // [앱으로 설치하기]: 앱으로 열었으면 메뉴 자체를 안 보여 줌
   const [standalone] = useState(isStandalone)
   const installEvent = useInstallPrompt()
   const [installGuideOpen, setInstallGuideOpen] = useState(false)
@@ -48,7 +48,7 @@ export default function MyPage() {
   const withdrawNow = useWithdraw()
   const reauthHandled = useRef(false) // 개발 모드에서 effect가 두 번 돌아도 한 번만 처리
 
-  // 카카오 본인 확인에서 돌아옴 (/me?reauth=ok | fail): 나가기 전에 적어 둔 목적으로 이어서 (퀴즈 2)
+  // 카카오 본인 확인에서 돌아옴 (/me?reauth=ok | fail): 나가기 전에 적어 둔 목적으로 이어서
   useEffect(() => {
     const result = searchParams.get('reauth')
     if (!result || reauthHandled.current) return
@@ -106,10 +106,10 @@ export default function MyPage() {
 
   return (
     <div className="flex flex-col">
-      {/* 하단 탭 첫 화면이라 ← 없음. ① 오른쪽 위 [로그아웃] (SB S8, 퀴즈 1) */}
+      {/* 하단 탭 첫 화면이라 ← 없음. ① 오른쪽 위 [로그아웃] (SB S8) */}
       <header className="relative flex h-14 items-center justify-center border-b border-[#EEEEEE]">
         <GiwaStrip size={56} className="absolute inset-x-0 top-1/2 -translate-y-1/2" />
-        <Signboard>마이페이지</Signboard>
+        <Signboard>내 정보</Signboard>
         <button
           type="button"
           onClick={() => setPopupOpen(true)}
@@ -133,7 +133,7 @@ export default function MyPage() {
         {/* ③ 내 정보 + ④ [수정] (본인 확인 API 전이라 토스트) */}
         <div className={cardClass}>
           <div className="flex justify-between text-sm">
-            <span className="font-medium text-[#212121]">내 정보</span>
+            <span className="font-medium text-[#212121]">회원 정보</span>
             <span className="text-[#616161]">
               {GENDER_LABEL[me.gender]} · {AGE_LABEL[me.ageGroup]}
             </span>
@@ -154,8 +154,10 @@ export default function MyPage() {
         >
           {/* 대문 주춧돌이 카드 아래 선에 닿게 세움 */}
           <img src="/brand/library-gate.webp" alt="" className="block h-[100px] w-[100px] shrink-0" />
-          <span className="flex-1 self-center font-['Gowun_Batang'] text-base font-bold text-[#4A3424]">즐겨찾기 도서관 보기 ›</span>
-          {favCount != null && <span className="self-center font-['Gowun_Dodum'] text-xs text-[#8B6B4A]">{favCount}곳</span>}
+          <span className="flex flex-1 items-baseline gap-2 self-center">
+            <span className="font-['Gowun_Batang'] text-base font-bold text-[#4A3424]">즐겨찾기 도서관 보기 ›</span>
+            {favCount != null && <span className="font-['Gowun_Dodum'] text-xs text-[#8B6B4A]">{favCount}곳</span>}
+          </span>
         </Link>
 
         {/* ⑧ 내 서재 카드 → S13 */}

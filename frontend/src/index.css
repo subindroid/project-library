@@ -17,7 +17,7 @@
   input,
   select,
   textarea {
-    background-color: #ffffff; /* 바탕이 베이지라 입력칸이 묻히지 않게 (퀴즈 2) */
+    background-color: #ffffff; /* 바탕이 베이지라 입력칸이 묻히지 않게 */
   }
 }
 

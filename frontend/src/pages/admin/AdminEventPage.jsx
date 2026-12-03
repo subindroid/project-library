@@ -35,7 +35,7 @@ const period = (e) => (e.startDate === e.endDate ? shortDate(e.startDate) : `${s
 export default function AdminEventPage() {
   const showToast = useToast()
 
-  // 대시보드 "미매칭 행사 n" · "요금 빈칸 n"에서 오면 주소의 조건으로 시작 (퀴즈 2)
+  // 대시보드 "미매칭 행사 n" · "요금 빈칸 n"에서 오면 주소의 조건으로 시작
   const [searchParams] = useSearchParams()
   const [draft, setDraft] = useState('')
   const [query, setQuery] = useState(() => ({

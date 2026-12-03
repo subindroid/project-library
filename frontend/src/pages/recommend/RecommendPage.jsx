@@ -380,7 +380,12 @@ export default function RecommendPage() {
           <div className="grid grid-cols-3 gap-x-2 gap-y-3">
             {genres.map((g) => (
               <Chip
-                className="h-10! w-full px-1! text-[14px]!"
+                // #121: 관리자가 장르 이름을 20자까지 넣을 수 있음 → 긴 이름(7자 이상)은 두 줄로 줄바꿈, 칸 밖으로 안 나가게
+                className={
+                  g.name.length > 6
+                    ? 'h-auto! min-h-10 w-full px-1! py-1 text-[13px]! leading-tight whitespace-normal! break-keep'
+                    : 'h-10! w-full px-1! text-[14px]!'
+                }
                 key={g.id}
                 on={picked.genreIds.includes(g.id)}
                 onClick={() => {
@@ -416,7 +421,7 @@ export default function RecommendPage() {
               <p className="font-['Gowun_Batang'] text-xs font-bold text-[#8B6B4A]">{group.genreName}</p>
               <div className="flex flex-wrap gap-x-2.5 gap-y-3">
                 {group.keywords.map((k) => (
-                  <Chip className="h-10! px-4! text-[15px]!"
+                  <Chip className="h-10! max-w-full truncate px-4! text-[15px]!" // #121: 칩 글자 30자까지 → 넘치면 말줄임
                     key={k}
                     on={picked.keywords.includes(k)}
                     onClick={() => {

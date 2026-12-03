@@ -44,7 +44,7 @@ export default function ReauthPage() {
   const [error, setError] = useState('')
   const [submitting, setSubmitting] = useState(false)
 
-  // 카카오: 하려던 일을 적어 두고 페이지째 카카오로 (퀴즈 1·2)
+  // 카카오: 하려던 일을 적어 두고 페이지째 카카오로
   const goKakao = () => {
     saveReauthPurpose(purpose)
     window.location.href = KAKAO_REAUTH_URL
