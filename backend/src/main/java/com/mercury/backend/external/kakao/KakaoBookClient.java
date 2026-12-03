@@ -12,8 +12,6 @@ import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestClientException;
 import org.springframework.web.client.RestClientResponseException;
 
-import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
-import com.fasterxml.jackson.annotation.JsonProperty;
 import com.mercury.backend.global.exception.BusinessException;
 import com.mercury.backend.global.exception.ErrorCode;
 import com.mercury.backend.usage.domain.ApiName;
@@ -30,8 +28,9 @@ import tools.jackson.databind.json.JsonMapper;
  * [6.5] 제목 검색 (다른 판 찾기, 규칙 B9)
  * 키 = 카카오 로그인과 같은 REST API 키 (external.kakao.rest-api-key ← .env의 KAKAO_REST_API_KEY)
  * 오류는 HTTP 상태 코드로 와요(401 등, 규칙 0-3) → RestClientException
+ * [BOOK-06] 제목·저자 검색 (S14 [제목·저자로] 탭, API-BOOK-02). 한 쪽씩, 정확도순
  * [7.4] 부를 때마다 KAKAO_BOOK 몫 1 (NFR-10 ⑤, 하루 30,000). 카카오가 한도 초과(-10)를 주면 그날은 멈춤 (NFR-10 ⑦)
- *       멈춘 날 부르면 카카오에 요청하지 않고 EXTERNAL_API_ERROR → 부르는 곳들이 이미 "카카오 실패"로 처리
+ *       멈춘 날 부르면 카카오에 요청하지 않고 EXTERNAL_API_ERROR → 부르는 곳들이 이미 "카카오 실패"로 처리해요
  */
 @Slf4j
 @Component
@@ -77,8 +76,28 @@ public class KakaoBookClient {
         return search(title, "title", size);
     }
 
-    /* 카카오 책 검색 한 번 (ISBN 찾기·제목 찾기가 같이 씀) */
+    /*
+     * [BOOK-06] 제목·저자 검색 (S14). target을 안 보내요 → 카카오가 제목·저자·출판사 어디에 있든 찾아서 정확도순으로 줘요
+     * page 1~50, size 1~50 (카카오 규칙. 범위 검사는 부르는 쪽 BookSearchService가 먼저 해요)
+     * 몫 세기·-10 멈춤은 아래 call()이 그대로 해요 (7.4) → 검색 한 번 = KAKAO_BOOK 1
+     */
+    public KakaoBookPage searchBooks(String query, int page, int size) {
+        if (!hasKey()) {
+            throw new IllegalStateException("카카오 키(external.kakao.rest-api-key ← .env의 KAKAO_REST_API_KEY)가 비어 있어요.");
+        }
+        return parsePage(call(query, null, page, size));
+    }
+
+    /* 카카오 책 검색 한 번 → 책 목록만 (ISBN 찾기·제목 찾기가 같이 씀). 쪽 번호는 안 보냄 = 카카오 기본 1쪽 */
     private List<KakaoBookDoc> search(String query, String target, int size) {
+        return parse(call(query, target, null, size));
+    }
+
+    /*
+     * 카카오 책 검색을 실제로 한 번 부르고 받은 글자(JSON)를 그대로 돌려줘요
+     * [BOOK-06] target·page가 null이면 그 칸을 주소에 안 붙여요 (null을 붙이면 "target=" 빈 값이 가요)
+     */
+    private String call(String query, String target, Integer page, int size) {
         // [7.4] ① 부르기 전에 몫 1. 오늘 멈췄거나(-10) 30,000을 다 썼으면 카카오에 안 보내고 실패
         if (!apiUsageService.tryUse(ApiName.KAKAO_BOOK)) {
             log.info("카카오 책 검색: 오늘 몫을 다 써서 부르지 않음");
@@ -87,8 +106,16 @@ public class KakaoBookClient {
         String body;
         try {
             byte[] bytes = restClient.get()
-                    .uri(b -> b.path("/v3/search/book").queryParam("query", query).queryParam("target", target)
-                            .queryParam("size", size).build())
+                    .uri(b -> {
+                        b.path("/v3/search/book").queryParam("query", query);
+                        if (target != null) {
+                            b.queryParam("target", target);
+                        }
+                        if (page != null) {
+                            b.queryParam("page", page);
+                        }
+                        return b.queryParam("size", size).build();
+                    })
                     .header("Authorization", "KakaoAK " + restApiKey)
                     .retrieve()
                     .body(byte[].class);
@@ -106,12 +133,12 @@ public class KakaoBookClient {
             log.warn("카카오 책 검색 실패 ({}): {}", query, e.getClass().getSimpleName());   // 연결 안 됨·시간 초과 등
             throw new BusinessException(ErrorCode.EXTERNAL_API_ERROR);
         }
-        return parse(body);
+        return body;
     }
 
     /*
      * [7.4] 카카오 "허용 요청 횟수 초과"인가 (api_research v4 6-C: 코드 -10, HTTP 400)
-     * [추정] 책 검색의 -10 응답은 아직 실제로 받아 본 적이 없어서 세 가지 중 하나면 한도 초과로 봐요
+     * [추정] 책 검색의 -10 응답은 아직 실제로 받아 본 적이 없어요. 그래서 세 가지 중 하나면 한도 초과로 봐요
      *   - 본문 {"code": -10, …}  (카카오 공통 오류 표 모양)
      *   - HTTP 429 (Too Many Requests)
      *   - 본문에 "limit has been exceeded" (카카오 데브톡에 올라온 -10 문장)
@@ -137,16 +164,16 @@ public class KakaoBookClient {
 
     /* 응답 → 책 목록 (테스트에서 글자만 넣어 보려고 따로) */
     List<KakaoBookDoc> parse(String body) {
+        return parsePage(body).docs();   // [BOOK-06] 읽는 일은 parsePage 하나로 모음
+    }
+
+    /* [BOOK-06] 응답 → 책 목록 + meta(몇 권·마지막 쪽인지). 못 읽으면 EXTERNAL_API_ERROR */
+    KakaoBookPage parsePage(String body) {
         try {
-            SearchResponse res = jsonMapper.readValue(body, SearchResponse.class);
-            return res.documents() == null ? List.of() : res.documents();
+            return jsonMapper.readValue(body, KakaoBookPage.class);
         } catch (JacksonException e) {
             log.warn("카카오 책 검색 응답을 못 읽음");
             throw new BusinessException(ErrorCode.EXTERNAL_API_ERROR);
         }
-    }
-
-    @JsonIgnoreProperties(ignoreUnknown = true)
-    record SearchResponse(@JsonProperty("documents") List<KakaoBookDoc> documents) {
     }
 }

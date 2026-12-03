@@ -10,10 +10,12 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.mercury.backend.book.domain.ListType;
 import com.mercury.backend.book.dto.BookDetailResponse;
+import com.mercury.backend.book.dto.BookSearchResponse;
 import com.mercury.backend.book.dto.HoldingResponse;
 import com.mercury.backend.book.dto.PopularBookResponse;
 import com.mercury.backend.book.dto.TodayBookResponse;
 import com.mercury.backend.book.service.BookDetailService;
+import com.mercury.backend.book.service.BookSearchService;
 import com.mercury.backend.book.service.HoldingService;
 import com.mercury.backend.book.service.PopularBookService;
 import com.mercury.backend.book.service.TodayBookService;
@@ -25,7 +27,7 @@ import lombok.RequiredArgsConstructor;
 
 /*
  * [6.5] 책 API (누구나): 인기 도서(BOOK-01), 책 상세(BOOK-03), 소장 도서관(BOOK-05)
- * [6.6] 오늘의 책(BOOK-06) 더함. 리뷰 전체(BOOK-04)·방금 올라온 리뷰(BOOK-07)는 readinglog의 ReviewController
+ * [6.6] 오늘의 책(API-BOOK-06) 더함. [BOOK-06] 제목·저자 책 검색(API-BOOK-02) 더함. 리뷰 전체(BOOK-04)·방금 올라온 리뷰(BOOK-07)는 readinglog의 ReviewController
  */
 @RestController
 @RequiredArgsConstructor
@@ -35,6 +37,7 @@ public class BookController {
     private final BookDetailService bookDetailService;
     private final HoldingService holdingService;
     private final TodayBookService todayBookService;
+    private final BookSearchService bookSearchService;   // [BOOK-06]
 
     /*
      * API-BOOK-01 GET /api/books/popular?listType=POPULAR&ageGroup=TWENTIES&gender=FEMALE&page=0&size=20
@@ -58,6 +61,20 @@ public class BookController {
     @GetMapping("/api/books/today")
     public ApiResponse<TodayBookResponse> getTodayBook() {
         return ApiResponse.ok(todayBookService.getToday());
+    }
+
+    /*
+     * [BOOK-06] API-BOOK-02 GET /api/books/search?query=모순&page=0&size=20 제목·저자 책 검색 (누구나, S14)
+     * 카카오 정확도순 그대로. 다음 쪽이 있으면 hasNext = true
+     * 검색어 없음·100자 넘음·page 0~49 밖·size 1~50 밖 → 400, 카카오 실패·오늘 몫 다 씀 → 502
+     * 주의: /api/books/{isbn13} 과 모양이 비슷하지만 스프링은 글자가 딱 맞는 search를 먼저 골라요 (today와 같음)
+     */
+    @GetMapping("/api/books/search")
+    public ApiResponse<BookSearchResponse> searchBooks(
+            @RequestParam(required = false) String query,
+            @RequestParam(required = false) Integer page,
+            @RequestParam(required = false) Integer size) {
+        return ApiResponse.ok(bookSearchService.search(query, page, size));
     }
 
     /*
