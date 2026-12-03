@@ -4,7 +4,7 @@ import { ChevronLeft } from 'lucide-react'
 import { getRecommendations } from '../../api/recommendApi'
 import HorongiFigure from '../../components/common/HorongiFigure'
 import Popup from '../../components/common/Popup'
-import { HORONGI_STORIES, markStorySeen, pickStoryIndex } from './horongiStories'
+import { HORONGI_STORIES, markStorySeen, storyIndexFor } from './horongiStories'
 
 // S10 추천 로딩 · S10-1 호롱이 이야기 · S10-3 추천 실패 (SB v1.1, API-AI-02)
 // 마법사가 넘긴 값(location.state: request·visit·tags)으로 AI-02를 부름
@@ -34,7 +34,8 @@ function TimeNotes({ elapsed, canPopular, onPopular }) {
 
 export default function RecommendLoadingPage() {
   const navigate = useNavigate()
-  const routeState = useLocation().state // { request, visit, tags }
+  const location = useLocation()
+  const routeState = location.state // { request, visit, tags }
   const request = routeState?.request
 
   const [line] = useState(() => LINES[Math.floor(Math.random() * LINES.length)]) // 로딩 한 번에 고정
@@ -42,7 +43,8 @@ export default function RecommendLoadingPage() {
   const [startedAt, setStartedAt] = useState(() => Date.now())
   const [elapsed, setElapsed] = useState(0) // 초
   const [ai, setAi] = useState(null) // { key, data, error, doneAt }
-  const [storyIndex] = useState(pickStoryIndex) // 한 추천에 한 편 (다시 시도해도 같은 편)
+  // 한 추천에 한 편: 다시 시도·새로고침해도 같은 편 (location.key는 새로고침해도 그대로)
+  const [storyIndex] = useState(() => storyIndexFor(location.key))
   const [exitOpen, setExitOpen] = useState(false)
 
   // 1초마다 지난 시간
@@ -136,7 +138,8 @@ export default function RecommendLoadingPage() {
       type="button"
       onClick={() => goResult('AI')}
       disabled={!done}
-      className="rounded-lg bg-primary py-3 text-sm font-medium text-white disabled:opacity-30"
+      // 12/3: 추천 표지 [추천받기]와 같은 붉은 도장 버튼. 결과 오기 전엔 흐리게 막힘
+      className="h-12 rounded-[3px] bg-[#A8352A] font-['Gowun_Batang'] text-[15px] text-[#FFF8EE] shadow-[inset_0_0_0_3px_#A8352A,inset_0_0_0_4px_rgba(255,248,238,0.5)] disabled:opacity-35"
     >
       찾은 책 보러가기
     </button>
@@ -174,17 +177,20 @@ export default function RecommendLoadingPage() {
           </div>
         )}
         <section aria-label={`호롱이 이야기 ${storyIndex + 1}/${HORONGI_STORIES.length}`} className="flex flex-col gap-2">
-          <p className="text-center font-['Gowun_Batang'] text-xs text-[#8B6B4A]">
-            호롱이 이야기 {storyIndex + 1}/{HORONGI_STORIES.length}
-          </p>
-          {/* 장면마다 두 문장 (12/2: 10편 → 5장면) */}
-          <div className="flex flex-col gap-2 break-keep text-center font-['Gowun_Batang'] text-base leading-relaxed text-[#2A1E16]">
+          {/* 장면마다 두 문장 (12/2: 10편 → 5장면). 12/3 승은: 장식 없는 연베이지 한지 카드 (그림이 주인공) */}
+          <div className="flex flex-col gap-2 rounded-[3px] border border-[#E5D8C2] bg-[#F8F0E0] px-5 py-4 break-keep text-center font-['Gowun_Batang'] text-base leading-relaxed text-[#2A1E16]">
+            <p className="font-['Gowun_Batang'] text-xs tracking-[0.15em] text-[#A8352A]">
+              호롱이 이야기 · {storyIndex + 1}/{HORONGI_STORIES.length}
+            </p>
+            {/* text-balance: 줄 길이를 고르게 나눠서 "있었어요." 같은 끝말만 혼자 다음 줄로 떨어지지 않게 */}
             {story.lines.map((text) => (
-              <p key={text}>{text}</p>
+              <p key={text} className="text-balance">
+                {text}
+              </p>
             ))}
           </div>
         </section>
-        <p className="text-center text-sm font-bold text-[#4A3424]" aria-live="polite">
+        <p className="text-center font-['Gowun_Batang'] text-[15px] font-bold text-[#4A3424]" aria-live="polite">
           {done ? '호롱이가 책을 찾았어요!' : line}
         </p>
         {goButton}
