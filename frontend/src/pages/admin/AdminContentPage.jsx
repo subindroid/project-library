@@ -7,13 +7,15 @@ import {
   pushAdminNotice,
   updateAdminNotice,
 } from '../../api/adminApi'
+import ForbiddenWordSection from '../../components/admin/ForbiddenWordSection'
+import GenreKeywordSection from '../../components/admin/GenreKeywordSection'
 import NoticeEditor from '../../components/admin/NoticeEditor'
 import Popup from '../../components/common/Popup'
 import { useToast } from '../../context/ToastContext'
 
 // A5 운영 내용 관리 (관리자)
-// 지금 하는 것: ① 공지 쓰기·고치기·숨기기·지우기 (ADM-15) ② 공지 전체 알림 (ADM-16) ③ 보낸 알림 기록 (ADM-17)
-// 아직 화면이 없는 것(API는 #121에 있음): 장르·키워드 칩(ADM-14·22), 금칙어(ADM-21)
+// ① 공지 쓰기·고치기·숨기기·지우기 (ADM-15) ② 공지 전체 알림 (ADM-16) ③ 보낸 알림 기록 (ADM-17)
+// ④ 장르·키워드 칩 (ADM-14·22, GenreKeywordSection) ⑤ 금칙어 (ADM-21, ForbiddenWordSection)
 const NOTICE_SIZE = 20
 const LOG_SIZE = 10
 const TYPE_TEXT = { EVENT_NEW: '새 행사', POPULAR_MONTHLY: '이달 인기 도서', NOTICE: '공지', REVIEW_REMIND: '리뷰 알림' }
@@ -352,7 +354,8 @@ export default function AdminContentPage() {
       <h1 className="text-2xl font-bold">운영 내용 관리</h1>
       <NoticeSection onPushed={() => setLogReload((n) => n + 1)} />
       <NotificationLogSection reload={logReload} />
-      <p className="text-xs text-[#9E9E9E]">장르·키워드 칩, 금칙어 관리 화면은 다음에 붙일 예정이에요 (서버 기능은 준비됨).</p>
+      <GenreKeywordSection />
+      <ForbiddenWordSection />
     </div>
   )
 }

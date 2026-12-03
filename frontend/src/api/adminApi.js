@@ -93,3 +93,35 @@ export const pushAdminNotice = (id) => client.post(`/admin/notices/${id}/push`)
 
 // API-ADM-17 보낸 알림 기록 (자동 알림 포함, 최신순). params = { type: EVENT_NEW | POPULAR_MONTHLY | NOTICE | REVIEW_REMIND, page, size }
 export const getAdminNotifications = (params) => client.get('/admin/notifications', { params })
+
+// ── A5 금칙어 · 장르 · 키워드 칩 (#121) ──
+
+// API-ADM-21 금칙어 목록. params = { keyword, page, size } → { items: [{ id, word, createdBy, createdAt }], page, size, totalCount }
+export const getAdminForbiddenWords = (params) => client.get('/admin/forbidden-words', { params })
+
+// API-ADM-21 추가 → 201. body = { word(50자) }. 서버가 공백 빼고 영어는 소문자로 저장. 이미 있으면 409 DUPLICATED
+export const addAdminForbiddenWord = (word) => client.post('/admin/forbidden-words', { word })
+
+// API-ADM-21 삭제 (고치기는 없음: 지우고 다시 넣기)
+export const deleteAdminForbiddenWord = (id) => client.delete(`/admin/forbidden-words/${id}`)
+
+// API-ADM-14 장르 목록 (쪽 나누기 없음) → [{ id, name, sortOrder, kdcPrefixes, keywordCount, updatedBy, updatedAt }]
+export const getAdminGenres = () => client.get('/admin/genres')
+
+// API-ADM-14 장르 추가 → 201. body = { name(20자), sortOrder(안 보내면 맨 뒤), kdcPrefixes(숫자 1~3자리, 최대 10개) }
+export const createAdminGenre = (body) => client.post('/admin/genres', body)
+
+// API-ADM-14 장르 수정 = 보낸 칸만. kdcPrefixes를 보내면 통째로 바꿈 ([] = 연결 다 풀기)
+export const updateAdminGenre = (id, body) => client.patch(`/admin/genres/${id}`, body)
+
+// API-ADM-22 그 장르의 칩 (순서대로) → [{ id, genreId, keyword, sortOrder, updatedBy, updatedAt }]
+export const getAdminGenreKeywords = (genreId) => client.get(`/admin/genres/${genreId}/keywords`)
+
+// API-ADM-22 칩 추가 → 201. body = { keyword(30자), sortOrder(안 보내면 맨 뒤) }. 같은 장르에 같은 칩이면 409
+export const addAdminGenreKeyword = (genreId, body) => client.post(`/admin/genres/${genreId}/keywords`, body)
+
+// API-ADM-22 칩 수정 = 보낸 칸만 { keyword } / { sortOrder }
+export const updateAdminGenreKeyword = (id, body) => client.patch(`/admin/genre-keywords/${id}`, body)
+
+// API-ADM-22 칩 삭제. 그 장르의 마지막 칩이면 400 {field: lastKeyword} (마법사 2/5가 비면 안 돼서)
+export const deleteAdminGenreKeyword = (id) => client.delete(`/admin/genre-keywords/${id}`)
