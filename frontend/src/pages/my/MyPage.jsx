@@ -22,11 +22,11 @@ const AGE_LABEL = { TEENS: '10대', TWENTIES: '20대', THIRTIES: '30대', FORTIE
 const cardClass = 'rounded-xl border border-[#D9D9D9] bg-white p-4'
 const menuClass = 'flex items-center justify-between border-b border-[#EEEEEE] py-4 text-sm text-[#212121]'
 
-// S8 마이페이지 (SB v1.2). 회원만 (router의 RequireMember가 막음)
+// S8 내 정보 (SB v1.2). 회원만 (router의 RequireMember가 막음)
 export default function MyPage() {
   const { me, setMe, refresh } = useAuth()
 
-  // 마이페이지를 열 때마다 /api/me 다시 받기 → 방금 남긴 별점이 '읽은 책 · 평균 별점'에 반영 (#83 수빈 부탁)
+  // 내 정보를 열 때마다 /api/me 다시 받기 → 방금 남긴 별점이 '읽은 책 · 평균 별점'에 반영 (#83 수빈 부탁)
   useEffect(() => {
     refresh()
   }, [refresh])
@@ -67,7 +67,7 @@ export default function MyPage() {
 
   const [loggingOut, setLoggingOut] = useState(false)
 
-  // ⑤ 즐겨찾기 곳 수만 (API-FAV-01). 목록은 S8-4에서 (12/3 승은: 마이페이지가 길어져서 [보기 ›] 한 줄로)
+  // ⑤ 즐겨찾기 곳 수만 (API-FAV-01). 목록은 S8-4에서 (12/3 승은: 내 정보가 길어져서 [보기 ›] 한 줄로)
   const [favCount, setFavCount] = useState(null) // 모르면 null → 숫자 없이
 
   useEffect(() => {

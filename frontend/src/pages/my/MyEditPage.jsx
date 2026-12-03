@@ -11,7 +11,7 @@ import PageHeader from '../../components/common/PageHeader'
 import Popup from '../../components/common/Popup'
 import ProfileAvatar from '../../components/common/ProfileAvatar'
 
-// S8-1 내 정보 수정 (SB v1.2, API-ME-02 · ME-04). 본인 확인(S8-2)을 통과해야 들어옴 (10분)
+// S8-1 회원 정보 수정 (SB v1.2, API-ME-02 · ME-04). 본인 확인(S8-2)을 통과해야 들어옴 (10분)
 // 바뀐 칸만 보냄. [내 사진]은 고르면 미리보기만, [저장]을 눌러야 올림 (11/30: 미리보기가 별로일 수 있어서)
 const COLORS = [
   { value: '#F8C8C8', name: '빨강' },
@@ -156,7 +156,7 @@ export default function MyEditPage() {
       .finally(() => setChecking(false))
   }
 
-  // ⑨ [저장]: ① 고른 사진이 있으면 먼저 올림(ME-04, 검사) ② 나머지 칸 ME-02 ③ me 바꾸고 마이페이지로
+  // ⑨ [저장]: ① 고른 사진이 있으면 먼저 올림(ME-04, 검사) ② 나머지 칸 ME-02 ③ me 바꾸고 내 정보로
   const handleSave = async () => {
     setSaving(true)
     try {
@@ -197,7 +197,7 @@ export default function MyEditPage() {
 
   return (
     <div className="flex flex-col">
-      <PageHeader title="내 정보 수정" onBack={handleBack} />
+      <PageHeader title="회원 정보 수정" onBack={handleBack} />
 
       <div className="flex flex-col px-4 pb-6">
         {/* ② 미리보기 + ③ 종류 (칩은 항상 같은 4개라 줄 수가 안 바뀜) */}

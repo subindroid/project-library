@@ -33,7 +33,7 @@ import BookDetailPage from './pages/book/BookDetailPage'
 import BookReviewsPage from './pages/book/BookReviewsPage'
 import ReadingLogWritePage from './pages/book/ReadingLogWritePage'
 
-// 마이페이지
+// 내 정보
 import MyPage from './pages/my/MyPage'
 import FavoriteLibrariesPage from './pages/my/FavoriteLibrariesPage'
 import ReadingLogPage from './pages/book/ReadingLogPage'

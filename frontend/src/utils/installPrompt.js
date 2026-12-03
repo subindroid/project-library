@@ -1,6 +1,6 @@
 // PWA 설치 신호 보관함 (앱 전체 공용)
 // 크롬은 "설치할 수 있어요" 신호(beforeinstallprompt)를 페이지가 열릴 때 한 번 보냄 → 놓치면 다시 안 옴
-// 그래서 main.jsx에서 앱 켤 때 바로 받아 두고, 처음 팝업 · 마이페이지 [앱으로 설치하기]가 꺼내 씀
+// 그래서 main.jsx에서 앱 켤 때 바로 받아 두고, 처음 팝업 · 내 정보 [앱으로 설치하기]가 꺼내 씀
 let deferredPrompt = null
 const listeners = new Set()
 const notify = () => listeners.forEach((fn) => fn())

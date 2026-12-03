@@ -6,7 +6,7 @@ export function saveReauthPurpose(purpose) {
   try {
     sessionStorage.setItem(KEY, purpose)
   } catch {
-    // 못 쓰면 돌아와서 마이페이지에 그대로 남음 (다시 누르면 됨)
+    // 못 쓰면 돌아와서 내 정보에 그대로 남음 (다시 누르면 됨)
   }
 }
 

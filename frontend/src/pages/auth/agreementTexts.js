@@ -33,7 +33,7 @@ export const AGREEMENT_TEXTS = {
       },
       {
         heading: '5. 탈퇴',
-        lines: ['마이페이지에서 언제든 탈퇴할 수 있어요.'],
+        lines: ['내 정보에서 언제든 탈퇴할 수 있어요.'],
       },
     ],
   },
