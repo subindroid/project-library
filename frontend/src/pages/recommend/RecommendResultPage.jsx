@@ -41,8 +41,11 @@ function Tag({ children }) {
 function RecommendCard({ book, onHolding }) {
   const popular = book.filledBy === 'POPULAR'
   return (
-    // 한지 카드 + 홈 책 칸과 같은 나무 액자 표지 (8.8, 12/3)
-    <li className="flex gap-3 rounded-[3px] border border-[#B9A88F] bg-[#FFFDF8] p-3">
+    // 책 한 권 = 나무 액자 한 폭 (12/3 승은: 행사 포스터·도서관 지도와 같은 진갈색 액자), 안은 한지 + 액자 표지
+    <li
+      className="flex gap-3 bg-[#FFFDF8] p-3"
+      style={{ borderStyle: 'solid', borderWidth: 6, borderImage: 'url(/home/home-frame.webp) 10 / 6px stretch' }}
+    >
       <Link to={`/books/${book.isbn13}`} className="w-[68px] shrink-0">
         <BookCover src={book.coverUrl} width="fill" framed />
       </Link>
