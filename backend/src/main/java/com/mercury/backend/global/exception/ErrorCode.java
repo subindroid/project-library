@@ -37,13 +37,16 @@ public enum ErrorCode {
     LIBRARY_NOT_FOUND(HttpStatus.NOT_FOUND, "도서관을 찾을 수 없어요."),
     BOOK_NOT_FOUND(HttpStatus.NOT_FOUND, "책을 찾을 수 없어요."),
     EVENT_NOT_FOUND(HttpStatus.NOT_FOUND, "행사를 찾을 수 없어요."),
+    NOTICE_NOT_FOUND(HttpStatus.NOT_FOUND, "공지를 찾을 수 없어요."), // [8.3] COMMON-05·ADM-15 (승은 mocks/notices.js와 같은 글자)
 
     // 409
     EMAIL_DUPLICATED(HttpStatus.CONFLICT, "이미 가입한 이메일이에요."),
     NICKNAME_DUPLICATED(HttpStatus.CONFLICT, "이미 쓰고 있는 닉네임이에요."),
     READING_LOG_DUPLICATED(HttpStatus.CONFLICT, "이미 내 서재에 있는 책이에요."),
     SYNC_RUNNING(HttpStatus.CONFLICT, "같은 수집이 이미 실행 중이에요."),
-    NOTICE_PUSH_ALREADY_SENT(HttpStatus.CONFLICT, "이미 알림을 보낸 공지예요."),
+    NOTICE_PUSH_ALREADY_SENT(HttpStatus.CONFLICT, "오늘은 이미 공지 알림을 보냈어요."), // [8.3] ADM-16 하루 1회 (공지마다가 아니라 하루에 한 번이라 글자만 바꿈)
+    PUSH_QUIET_HOURS(HttpStatus.CONFLICT, "밤 9시~아침 9시에는 알림을 보낼 수 없어요."), // [8.3] ADM-16, S15 약속(12/1 결정 로그)
+    DUPLICATED(HttpStatus.CONFLICT, "이미 등록돼 있어요."), // [8.3] 금칙어·장르 이름·키워드 칩이 이미 있음. detail {field}
     SELF_ROLE_CHANGE(HttpStatus.CONFLICT, "자기 자신의 관리자 권한은 바꿀 수 없어요."),
     CODE_LINK_TAKEN(HttpStatus.CONFLICT, "이 도서관에는 같은 출처 코드가 이미 연결돼 있어요."), // [8.2] ADM-11, UQ(library_id, source)
 
@@ -63,6 +66,7 @@ public enum ErrorCode {
     EXTERNAL_API_ERROR(HttpStatus.BAD_GATEWAY, "잠시 뒤에 다시 시도해 주세요."), // 외부 API 실패(대체 동작이 없는 곳만)
 
     // 503
+    PUSH_UNAVAILABLE(HttpStatus.SERVICE_UNAVAILABLE, "지금은 알림을 보낼 수 없어요."), // [8.3] ADM-16, 서버에 VAPID 키가 없음
     AI_FAILED(HttpStatus.SERVICE_UNAVAILABLE, "추천을 만들지 못했어요. 다시 시도해 주세요."); // AI 추천, 책찾기 실패or시간 초과 -> 실패 화면(S10-3)
 
     private final HttpStatus status;
