@@ -156,10 +156,12 @@ export default function RecommendResultPage() {
       </header>
 
       <div className="relative flex flex-col gap-5 px-4 py-5">
-        {/* 오른쪽 위 호롱이: AI 추천이 나오면 기쁜 표정, 인기 도서로 대신 보여 줄 땐 기본 (12/3 승은) */}
-        <span className="absolute top-1 right-3">
-          <HorongiFigure size={112} mood={mode === 'AI' ? 'happy' : 'default'} />
-        </span>
+        {/* 오른쪽 위 호롱이: 인기 도서로 대신 보여 줄 땐 기본 표정 (AI 추천일 땐 아래 첫 책 칸 위에 앉음) */}
+        {mode !== 'AI' && (
+          <span className="absolute top-1 right-3">
+            <HorongiFigure size={112} />
+          </span>
+        )}
         {/* ① 고른 키워드 (선택 안 함은 안 보임). 오른쪽은 호롱이 자리라 비워 둠(pr-28) */}
         {mode === 'AI' && routeState.tags?.length > 0 && (
           <section className="pr-28">
@@ -173,7 +175,13 @@ export default function RecommendResultPage() {
         )}
 
         {/* ② 책 카드 */}
-        <section className="flex flex-col gap-3">
+        <section className="relative flex flex-col gap-3">
+          {/* AI 추천: 기쁜 호롱이가 첫 책 칸 오른쪽 위에 걸터앉은 느낌 (12/3 승은, 카드와 겹쳐도 됨) */}
+          {mode === 'AI' && (
+            <span className="pointer-events-none absolute -top-[60px] right-0 z-10">
+              <HorongiFigure size={140} mood="happy" />
+            </span>
+          )}
           {mode === 'AI' ? (
             <h2 className="font-['Gowun_Batang'] text-lg font-bold text-[#2A1E16]">
               {name}님께 맞는 책 {books.length}권
