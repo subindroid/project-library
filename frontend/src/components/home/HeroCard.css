@@ -124,8 +124,9 @@
   animation: horongi-float 5s ease-in-out infinite; /* 둥실 */
 }
 /* 카드가 양끝까지 차서, 옆으로 튀어나오면 화면 밖으로 잘림 → 옆은 안쪽 8px, 위아래만 걸침 (12/1) */
-.horongi.TL { left: 8px; top: -30px; }
-.horongi.TR { right: 8px; top: -30px; }
+.horongi.TL { left: 8px; top: 10px; } /* 왼쪽 위도 헤더 로고(서로)를 가려서 카드 안으로 (12/4) */
+/* 위쪽 두 자리는 헤더(왼쪽 로고, 오른쪽 [로그인]·내 이름)를 가려서 누르면 호롱이가 눌림 → 카드 안쪽으로 내림 (12/4 팀원 발견) */
+.horongi.TR { right: 8px; top: 10px; }
 .horongi.BR { right: 8px; bottom: -22px; }
 .horongi .body {
   position: absolute;
@@ -208,9 +209,9 @@
   background: #fffdf8;
   transform: rotate(45deg);
 }
-.horongi-bubble.TL { left: 64px; top: -14px; }
+.horongi-bubble.TL { left: 64px; top: 26px; }
 .horongi-bubble.TL::after { left: -5px; top: 14px; }
-.horongi-bubble.TR { right: 64px; top: -14px; }
+.horongi-bubble.TR { right: 64px; top: 26px; } /* 호롱이를 내린 만큼(40px) 같이 내림 */
 .horongi-bubble.TR::after { right: -5px; top: 14px; }
 .horongi-bubble.BR { right: 4px; bottom: 76px; } /* 아래 자리는 위로 띄워서 글자를 안 가림 */
 .horongi-bubble.BR::after { right: 30px; bottom: -5px; }
