@@ -66,16 +66,19 @@ function saveLast(data) {
   }
 }
 
-// 결과 책 한 줄: 표지 · 제목 · 저자 · 이유 → S12
+// 결과 책 한 줄: 액자 표지 · 제목 · 저자 · 이유 → S12 (제목·저자 탭, 기억나는 내용 탭 공통)
+// 12/4 승은: 홈 책 칸·추천 결과와 같은 나무 액자 표지 + 고운바탕 제목
 function BookRow({ book }) {
   return (
-    <li className="border-b border-[#EEEEEE]">
+    <li className="border-b border-dashed border-[#D9CBB5] last:border-b-0">
       <Link to={`/books/${book.isbn13}`} className="flex gap-3 py-3">
-        <BookCover src={book.coverUrl} width={56} />
-        <div className="min-w-0">
-          <p className="break-keep text-sm font-medium text-[#212121]">{book.title}</p>
-          <p className="mt-0.5 text-xs text-[#616161]">{book.author}</p>
-          {book.reason && <p className="mt-1 break-keep text-xs text-[#424242]">{book.reason}</p>}
+        <span className="w-[60px] shrink-0">
+          <BookCover src={book.coverUrl} width="fill" framed />
+        </span>
+        <div className="min-w-0 self-center">
+          <p className="break-keep font-['Gowun_Batang'] text-[15px] font-bold text-[#2A1E16]">{book.title}</p>
+          <p className="mt-0.5 font-['Gowun_Dodum'] text-xs text-[#8B6B4A]">{book.author}</p>
+          {book.reason && <p className="mt-1 break-keep text-xs text-[#4A3424]">“{book.reason}”</p>}
         </div>
       </Link>
     </li>

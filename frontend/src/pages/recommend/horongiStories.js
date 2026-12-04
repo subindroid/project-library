@@ -1,6 +1,6 @@
 // S10-1 호롱이 이야기 (SB: 장면 하나 = 그림 + 문장. 11/12 확정 문장 10개)
 // 12/2 승은: 그림 작업을 줄이려고 두 문장씩 묶어 5장면으로 (문장은 그대로, 순서대로 둘씩)
-// image = 장면 그림 (832×624, 승은 그림). 아직 없으면 null → 호롱이 기본 그림
+// image = 장면 그림 (832×624, 승은 그림, 12/4 다섯 장 다 들어옴). null이면 호롱이 기본 그림
 // 고르는 규칙 (SB S10-1): 지난번 k장면까지 봤으면 k+1 / 다 봤으면 랜덤(직전 장면은 연속 X)
 //                         기록 없음(처음·시크릿) → 1장면 / 저장소 오류 → 랜덤
 export const HORONGI_STORIES = [
@@ -16,28 +16,28 @@ export const HORONGI_STORIES = [
       '넉넉지 않은 형편에도 호롱불은 한 줄이라도 더 빛을 건네고 싶었어요.',
       "밤을 밝히고 싶은 간절한 마음은 마침내 따뜻한 정령 '호롱이'로 피어났어요.",
     ],
-    image: null,
+    image: '/story/story-2.webp',
   },
   {
     lines: [
       '호롱이는 그 뒤로도 오래오래 선비의 밤을 밝혀 주었어요.',
       '세월이 흘러 홀로 남은 호롱이는 길가에서 낡은 책 한 권을 발견했어요.',
     ],
-    image: null,
+    image: '/story/story-3.webp',
   },
   {
     lines: [
       '반가운 마음에 책을 펼쳐 보려는데… 작은 불꽃이 책장을 태우고 말았어요.',
       '"내가 만지면 또 망가질 거야." 그날 이후 호롱이는 책을 만지지 않기로 했어요.',
     ],
-    image: null,
+    image: '/story/story-4.webp',
   },
   {
     lines: [
       '"직접 읽을 수는 없지만, 책을 펼치는 당신의 곁은 언제나 따뜻하게 비춰 줄게요."',
       '오늘도 호롱이는 책을 펼친 당신의 곁에서 조용히 빛을 밝히고 있어요.',
     ],
-    image: null,
+    image: '/story/story-5.webp',
   },
 ]
 
@@ -81,7 +81,17 @@ export function markStorySeen(index) {
 // 새로고침해도 같은 장면 (12/3): 이 탭에서 같은 추천 화면(주소 기록 한 칸 = location.key)이면 아까 고른 장면을 다시 씀
 // sessionStorage = 탭을 닫으면 사라짐. 다른 추천을 시작하면 key가 달라서 다음 장면으로
 const STORY_FOR_KEY = 'horongiStoryFor'
+export const STORY_PREVIEW_KEY = 'horongiStoryPreview' // 개발 중 장면 미리 보기 (아래 storyIndexFor)
 export function storyIndexFor(pageKey) {
+  // 개발 중에만: 주소에 ?story=3 을 붙여 추천 표지로 들어오면 다음 추천에서 3번 장면 (그림 확인용, 배포 화면엔 없음)
+  if (import.meta.env.DEV) {
+    const preview = Number(sessionStorage.getItem(STORY_PREVIEW_KEY))
+    if (preview >= 1 && preview <= HORONGI_STORIES.length) {
+      sessionStorage.removeItem(STORY_PREVIEW_KEY)
+      sessionStorage.setItem(STORY_FOR_KEY, JSON.stringify({ pageKey, index: preview - 1 }))
+      return preview - 1
+    }
+  }
   try {
     const saved = JSON.parse(sessionStorage.getItem(STORY_FOR_KEY))
     if (saved?.pageKey === pageKey && Number.isInteger(saved.index) && saved.index < HORONGI_STORIES.length) {
