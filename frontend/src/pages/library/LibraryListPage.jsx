@@ -625,27 +625,28 @@ export default function LibraryListPage() {
           {tooLong && <p className="mt-1 text-xs text-[#D32F2F]">{MAX_INPUT}자 이내로 입력해 주세요.</p>}
         </div>
 
-        {/* ③ 빠른 칩 (type="button"이라 눌러도 찾기 안 됨) */}
-        <div className="flex flex-wrap gap-2">
-          <Chip on={nowOpen} onClick={() => { clearAiSummary(); setNowOpen(!nowOpen) }}>
+        {/* ③ 빠른 칩 (type="button"이라 눌러도 찾기 안 됨)
+            12/4: 칩 3개 + [초기화]를 한 줄 격자로 (폰 폭에서 [초기화]만 아랫줄로 떨어지던 것) */}
+        <div className="grid grid-cols-[1fr_1fr_1fr_auto] items-center gap-1.5">
+          <Chip className="w-full px-1! text-[13px]!" on={nowOpen} onClick={() => { clearAiSummary(); setNowOpen(!nowOpen) }}>
             지금 운영 중
           </Chip>
-          <Chip on={nearMe} onClick={handleNearMeClick} disabled={locating}>
-            <span className="flex items-center gap-1">
+          <Chip className="w-full px-1! text-[13px]!" on={nearMe} onClick={handleNearMeClick} disabled={locating}>
+            <span className="flex items-center justify-center gap-1">
               <MapPin size={14} aria-hidden="true" />
               {locating ? '찾는 중…' : '내 주변'}
             </span>
           </Chip>
-          <Chip on={publicOnly} onClick={() => { clearAiSummary(); setPublicOnly(!publicOnly) }}>
+          <Chip className="w-full px-1! text-[13px]!" on={publicOnly} onClick={() => { clearAiSummary(); setPublicOnly(!publicOnly) }}>
             공공도서관만
           </Chip>
-          {/* 칩 줄 맨 끝(ml-auto), 항상 보임. 찾기 버튼과 떨어져 있어 잘못 누를 일이 적음 (수빈 의견 '다'와 절충, 11/13) */}
+          {/* 칩 줄 맨 끝, 항상 보임. 찾기 버튼과 떨어져 있어 잘못 누를 일이 적음 (수빈 의견 '다'와 절충, 11/13) */}
           {/* 위치 찾는 중엔 막음 (늦게 온 위치가 초기화한 칩을 다시 켜는 것 방지, 11/16) */}
           <button
             type="button"
             onClick={handleReset}
             disabled={locating}
-            className="ml-auto flex h-9 shrink-0 items-center gap-1 whitespace-nowrap px-1 font-['Gowun_Batang'] text-sm text-[#8B6B4A] disabled:opacity-40"
+            className="flex h-9 shrink-0 items-center gap-0.5 whitespace-nowrap pl-0.5 font-['Gowun_Batang'] text-[13px] text-[#8B6B4A] disabled:opacity-40"
           >
             <RotateCcw size={14} aria-hidden="true" />
             초기화
