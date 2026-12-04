@@ -66,7 +66,8 @@ export default function App() {
   }, [alreadyShown, showSplash])
 
   return (
-    <div className="min-h-screen max-w-md mx-auto bg-paper pb-14">
+    // overflow-x-clip: 홈 호롱이 불빛처럼 앱 기둥 밖으로 나가는 꾸밈을 잘라서 폰에서 화면 폭이 늘어나지 않게 (12/4)
+    <div className="min-h-screen max-w-md mx-auto overflow-x-clip bg-paper pb-14">
       <Outlet />
       <BottomTab />
       {/* S1-1 설치 안내: 스플래시가 걷힌 뒤에 */}
