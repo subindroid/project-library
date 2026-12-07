@@ -90,17 +90,20 @@ Copy-Item frontend/.env.example frontend/.env.local
 
 ### 5-3. DB 켜기 (Docker)
 
+**Docker Desktop을 먼저 켜고** 왼쪽 아래가 `Engine running`인지 확인해요. 안 켜져 있으면 아래 명령이 `failed to connect to the docker API at npipe:////./pipe/dockerDesktopLinuxEngine`으로 실패해요.
+
 ```powershell
 docker compose up -d
 docker compose ps        # library-mysql 이 Up 이면 OK
 ```
 
 - `.env`의 `DB_PASSWORD`·`DB_ROOT_PASSWORD`로 MySQL이 만들어져요. 사용자 `library`, DB `library`, 내 PC 포트 `3307`.
-- 켠 직후 30초쯤은 준비 중이라 다음 단계에서 `ERROR 2002`가 나면 조금 기다렸다 다시 해요.
+- **MySQL이 다 켜진 뒤에** 5-4로 가요. `docker compose logs mysql`에서 `ready for connections ... port: 3306`이 보이면 준비 끝이에요(처음 켤 때 나오는 `port: 0` 줄은 아직 준비 중). 그전에 하면 `ERROR 2002`가 나요.
+- **이미 이 PC에 `library-mysql` 컨테이너나 볼륨이 있으면** 새 폴더에 clone해도 그 DB를 그대로 다시 써요. Compose 프로젝트 이름이 폴더 이름(`project-library`)에서 오고, 컨테이너 이름도 `library-mysql`로 고정이라서예요. 이때 5-4를 하면 `Table 'member' already exists`, `Duplicate entry '0001'`이 나요 → 5-4 상자 아래 안내를 봐요.
 
-### 5-4. 표 만들기 + 처음 데이터 넣기 (처음 한 번)
+### 5-4. 표 만들기 + 처음 데이터 넣기 (빈 DB에 처음 한 번만)
 
-`ddl-auto=validate`라서 Spring은 표를 만들지 않아요. `schema.sql`을 먼저, 그다음 `db/seed`의 파일을 01 → 06 순서로 넣어요.
+`ddl-auto=validate`라서 Spring은 표를 만들지 않아요. `schema.sql`을 먼저, 그다음 `db/seed`의 파일을 01 → 06 순서로 넣어요. **표가 하나도 없는 빈 DB에서만** 해요(이미 넣은 DB에 다시 하면 위 오류가 나요).
 
 ```powershell
 # 1) 표 28개
@@ -111,12 +114,17 @@ docker exec library-mysql sh -c 'MYSQL_PWD=$MYSQL_PASSWORD mysql -ulibrary libra
 docker cp backend/src/main/resources/db/seed library-mysql:/tmp/
 docker exec library-mysql sh -c 'for f in /tmp/seed/*.sql; do echo $f; MYSQL_PWD=$MYSQL_PASSWORD mysql -ulibrary library < $f || exit 1; done'
 
-# 3) 확인: 1338 이 나오면 OK
-docker exec library-mysql sh -c 'MYSQL_PWD=$MYSQL_PASSWORD mysql -ulibrary library -e "SELECT COUNT(*) FROM library"'
+# 3) 확인: 도서관 1338, 표 28 이 나오면 OK
+'SELECT COUNT(*) FROM library;' | docker exec -i library-mysql sh -c 'MYSQL_PWD=$MYSQL_PASSWORD mysql -ulibrary library'
+"SELECT COUNT(*) FROM information_schema.tables WHERE table_schema = 'library';" | docker exec -i library-mysql sh -c 'MYSQL_PWD=$MYSQL_PASSWORD mysql -ulibrary library'
 ```
 
 - 명령은 작은따옴표 `'…'` 그대로 복사해요. 파일 내용은 컨테이너 안에서 읽어서 한글이 깨지지 않아요(PowerShell의 `Get-Content | docker exec`는 한글이 깨질 수 있어서 안 써요).
-- 처음부터 다시 하고 싶으면 `docker compose down -v`(데이터까지 지움) → 5-3부터.
+- **SQL 한 줄을 실행할 때는 `mysql -e "…"`를 쓰지 않고, 위 3)처럼 SQL을 `|`로 넘겨요(`docker exec -i`).** Windows PowerShell은 `'…'` 안의 큰따옴표 `"`를 docker에 넘길 때 지워 버려서 `-e "…"` 형태가 `ERROR 1064`로 실패해요. 넘기는 SQL에는 한글을 넣지 않아요(PowerShell 5.1은 파이프로 한글을 넘기면 깨질 수 있어요).
+- Git Bash·리눅스(bash)에서는 맨 앞만 `echo "SELECT COUNT(*) FROM library;" | docker exec -i …`로 바꿔요(bash에서 `'…' |`는 명령으로 읽혀요).
+- **이미 데이터가 있는 DB라면**(위 확인에서 1338·28이 나오면) 5-4는 건너뛰고 5-5로 가요.
+- **기존 DB를 남긴 채 새 DB로 따로 시험하려면** (예: 새 폴더에서 README 재현): 기존 컨테이너는 지우지 말고 `docker stop library-mysql`로 멈춘 뒤, 새 폴더의 `docker-compose.yml`에서 `container_name`만 다른 이름(예: `library-mysql-test`)으로 바꾸고(이 변경은 커밋하지 않음) `docker compose -p seoro-test up -d`처럼 켜요. `-p` 이름은 영어 소문자·숫자·`-`·`_`만 돼요(한글 안 됨). 그러면 볼륨도 `seoro-test_mysql-data`로 새로 생겨요. 이후 명령의 `library-mysql`은 바꾼 컨테이너 이름으로 바꿔 쓰고, `docker compose ps`·`logs`·`down`에도 `-p seoro-test`를 붙여요. 두 DB를 동시에 켜려면 `ports`의 `3307`도 바꿔야 하고, 그때는 `application.properties`의 `spring.datasource.url` 포트도 맞춰야 해요.
+- `docker compose down -v`는 **DB 데이터(볼륨)까지 지워요.** 지워도 되는 DB인 게 확실할 때만 쓰고, 기본 해결책으로 쓰지 않아요.
 
 ### 5-5. 백엔드 실행 (http://localhost:8080)
 
@@ -150,13 +158,16 @@ npm run dev
 관리자 화면은 **http://localhost:5173/admin** 이에요. 가입은 일반 회원(`USER`)으로만 되니, 첫 관리자는 DB에서 한 번 바꿔 줘요.
 
 1. 화면에서 이메일로 가입해요 (인증 코드는 5-5처럼 백엔드 로그에서 봐요).
-2. 역할을 바꿔요. `가입한이메일@example.com`을 내 이메일로 바꿔서:
+2. 역할을 바꿔요. `me@example.com`을 가입한 내 이메일로 바꿔서 (5-4의 확인 명령과 같은 `|` 방식):
     
     ```powershell
-    docker exec library-mysql sh -c 'MYSQL_PWD=$MYSQL_PASSWORD mysql -ulibrary library -e "UPDATE member SET role = ''ADMIN'' WHERE email = ''가입한이메일@example.com''"'
+    # 역할 바꾸기
+    "UPDATE member SET role = 'ADMIN' WHERE email = 'me@example.com';" | docker exec -i library-mysql sh -c 'MYSQL_PWD=$MYSQL_PASSWORD mysql -ulibrary library'
+    # 확인: role 이 ADMIN 이면 OK
+    "SELECT id, email, role FROM member WHERE email = 'me@example.com';" | docker exec -i library-mysql sh -c 'MYSQL_PWD=$MYSQL_PASSWORD mysql -ulibrary library'
     ```
     
-    (PowerShell 작은따옴표 안에서는 `''`가 작은따옴표 한 개예요.)
+    (bash에서는 맨 앞에 `echo`를 붙여요. `-e "…"` 방식은 PowerShell에서 따옴표가 깨져서 안 써요.)
     
 3. **로그아웃 → 다시 로그인**해야 관리자 권한이 들어와요(로그인할 때 역할을 읽어서).
 4. 그다음 관리자는 A4 회원 화면에서 다른 회원의 역할을 바꿀 수 있어요.
@@ -201,7 +212,8 @@ cd backend
 .\mvnw.cmd test
 ```
 
-- 2026-12-03 `dev`(`cd32f51`) 기준 **1,951개 실행, 실패 0, 건너뜀 1** → `BUILD SUCCESS`.
+- 2026-12-07 `dev`(`b19cdb6`)를 새 폴더에 clone해 재현한 결과 **1,993개 실행, 실패 0, 오류 0, 건너뜀 1** → `BUILD SUCCESS`.
+- 이 프로젝트는 **Maven 래퍼**예요. Windows는 `.\mvnw.cmd test`, Git Bash·리눅스는 `sh mvnw test`(Gradle 아님, `gradlew` 없음).
 - **Mockito 참고:** Windows 사용자 폴더 이름이 한글이면(예: `C:\Users\김수빈`) Mockito 기본 방식(inline)이 `Error opening zip file`로 실패해요. 그래서 저장소에 `src/test/resources/mockito-extensions/`의 두 파일(`mock-maker-subclass`, `member-accessor-reflection`)을 넣어 뒀어요. 따로 할 일은 없고, 새 테스트에서는 **인터페이스만 mock** 하고 `final`·`static` 메서드는 mock 하지 않아요.
 - 프론트: `cd frontend` → `npm run lint`, `npm run build`.
 
@@ -246,7 +258,10 @@ sudo cp -r dist/. /var/www/seoro/
 | --- | --- |
 | 백엔드가 `missing table` 오류로 안 켜짐 | 5-4를 안 했거나 DB를 지웠음 → 5-4 다시 |
 | `Could not resolve placeholder 'SEOUL_API_KEY'` | `.env`에 `SEOUL_API_KEY=` 줄이 없음 → `.env.example`을 다시 복사 |
-| `Access denied for user 'library'` | DB를 만든 뒤 `.env`의 `DB_PASSWORD`를 바꿈 → 처음 값으로 되돌리거나 `docker compose down -v` 후 5-3부터 |
+| `Access denied for user 'library'` | DB를 만든 뒤 `.env`의 `DB_PASSWORD`를 바꿈 → `.env`를 처음 값으로 되돌려요. (DB를 지워도 될 때만 `docker compose down -v` 후 5-3부터. 데이터까지 지워져요) |
+| 5-4에서 `Table 'member' already exists` / `Duplicate entry '0001'` | 이미 표·데이터가 있는 DB(같은 이름의 기존 컨테이너·볼륨) → 5-4 건너뛰기. 따로 시험하려면 5-4 아래 안내 |
+| `mysql -e "…"` 명령이 `ERROR 1064` | PowerShell이 큰따옴표를 지움 → SQL을 `'…' \| docker exec -i …`로 넘기기 (5-4 확인 명령) |
+| `failed to connect to the docker API at npipe:////./pipe/dockerDesktopLinuxEngine` | Docker Desktop이 꺼져 있음 → 켜고 `Engine running` 확인 후 5-3 다시 |
 | `ERROR 2002 Can't connect` | MySQL이 아직 켜지는 중 → 30초 기다리기 |
 | 화면은 뜨는데 API가 전부 실패 | 백엔드(8080)가 안 켜져 있음 → 5-5 |
 | 관리자 화면에 못 들어감 | 역할을 바꾼 뒤 다시 로그인 안 함 → 로그아웃 → 로그인 |
