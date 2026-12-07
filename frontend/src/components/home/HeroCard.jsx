@@ -175,7 +175,10 @@ function Horongi({ corner, book }) {
 // - [도서관 찾기] 버튼을 빼고 '책으로 가는 길'을 그림 안으로 (둘 다 S2로 가서 겹쳐서)
 // - 호롱이는 카드 밖으로 살짝 빠져나와서, 위 공지·아래 행사 칸 모서리를 조금 걸침
 // openScope = 센 범위 이름 ('내 주변 2km' / '마포구' / '서울 공공도서관', 받는 중이면 null)
-export default function HeroCard({ openCount, openScope, todayBook }) {
+export default function HeroCard({ openCount, openScope, openParams, todayBook }) {
+  // S2로 갈 때 홈이 센 범위를 같이 넘김 → S2가 [지금 운영 중] + 그 범위로 바로 검색 (12/7 QA BUG-15). 아직 못 셌으면 그냥 S2
+  const libraryLink = { pathname: '/libraries' }
+  const libraryState = openParams ? { homeScope: openParams } : undefined
   const [slot] = useState(pickSlot) // 처음 뜰 때 한 번만 정함
   const [corner] = useState(pickCorner) // 홈을 열 때마다 세 자리 중 하나
 
@@ -185,8 +188,8 @@ export default function HeroCard({ openCount, openScope, todayBook }) {
       <div className="relative overflow-hidden">
         <HeroArt slot={slot} />
         {/* 그림 어디를 눌러도 도서관 찾기 (12/2 피드백). Tab·화면 읽기는 아래 띠 링크 하나로 */}
-        <Link to="/libraries" tabIndex={-1} aria-hidden="true" className="absolute inset-0 z-[1]" />
-        <Link to="/libraries" className="hero-strip">
+        <Link to={libraryLink} state={libraryState} tabIndex={-1} aria-hidden="true" className="absolute inset-0 z-[1]" />
+        <Link to={libraryLink} state={libraryState} className="hero-strip">
           {/* 바깥 띠가 Link라 글자는 span (a 안에 a 금지) */}
           <span className="hero-line">
             {/* 범위는 작은 줄에 (큰 줄이 길어지지 않게, 11/25) */}

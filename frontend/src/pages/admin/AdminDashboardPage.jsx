@@ -364,7 +364,8 @@ export default function AdminDashboardPage() {
                   return (
                     <Fragment key={log.id}>
                       <tr className={`border-b border-[#F0F0F0] ${bad ? 'bg-[#FFF4E5]' : ''}`}>
-                        <td className="px-3 py-3">
+                        {/* break-keep: 칸이 좁아 '행/사/(수/동)'처럼 한 글자씩 꺾이던 것 (12/7 QA) */}
+                        <td className="break-keep px-3 py-3">
                           {SYNC_TYPE_TEXT[log.syncType] ?? log.syncType}
                           {log.triggerType === 'MANUAL' && (
                             <span className="ml-1 text-xs text-[#9E9E9E]">(수동)</span>
@@ -377,6 +378,8 @@ export default function AdminDashboardPage() {
                         <td className="px-3 py-3 text-right">{done ? log.excludedCount.toLocaleString() : '-'}</td>
                         <td className={`px-3 py-3 ${bad ? 'text-[#D32F2F]' : ''}`}>
                           {done && '성공'}
+                          {/* 서버가 만든 한 줄 요약 (행사: '저장 n건 / 도서관 연결 n건 / 연결 안 됨 n건', 12/7 QA TC-PGM04-02) */}
+                          {done && log.detail && <p className="mt-1 break-keep text-xs text-[#616161]">{log.detail}</p>}
                           {log.status === 'FAILED' && `실패 · ${log.errorMessage ?? '원인 없음'}`}
                           {log.status === 'RUNNING' && (stuck ? '실행 중 (2시간 넘음 · 확인 필요)' : '실행 중')}
                           {/* 제외·보정이 있을 때만 [보기] */}

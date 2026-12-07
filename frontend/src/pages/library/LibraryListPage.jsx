@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { getDistricts } from '../../api/districtApi'
 import { getSearchConditions, searchLibraries } from '../../api/libraryApi'
 import Chip from '../../components/common/Chip'
@@ -93,6 +93,21 @@ function getLocationPermission() {
 
 // 배열이든 'A,B' 글자든 null이든 → 배열
 const toList = (value) => (Array.isArray(value) ? value : value ? String(value).split(',') : [])
+
+// 홈이 센 범위 → 저장된 조건 모양 (내 주변이면 위치는 아래 useEffect가 다시 받음, 이미 허용이라 창 안 뜸)
+function homeScopeToSearch(scope) {
+  return {
+    keyword: '',
+    nowOpen: true,
+    nearMe: scope.lat != null,
+    publicOnly: scope.type != null,
+    day: DAY_OPTIONS[0],
+    time: TIME_OPTIONS[0],
+    districtCode: scope.district ?? '',
+    searched: true,
+    view: 'list',
+  }
+}
 
 // 내 주변 켜져 있고 위치 있으면 위치 + 반경 2km 붙이기
 // sort는 안 보내도 서버가 위치 있으면 가까운 순 (위치 없이 DISTANCE 보내면 400)
@@ -199,7 +214,12 @@ function ListSkeleton() {
 
 export default function LibraryListPage() {
   // 켜질 때 한 번만 꺼내 둠 (없으면 null)
-  const [saved] = useState(loadSavedSearch)
+  // 홈 '지금 열린 도서관 n곳'에서 왔으면 홈이 센 범위 ({ lat, lng, radiusKm } | { district } | { type }) (12/7 QA BUG-15)
+  // → 저장된 조건 대신 [지금 운영 중] + 그 범위로 바로 검색해서 홈 숫자와 결과 수가 같게
+  const routerLocation = useLocation()
+  const navigate = useNavigate()
+  const [homeScope] = useState(() => routerLocation.state?.homeScope ?? null)
+  const [saved] = useState(() => (homeScope ? homeScopeToSearch(homeScope) : loadSavedSearch()))
   const showToast = useToast()
 
   // ── 조건 (저장됨) ──
@@ -274,6 +294,12 @@ export default function LibraryListPage() {
       loadFirstPage(params)
     }
 
+    // 0) 홈 숫자를 눌러 왔으면 이 조건을 기억해 두고, 방문 기록의 state는 지움 (S3 갔다 뒤로 와도 다시 홈 조건으로 덮지 않게)
+    if (homeScope) {
+      saveSearch(saved)
+      navigate('/libraries', { replace: true, state: null })
+    }
+
     // 1) 저장된 조건 (사용자가 고른 게 기본값보다 먼저)
     if (saved?.searched) {
       if (!saved.nearMe) {
@@ -337,7 +363,7 @@ export default function LibraryListPage() {
     return () => {
       ignore = true
     }
-  }, [saved])
+  }, [saved, homeScope, navigate])
 
   // [초기화]: 화면 칸만 기본값으로. 결과·저장된 조건은 그대로, [찾기]를 눌러야 새로 검색 (11/13 결정)
   const handleReset = () => {
