@@ -55,7 +55,12 @@ public class BookWriter {
         if (book.getEditionsFetchedAt() != null) {
             return book;      // 그사이 다른 요청이 먼저 찾음 (UQ에 안 걸리게)
         }
-        editionIsbn13.ifPresent(e -> bookEditionRepository.save(BookEdition.of(isbn13, e, now)));
+        // [12/7 QA BUG-14] 같은 (책, 다른 판) 줄이 이미 있으면 다시 넣지 않음
+        // 줄은 있는데 editions_fetched_at만 비어 있던 책(데미안 9791164453115)이 열 때마다
+        // UQ(uq_book_edition_isbn_edition)에 걸려 500이 났음 → 이제는 시각만 채우고 넘어감
+        editionIsbn13
+                .filter(e -> !bookEditionRepository.existsByIsbn13AndEditionIsbn13(isbn13, e))
+                .ifPresent(e -> bookEditionRepository.save(BookEdition.of(isbn13, e, now)));
         book.markEditionsFetched(now);
         return book;
     }
