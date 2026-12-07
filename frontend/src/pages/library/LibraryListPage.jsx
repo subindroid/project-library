@@ -172,7 +172,9 @@ function LibraryRow({ library }) {
           <LibraryName name={library.name} />
         </p>
         <p className="mt-1 text-xs text-[#616161]">
-          {LIBRARY_TYPE_LABEL[library.libraryType]} · {getStatusText(library)}
+          {/* 구 이름: 이름이 같은 도서관(꿈마을도서관 구로구·관악구) 구별 (12/7 QA TC-LIB03-04) */}
+          {LIBRARY_TYPE_LABEL[library.libraryType]}
+          {library.districtName && ` · ${library.districtName}`} · {getStatusText(library)}
           {/* 거리는 위치를 보냈을 때만 서버가 줌 (내 주변 꺼져 있으면 null → 안 보임) */}
           {library.distanceKm != null && ` · ${library.distanceKm}km`}
         </p>
@@ -217,6 +219,8 @@ export default function LibraryListPage() {
   // 지금 결과를 만든 조건 ([더 보기]도 이 조건으로)
   const [searchParams, setSearchParams] = useState(null) // 돌아왔을 때는 아래 useEffect가 위치까지 보고 채움
   const [myLocation, setMyLocation] = useState(null) // 기기 위치 (저장 안 함: 사람은 움직이니까)
+  // 위치 권한 거부: 구 칸 아래에 '구를 골라 주세요' 안내 (토스트만 뜨던 것, 12/7 QA TC-LIB02-02)
+  const [locationDenied, setLocationDenied] = useState(false)
   const [results, setResults] = useState([])
   const [totalCount, setTotalCount] = useState(0)
   const [page, setPage] = useState(0)
@@ -324,6 +328,7 @@ export default function LibraryListPage() {
           })
           .catch(() => {}) // 허용인데 위치를 못 잡으면 처음 화면 그대로
       } else if (state === 'denied') {
+        setLocationDenied(true)
         const lastDistrict = loadLastDistrict()
         if (lastDistrict) setDistrictCode(lastDistrict)
       }
@@ -364,10 +369,12 @@ export default function LibraryListPage() {
         }
         setMyLocation(location)
         setNearMe(true)
+        setLocationDenied(false)
       })
       .catch((error) => {
         // error.code 1 = 권한 거부 / 2 = 못 찾음 / 3 = 시간 초과 / 없음 = 위치 기능 없는 기기 (#41 리뷰, 문구표 11/13)
         if (error.code === 1) {
+          setLocationDenied(true)
           showToast('위치 권한을 허용하면 쓸 수 있어요')
         } else {
           showToast('위치를 찾지 못했어요. 다시 시도해 주세요')
@@ -659,6 +666,12 @@ export default function LibraryListPage() {
           <Dropdown label="시간" value={time} options={toOptions(TIME_OPTIONS)} onChange={(v) => { clearAiSummary(); setTime(v) }} />
           <Dropdown label="구" value={districtCode} options={districtOptions} onChange={(v) => { clearAiSummary(); setDistrictCode(v) }} />
         </div>
+        {/* 위치 거부 + 아직 구를 안 골랐을 때만 */}
+        {locationDenied && !districtCode && (
+          <p className="break-keep rounded-lg bg-tint px-3 py-2 text-xs text-[#616161]">
+            위치를 허용하지 않아서 내 주변으로는 찾을 수 없어요. 구를 골라 찾아 보세요
+          </p>
+        )}
 
         {/* ⑤ 찾기 (200자 넘거나 찾는 중·더 보기 중·AI 기다리는 중이면 못 누름) */}
         <button

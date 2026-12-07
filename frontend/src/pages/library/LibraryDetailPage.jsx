@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { addFavorite, removeFavorite } from '../../api/favoriteApi'
+import { getEvents } from '../../api/eventApi'
 import { getLibrary } from '../../api/libraryApi'
 import EmptyState from '../../components/common/EmptyState'
 import LibraryName from '../../components/library/LibraryName'
@@ -77,6 +78,26 @@ export default function LibraryDetailPage() {
   const [loginPopupOpen, setLoginPopupOpen] = useState(false)
   const [removePopupOpen, setRemovePopupOpen] = useState(false)
   const navigate = useNavigate()
+
+  // [더보기]: S4 기본 칩(행사·진행 중)엔 0건일 수 있어서(상세는 행사·프로그램, 진행 중·예정을 섞어 보여 줌)
+  // 네 칸 수만 세어 보고(size 0) 처음으로 있는 칸을 켜서 엶. 세다가 실패하면 그냥 기본 칩으로 (12/7 QA, 수빈 ☆6)
+  const openMoreEvents = () => {
+    const combos = [
+      { kind: 'EVENT', status: 'ONGOING' },
+      { kind: 'EVENT', status: 'UPCOMING' },
+      { kind: 'PROGRAM', status: 'ONGOING' },
+      { kind: 'PROGRAM', status: 'UPCOMING' },
+    ]
+    Promise.all(combos.map((c) => getEvents({ ...c, libraryId: id, size: 0 }).then((d) => d.totalCount)))
+      .then((counts) => combos[counts.findIndex((n) => n > 0)] ?? combos[0])
+      .catch(() => combos[0])
+      .then(({ kind, status }) => {
+        const query = new URLSearchParams({ libraryId: id })
+        if (kind !== 'EVENT') query.set('kind', kind)
+        if (status !== 'ONGOING') query.set('status', status)
+        navigate(`/events?${query}`)
+      })
+  }
   const showToast = useToast()
   const { me, setMe } = useAuth()
   // 즐겨찾기 요청 중 (답이 올 때까지 별 버튼 막기)
@@ -326,9 +347,9 @@ export default function LibraryDetailPage() {
             </ul>
             {library.upcomingEventCount > 3 && (
               // 행사 목록(S4)에서 이 도서관 것만 (API: /api/events?libraryId={id})
-              <Link to={`/events?libraryId=${id}`} className="mt-3 inline-block text-sm text-[#616161]">
+              <button type="button" onClick={openMoreEvents} className="mt-3 inline-block text-sm text-[#616161]">
                 이 도서관 행사 더보기 ›
-              </Link>
+              </button>
             )}
           </>
         )}

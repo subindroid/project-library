@@ -183,7 +183,10 @@ export default function AdminDashboardPage() {
 
   const [retry, setRetry] = useState(0)
   const [result, setResult] = useState({ key: null, data: null, failed: false })
-  const loading = result.key !== retry
+  // 수집 기록 거르기: '' = 전체, 'FAILED' = 실패만. 서버 기본 30줄이라 최신 30줄만 보이던 것 → 한 번에 100줄(서버 최대) (12/7 QA TC-ADM01-04)
+  const [logStatus, setLogStatus] = useState('')
+  const logKey = `${retry}|${logStatus}`
+  const loading = result.key !== logKey
 
   // 펼친 기록의 제외·보정 목록. id = 펼친 기록 (이름표 역할도: 다른 걸 펼치면 늦게 온 답은 버림)
   const [issues, setIssues] = useState({ id: null, items: null, failed: false })
@@ -208,17 +211,17 @@ export default function AdminDashboardPage() {
 
   useEffect(() => {
     let ignore = false
-    getSyncLogs()
+    getSyncLogs({ status: logStatus || undefined, size: 100 })
       .then((data) => {
-        if (!ignore) setResult({ key: retry, data, failed: false })
+        if (!ignore) setResult({ key: logKey, data, failed: false })
       })
       .catch(() => {
-        if (!ignore) setResult((prev) => ({ key: retry, data: prev.data, failed: true }))
+        if (!ignore) setResult((prev) => ({ key: logKey, data: prev.data, failed: true }))
       })
     return () => {
       ignore = true
     }
-  }, [retry])
+  }, [logKey, logStatus])
 
   const handleConfirm = () => {
     const target = job
@@ -299,6 +302,23 @@ export default function AdminDashboardPage() {
       <section className="rounded-xl border border-[#E0E0E0] bg-white p-5">
         <div className="mb-3 flex items-center gap-2">
           <h2 className="text-base font-bold">최근 30일 수집 기록</h2>
+          {/* 전체 / 실패만 */}
+          {[
+            { value: '', label: '전체' },
+            { value: 'FAILED', label: '실패만' },
+          ].map((f) => (
+            <button
+              key={f.label}
+              type="button"
+              onClick={() => setLogStatus(f.value)}
+              aria-pressed={logStatus === f.value}
+              className={`rounded-full border px-3 py-1 text-xs ${
+                logStatus === f.value ? 'border-[#212121] bg-[#212121] text-white' : 'border-[#D9D9D9] text-[#616161]'
+              }`}
+            >
+              {f.label}
+            </button>
+          ))}
           <button
             type="button"
             onClick={() => setRetry((n) => n + 1)}
@@ -385,7 +405,15 @@ export default function AdminDashboardPage() {
               </tbody>
             </table>
             {!loading && items.length === 0 && (
-              <p className="py-12 text-center text-sm text-[#9E9E9E]">최근 30일 수집 기록이 없어요</p>
+              <p className="py-12 text-center text-sm text-[#9E9E9E]">
+                {logStatus === 'FAILED' ? '최근 30일 실패한 수집이 없어요' : '최근 30일 수집 기록이 없어요'}
+              </p>
+            )}
+            {/* 100줄 넘으면 최신 100줄만 보인다고 알림 */}
+            {!loading && result.data?.totalCount > items.length && (
+              <p className="pt-3 text-xs text-[#9E9E9E]">
+                최근 30일 {result.data.totalCount}건 중 최신 {items.length}건만 보여요. [실패만]으로 거르면 실패한 기록만 볼 수 있어요
+              </p>
             )}
           </div>
         )}

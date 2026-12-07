@@ -9,6 +9,15 @@ import { clearReturnTo } from '../../utils/returnTo'
 // 칸 아래에 보여 줄 오류 (문구표: 서버 문구 그대로). 나머지 오류는 토스트
 const INLINE_CODES = ['LOGIN_FAILED', 'LOGIN_LOCKED']
 
+// 잠김(423)이면 서버가 detail.lockedUntil(잠금 끝 시각)을 줌 → 남은 분으로 안내 (늘 '5분 뒤'였던 것, 12/7 QA TC-MEM02-02·NFR08-01)
+// 기기 시계와 서버 시계가 조금 달라도 0분이 안 나오게 1분부터. 시각을 못 읽으면 서버 문구 그대로
+function lockedMessage(err) {
+  const until = Date.parse(err.detail?.lockedUntil ?? '')
+  if (Number.isNaN(until)) return err.message
+  const minutes = Math.max(1, Math.ceil((until - Date.now()) / 60000))
+  return `${minutes}분 뒤에 다시 시도해 주세요.`
+}
+
 const inputClass = 'h-11 w-full rounded-lg border border-[#D9D9D9] px-3 text-sm'
 
 // S17 이메일로 시작하기
@@ -40,7 +49,8 @@ export default function EmailLoginPage() {
         navigate(from, { replace: true }) // 뒤로 가기로 로그인 화면에 다시 안 오게
       })
       .catch((err) => {
-        if (INLINE_CODES.includes(err.code)) setErrorText(err.message)
+        if (err.code === 'LOGIN_LOCKED') setErrorText(lockedMessage(err))
+        else if (INLINE_CODES.includes(err.code)) setErrorText(err.message)
         else showToast(err.message)
       })
       .finally(() => setSubmitting(false))
