@@ -160,8 +160,9 @@ export default function RecommendResultPage() {
 
       <div className="relative flex flex-col gap-5 px-4 py-5">
         {/* 오른쪽 위 호롱이: 인기 도서로 대신 보여 줄 땐 기본 표정 (AI 추천일 땐 아래 첫 책 칸 위에 앉음) */}
+        {/* z-10: 아래 안내 상자보다 위에 (상자에 가려 머리·발만 보이던 것, 12/7 QA BUG-10) */}
         {mode !== 'AI' && (
-          <span className="absolute top-1 right-3">
+          <span className="pointer-events-none absolute top-1 right-3 z-10">
             <HorongiFigure size={112} />
           </span>
         )}
@@ -192,8 +193,11 @@ export default function RecommendResultPage() {
           ) : (
             <>
               <h2 className="font-['Gowun_Batang'] text-lg font-bold text-[#2A1E16]">지금 인기 있는 책 5권</h2>
-              <p className="rounded-lg bg-tint px-3 py-2 text-xs text-[#616161]">
-                추천이 오래 걸려서 인기 도서를 보여 드려요
+              {/* 오른쪽은 호롱이 자리라 글자가 안 가리게 pr-28. 문구는 까닭에 따라 (예전 주소로 와서 까닭이 없으면 '오래 걸려서') */}
+              <p className="rounded-lg bg-tint py-2 pr-28 pl-3 text-xs text-[#616161]">
+                {routeState?.popularReason === 'FAILED'
+                  ? '추천을 받지 못해서 인기 도서를 보여 드려요'
+                  : '추천이 오래 걸려서 인기 도서를 보여 드려요'}
               </p>
             </>
           )}
@@ -280,7 +284,8 @@ export default function RecommendResultPage() {
                   onClick={() => setLibShown((n) => n + LIB_MORE)}
                   className="mt-1 w-full rounded-[3px] border border-[#B9A88F] bg-[#FFFDF8] py-2.5 font-['Gowun_Batang'] text-sm text-[#4A3424]"
                 >
-                  더보기 ({visitable.data.libraries.length - libShown}곳 더)
+                  {/* S2·소장 시트와 같은 모양 '더 보기 (보인 수/전체)' (12/7 QA BUG-01) */}
+                  더 보기 ({libShown}/{visitable.data.libraries.length})
                 </button>
               )}
               </>

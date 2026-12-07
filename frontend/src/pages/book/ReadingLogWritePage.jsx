@@ -11,6 +11,9 @@ import Skeleton from '../../components/common/Skeleton'
 import { useToast } from '../../context/ToastContext'
 
 const MAX_REVIEW = 300
+// maxLength는 한글을 조합하는 중엔 못 막아서(폰 키보드) 301자 넘게 써짐 → 조합이 끝날 때·조합 아닐 때 300자로 자름 (12/7 QA BUG-04)
+// 조합 중에 자르면 글자가 깨져서, 조합 중엔 그대로 두고 끝난 뒤 자름
+const cutReview = (text) => text.slice(0, MAX_REVIEW)
 // 다시 시도해도 소용없는 오류 → [뒤로 가기] (S12와 같음)
 const BACK_CODES = ['BOOK_NOT_FOUND', 'INVALID_INPUT']
 
@@ -93,7 +96,7 @@ export default function ReadingLogWritePage() {
   const handleBack = () => (dirty ? setLeavePopupOpen(true) : goBack())
 
   const handleSave = () => {
-    const body = { rating: form.rating, review: form.review.trim() || null } // 빈칸·공백만이면 null
+    const body = { rating: form.rating, review: cutReview(form.review).trim() || null } // 빈칸·공백만이면 null, 조합 중에 눌러도 300자까지
     setSaving(true)
     setErrorText('')
     const request = myLog ? updateReadingLog(myLog.id, body) : createReadingLog({ isbn13: isbn, ...body })
@@ -151,8 +154,13 @@ export default function ReadingLogWritePage() {
             maxLength={MAX_REVIEW}
             rows={6}
             onChange={(e) => {
-              setForm((f) => ({ ...f, review: e.target.value }))
+              const text = e.nativeEvent.isComposing ? e.target.value : cutReview(e.target.value)
+              setForm((f) => ({ ...f, review: text }))
               setErrorText('')
+            }}
+            onCompositionEnd={(e) => {
+              const text = cutReview(e.currentTarget.value)
+              setForm((f) => ({ ...f, review: text }))
             }}
             placeholder="기억에 남는 장면이나 느낌을 남겨 보세요"
             className="mt-2 w-full resize-none rounded-lg border border-[#D9D9D9] bg-white p-3 text-sm text-[#212121]"
@@ -160,7 +168,7 @@ export default function ReadingLogWritePage() {
           <div className="flex justify-between gap-2 text-xs">
             <p className="min-h-4 text-[#D32F2F]">{errorText}</p>
             <p className="shrink-0 text-[#9E9E9E]">
-              {form.review.length}/{MAX_REVIEW}
+              {Math.min(form.review.length, MAX_REVIEW)}/{MAX_REVIEW}
             </p>
           </div>
           <p className="mt-1 text-xs text-[#9E9E9E]">리뷰는 '서로의 책 이야기'에 모두에게 보여요</p>

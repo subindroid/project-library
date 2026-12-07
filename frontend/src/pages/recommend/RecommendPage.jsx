@@ -64,12 +64,13 @@ const STEPS = ['genre', 'keyword', 'profile', 'time', 'place']
 
 // S9-0 표지 그림 (12/3 승은 그림 896×1600, 4장): 홈 히어로처럼 시간대마다 다른 하늘
 // 낮 그림은 밝은 아이보리라 글씨를 진하게, 나머지는 어두운 바탕이라 흰 글씨
+// 폴더 이름을 화면 주소(/recommend)와 다르게 둠: 같으면 새로고침 때 Nginx가 폴더로 보고 403 (12/7 QA BUG-06)
 const COVERS = {
-  dawn: { src: '/recommend/cover-dawn.webp', light: false },
-  morning: { src: '/recommend/cover-day.webp', light: true },
-  day: { src: '/recommend/cover-day.webp', light: true },
-  dusk: { src: '/recommend/cover-dusk.webp', light: false },
-  night: { src: '/recommend/cover-night.webp', light: false },
+  dawn: { src: '/recommend-art/cover-dawn.webp', light: false },
+  morning: { src: '/recommend-art/cover-day.webp', light: true },
+  day: { src: '/recommend-art/cover-day.webp', light: true },
+  dusk: { src: '/recommend-art/cover-dusk.webp', light: false },
+  night: { src: '/recommend-art/cover-night.webp', light: false },
 }
 
 // 칩 여러 개(최대 max개) 켜고 끄기 → { next, over }. over = 이미 max개라 더 못 켬

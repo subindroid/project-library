@@ -82,16 +82,20 @@ function Notes({ checkedAt }) {
 // S12-2 소장 도서관 시트 (API-BOOK-05). S12 · 나중에 S10-2 추천 카드 · AI 책찾기 카드 공통
 // 부모가 [소장 도서관 보기]를 처음 누를 때 이 부품을 붙임 → 붙을 때 한 번만 부름
 // 닫아도 부품은 남아 있어서, 다시 열면 받아 둔 결과를 그대로 보여 줌 (다시 안 부름)
-// visit = { days, slots } (추천 결과에서만). 있으면 소장 조회에 같이 보내서 줄마다 '고른 시간에 갈 수 있어요' 배지
+// visit = { days, slots, districts } (추천 결과에서만). 있으면 소장 조회에 같이 보내서 줄마다 '고른 시간에 갈 수 있어요' 배지
+// visit.districts: 마법사 5/5에서 [구 고르기]로 고른 구(최대 3개) → 내 위치(GPS)보다 그 구를 먼저 보여 줌 (BOOK-03 ②, 12/7 QA BUG-02)
+const WIZARD = 'WIZARD' // 구 고르기 칸의 '마법사에서 고른 구' 값
 export default function HoldingSheet({ open, isbn13, title, onClose, visit }) {
   const visitDays = visit?.days?.join(',')
   const visitSlots = visit?.slots?.join(',')
+  const wizardCodes = visit?.districts?.length > 0 ? visit.districts : null
+  const wizardKey = wizardCodes?.join(',') ?? ''
   const [attempt, setAttempt] = useState(0) // [다시 시도]마다 +1
   const [result, setResult] = useState(null) // { key, data, denied, error }
   const [shownCount, setShownCount] = useState(PAGE_SIZE)
 
     // 위치 거부한 사람만 쓰는 구 고르기 ('' = 서울 전체). S2에서 마지막으로 고른 구로 시작
-  const [district, setDistrict] = useState(loadLastDistrict)
+  const [district, setDistrict] = useState(() => (wizardCodes ? WIZARD : loadLastDistrict()))
   const [districts, setDistricts] = useState([])
   const [withAdjacent, setWithAdjacent] = useState(false) // [옆 구도 보기]로 넓혔는지
 
@@ -103,11 +107,17 @@ export default function HoldingSheet({ open, isbn13, title, onClose, visit }) {
     let ignore = false
     // ① 위치 받기: 서울 안이면 보냄. 거부·실패·서울 밖이면 안 보냄 → 구 고르기 + 안내 (#65 리뷰: 서울 밖도 거부처럼)
     //   denied = 내 위치를 못 씀(구 고르기 보임), outside = 그중 서울 밖이라서 (안내 문구만 다름)
-    getMyLocation()
-      .then((loc) =>
-        isInSeoul(loc) ? { location: loc, denied: false, outside: false } : { location: null, denied: true, outside: true },
-      )
-      .catch(() => ({ location: null, denied: true, outside: false }))
+    //   마법사에서 구를 골랐으면 위치를 안 물어보고 그 구로 거름 (denied처럼 구 고르기 칸이 보임)
+    const where = wizardKey
+      ? Promise.resolve({ location: null, denied: true, outside: false })
+      : getMyLocation()
+          .then((loc) =>
+            isInSeoul(loc)
+              ? { location: loc, denied: false, outside: false }
+              : { location: null, denied: true, outside: true },
+          )
+          .catch(() => ({ location: null, denied: true, outside: false }))
+    where
       // ② 소장 조회
       .then(({ location, denied, outside }) =>
         getBookLibraries(isbn13, {
@@ -126,7 +136,7 @@ export default function HoldingSheet({ open, isbn13, title, onClose, visit }) {
     return () => {
       ignore = true
     }
-  }, [requestKey, isbn13, visitDays, visitSlots])
+  }, [requestKey, isbn13, visitDays, visitSlots, wizardKey])
 
     // 구 이름 목록 (COMMON-02). 실패하면 '서울 전체'만 보임 (S2와 같음)
   useEffect(() => {
@@ -135,7 +145,9 @@ export default function HoldingSheet({ open, isbn13, title, onClose, visit }) {
       .catch(() => {})
   }, [])
 
+  const wizardNames = (wizardCodes ?? []).map((code) => districts.find((d) => d.code === code)?.name).filter(Boolean)
   const districtOptions = [
+    ...(wizardCodes ? [{ value: WIZARD, label: wizardNames.length > 0 ? wizardNames.join('·') : '추천에서 고른 구' }] : []),
     { value: '', label: '서울 전체' },
     ...districts.map((d) => ({ value: d.code, label: d.name })),
   ]
@@ -145,7 +157,7 @@ export default function HoldingSheet({ open, isbn13, title, onClose, visit }) {
     setDistrict(code)
     setShownCount(PAGE_SIZE)
     setWithAdjacent(false)
-    saveLastDistrict(code)
+    if (code !== WIZARD) saveLastDistrict(code)
   }
 
   // [옆 구도 보기]: 다시 부르지 않고 받아 둔 목록에서 고른 구 + 옆 구로 거름
@@ -164,15 +176,17 @@ export default function HoldingSheet({ open, isbn13, title, onClose, visit }) {
   const renderList = (libraries) => {
     // 구 고르기는 위치를 거부한 사람에게만 (허용한 사람은 가까운 순이 곧 내 주변)
     const filtering = result.denied && district !== ''
-    const chosen = districts.find((d) => d.code === district)
-    const districtName = chosen?.name ?? '고른 구'
-    // 옆 구 = 구 목록(COMMON-02)의 adjacent. 못 받았으면 빈 목록 → 버튼 안 보임
-    const adjacentCodes = chosen?.adjacent ?? []
+    // 고른 구: 보통 1개, 마법사에서 왔으면 최대 3개
+    const baseCodes = district === WIZARD ? wizardCodes : [district]
+    const chosenList = districts.filter((d) => baseCodes.includes(d.code))
+    const districtName = chosenList.length > 0 ? chosenList.map((d) => d.name).join('·') : '고른 구'
+    // 옆 구 = 구 목록(COMMON-02)의 adjacent (고른 구들의 옆 구를 합치고 고른 구는 뺌). 못 받았으면 빈 목록 → 버튼 안 보임
+    const adjacentCodes = [...new Set(chosenList.flatMap((d) => d.adjacent ?? []))].filter((c) => !baseCodes.includes(c))
     const adjacentNames = districts
       .filter((d) => adjacentCodes.includes(d.code))
       .map((d) => d.name)
       .join('·')
-    const codes = withAdjacent ? [district, ...adjacentCodes] : [district]
+    const codes = withAdjacent ? [...baseCodes, ...adjacentCodes] : baseCodes
     const visible = filtering ? libraries.filter((l) => codes.includes(l.districtCode)) : libraries
 
     let emptyMessage = null
@@ -279,7 +293,11 @@ export default function HoldingSheet({ open, isbn13, title, onClose, visit }) {
       {/* 보여 줄 목록이 있을 때만 (목록이 없으면 순서 안내가 의미 없음) */}
       {!loading && result.denied && result.data?.libraries.length > 0 && (
         <p className="mb-2 rounded-lg bg-tint px-3 py-2 text-xs text-[#616161]">
-          {result.outside ? '지금 위치가 서울 밖이라 구 이름순으로 보여 드려요' : '위치를 허용하면 내 주변 순으로 보여 드려요'}
+          {wizardCodes
+            ? '추천에서 고른 구의 도서관부터 보여 드려요'
+            : result.outside
+              ? '지금 위치가 서울 밖이라 구 이름순으로 보여 드려요'
+              : '위치를 허용하면 내 주변 순으로 보여 드려요'}
         </p>
       )}
       {renderBody()}
