@@ -67,7 +67,9 @@ export default function App() {
 
   return (
     // overflow-x-clip: 홈 호롱이 불빛처럼 앱 기둥 밖으로 나가는 꾸밈을 잘라서 폰에서 화면 폭이 늘어나지 않게 (12/4)
-    <div className="min-h-screen max-w-md mx-auto overflow-x-clip bg-paper pb-14">
+    // min-h-dvh: 폰 주소창이 보일 때의 높이 기준. min-h-screen(100vh)은 주소창이 없을 때 높이라
+    //   S9-0처럼 화면 높이에 딱 맞춘 화면 아래로 주소창만큼 빈 여백이 생겼음 (12/7 QA IMP-03)
+    <div className="min-h-dvh max-w-md mx-auto overflow-x-clip bg-paper pb-14">
       <Outlet />
       <BottomTab />
       {/* S1-1 설치 안내: 스플래시가 걷힌 뒤에 */}
