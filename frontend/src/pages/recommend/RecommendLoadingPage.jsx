@@ -225,12 +225,24 @@ export default function RecommendLoadingPage() {
                 <ChevronRight size={20} aria-hidden="true" />
               </button>
             </div>
-            {/* text-balance: 줄 길이를 고르게 나눠서 "있었어요." 같은 끝말만 혼자 다음 줄로 떨어지지 않게 */}
-            {story.lines.map((text) => (
-              <p key={text} className="text-balance">
-                {text}
-              </p>
-            ))}
+            {/* 다섯 편을 같은 칸에 겹쳐 두고 지금 편만 보이게 → 칸 높이가 가장 긴 편에 맞춰져서
+                넘길 때 아래 버튼이 위아래로 안 움직임 (12/7 QA IMP-01) */}
+            <div className="grid">
+              {HORONGI_STORIES.map((s, i) => (
+                <div
+                  key={i}
+                  aria-hidden={i !== viewIndex}
+                  className={`col-start-1 row-start-1 flex flex-col justify-center gap-2 ${i === viewIndex ? '' : 'invisible'}`}
+                >
+                  {/* text-balance: 줄 길이를 고르게 나눠서 "있었어요." 같은 끝말만 혼자 다음 줄로 떨어지지 않게 */}
+                  {s.lines.map((text) => (
+                    <p key={text} className="text-balance">
+                      {text}
+                    </p>
+                  ))}
+                </div>
+              ))}
+            </div>
           </div>
         </section>
         </div>
