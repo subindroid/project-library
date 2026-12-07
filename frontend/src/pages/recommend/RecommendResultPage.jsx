@@ -180,9 +180,10 @@ export default function RecommendResultPage() {
 
         {/* ② 책 카드 */}
         <section className="relative flex flex-col gap-3">
-          {/* AI 추천: 기쁜 호롱이가 첫 책 칸 오른쪽 위에 걸터앉은 느낌 (12/3 승은, 카드와 겹쳐도 됨) */}
+          {/* AI 추천: 기쁜 호롱이가 첫 책 칸 오른쪽 위에 걸터앉은 느낌 (12/3 승은, 카드와 겹쳐도 됨)
+              -top-[78px]: 60px이면 긴 제목을 가려서 카드 테두리에 걸치는 정도로 올림 (12/7 QA IMP-02) */}
           {mode === 'AI' && (
-            <span className="pointer-events-none absolute -top-[60px] right-0 z-10">
+            <span className="pointer-events-none absolute -top-[78px] right-0 z-10">
               <HorongiFigure size={140} mood="happy" />
             </span>
           )}

@@ -1,6 +1,6 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Navigate, useLocation, useNavigate } from 'react-router-dom'
-import { ChevronLeft } from 'lucide-react'
+import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { getRecommendations } from '../../api/recommendApi'
 import HorongiFigure from '../../components/common/HorongiFigure'
 import Popup from '../../components/common/Popup'
@@ -45,6 +45,10 @@ export default function RecommendLoadingPage() {
   const [ai, setAi] = useState(null) // { key, data, error, doneAt }
   // 한 추천에 한 편: 다시 시도·새로고침해도 같은 편 (location.key는 새로고침해도 그대로)
   const [storyIndex] = useState(() => storyIndexFor(location.key))
+  // 기다리는 동안 다른 편도 넘겨 볼 수 있게: 처음엔 이번 편, ‹ › 또는 좌우로 밀어서 1~5편 (12/7 QA IMP-01)
+  // 기기에 '본 편'으로 적는 건 이번 편(storyIndex)만 → 다음 추천 때 다음 편부터 (지금 규칙 그대로)
+  const [viewIndex, setViewIndex] = useState(storyIndex)
+  const touchX = useRef(null) // 밀기 시작한 x
   const [exitOpen, setExitOpen] = useState(false)
 
   // 1초마다 지난 시간
@@ -151,7 +155,22 @@ export default function RecommendLoadingPage() {
   )
 
   // ── S10 추천 로딩 + S10-1 호롱이 이야기 (한 화면) ──
-  const story = HORONGI_STORIES[storyIndex] // { lines: [두 문장], image }
+  const story = HORONGI_STORIES[viewIndex] // { lines: [두 문장], image }
+  const lastIndex = HORONGI_STORIES.length - 1
+  const showStory = (i) => setViewIndex(Math.min(lastIndex, Math.max(0, i)))
+  // 좌우로 40px 넘게 밀면 이전·다음 편 (위아래 스크롤은 그대로)
+  const onTouchStart = (e) => {
+    touchX.current = e.touches[0].clientX
+  }
+  const onTouchEnd = (e) => {
+    if (touchX.current == null) return
+    const dx = e.changedTouches[0].clientX - touchX.current
+    touchX.current = null
+    if (dx <= -40) showStory(viewIndex + 1)
+    else if (dx >= 40) showStory(viewIndex - 1)
+  }
+  const arrowClass =
+    'flex h-11 w-11 shrink-0 items-center justify-center text-[#8B6B4A] disabled:opacity-25'
   return (
     <div className="flex flex-col">
       <header className="relative flex h-14 items-center justify-center border-b border-[#EEEEEE]">
@@ -167,6 +186,8 @@ export default function RecommendLoadingPage() {
       </header>
 
       <div className="flex flex-col gap-4 px-4 py-6">
+        {/* 그림 + 이야기 칸: 좌우로 밀면 이전·다음 편 */}
+        <div className="flex flex-col gap-4" onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}>
         {/* 장면 그림 (832×624 = 4:3). 아직 없으면 호롱이 기본 그림 */}
         {story.image ? (
           <img src={story.image} alt="" className="block aspect-[4/3] w-full rounded-[3px] object-cover" />
@@ -177,20 +198,54 @@ export default function RecommendLoadingPage() {
             </div>
           </div>
         )}
-        <section aria-label={`호롱이 이야기 ${storyIndex + 1}/${HORONGI_STORIES.length}`} className="flex flex-col gap-2">
+        <section aria-label={`호롱이 이야기 ${viewIndex + 1}/${HORONGI_STORIES.length}`} className="flex flex-col gap-2">
           {/* 장면마다 두 문장 (12/2: 10편 → 5장면). 12/3 승은: 장식 없는 연베이지 한지 카드 (그림이 주인공) */}
           <div className="flex flex-col gap-2 rounded-[3px] border border-[#E5D8C2] bg-[#F8F0E0] px-5 py-4 break-keep text-center font-['Gowun_Batang'] text-base leading-relaxed text-[#2A1E16]">
-            <p className="font-['Gowun_Batang'] text-xs tracking-[0.15em] text-[#A8352A]">
-              호롱이 이야기 · {storyIndex + 1}/{HORONGI_STORIES.length}
-            </p>
-            {/* text-balance: 줄 길이를 고르게 나눠서 "있었어요." 같은 끝말만 혼자 다음 줄로 떨어지지 않게 */}
-            {story.lines.map((text) => (
-              <p key={text} className="text-balance">
-                {text}
+            {/* ‹ 호롱이 이야기 · n/5 › : 화살표로 이전·다음 편 (처음·끝 편에선 흐리게) */}
+            <div className="-my-2 flex items-center justify-between">
+              <button
+                type="button"
+                onClick={() => showStory(viewIndex - 1)}
+                disabled={viewIndex === 0}
+                aria-label="이전 이야기"
+                className={arrowClass}
+              >
+                <ChevronLeft size={20} aria-hidden="true" />
+              </button>
+              <p className="font-['Gowun_Batang'] text-xs tracking-[0.15em] text-[#A8352A]">
+                호롱이 이야기 · {viewIndex + 1}/{HORONGI_STORIES.length}
               </p>
-            ))}
+              <button
+                type="button"
+                onClick={() => showStory(viewIndex + 1)}
+                disabled={viewIndex === lastIndex}
+                aria-label="다음 이야기"
+                className={arrowClass}
+              >
+                <ChevronRight size={20} aria-hidden="true" />
+              </button>
+            </div>
+            {/* 다섯 편을 같은 칸에 겹쳐 두고 지금 편만 보이게 → 칸 높이가 가장 긴 편에 맞춰져서
+                넘길 때 아래 버튼이 위아래로 안 움직임 (12/7 QA IMP-01) */}
+            <div className="grid">
+              {HORONGI_STORIES.map((s, i) => (
+                <div
+                  key={i}
+                  aria-hidden={i !== viewIndex}
+                  className={`col-start-1 row-start-1 flex flex-col justify-center gap-2 ${i === viewIndex ? '' : 'invisible'}`}
+                >
+                  {/* text-balance: 줄 길이를 고르게 나눠서 "있었어요." 같은 끝말만 혼자 다음 줄로 떨어지지 않게 */}
+                  {s.lines.map((text) => (
+                    <p key={text} className="text-balance">
+                      {text}
+                    </p>
+                  ))}
+                </div>
+              ))}
+            </div>
           </div>
         </section>
+        </div>
         <p className="text-center font-['Gowun_Batang'] text-[15px] font-bold text-[#4A3424]" aria-live="polite">
           {done ? '호롱이가 책을 찾았어요!' : line}
         </p>
