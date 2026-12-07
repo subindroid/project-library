@@ -90,6 +90,8 @@ Copy-Item frontend/.env.example frontend/.env.local
 
 ### 5-3. DB 켜기 (Docker)
 
+**Docker Desktop을 먼저 켜고** 왼쪽 아래가 `Engine running`인지 확인해요. 안 켜져 있으면 아래 명령이 `failed to connect to the docker API at npipe:////./pipe/dockerDesktopLinuxEngine`으로 실패해요.
+
 ```powershell
 docker compose up -d
 docker compose ps        # library-mysql 이 Up 이면 OK
@@ -121,7 +123,7 @@ docker exec library-mysql sh -c 'for f in /tmp/seed/*.sql; do echo $f; MYSQL_PWD
 - **SQL 한 줄을 실행할 때는 `mysql -e "…"`를 쓰지 않고, 위 3)처럼 SQL을 `|`로 넘겨요(`docker exec -i`).** Windows PowerShell은 `'…'` 안의 큰따옴표 `"`를 docker에 넘길 때 지워 버려서 `-e "…"` 형태가 `ERROR 1064`로 실패해요. 넘기는 SQL에는 한글을 넣지 않아요(PowerShell 5.1은 파이프로 한글을 넘기면 깨질 수 있어요).
 - Git Bash·리눅스(bash)에서는 맨 앞만 `echo "SELECT COUNT(*) FROM library;" | docker exec -i …`로 바꿔요(bash에서 `'…' |`는 명령으로 읽혀요).
 - **이미 데이터가 있는 DB라면**(위 확인에서 1338·28이 나오면) 5-4는 건너뛰고 5-5로 가요.
-- **기존 DB를 남긴 채 새 DB로 따로 시험하려면** (예: 새 폴더에서 README 재현): 기존 컨테이너는 지우지 말고 `docker stop library-mysql`로 멈춘 뒤, 새 폴더의 `docker-compose.yml`에서 `container_name`만 다른 이름으로 바꾸고(이 변경은 커밋하지 않음) `docker compose -p 다른이름 up -d`로 켜요. 그러면 볼륨도 `다른이름_mysql-data`로 새로 생겨요. 이후 명령의 `library-mysql`은 그 이름으로 바꿔 써요. 두 DB를 동시에 켜려면 `ports`의 `3307`도 바꿔야 하고, 그때는 `application.properties`의 `spring.datasource.url` 포트도 맞춰야 해요.
+- **기존 DB를 남긴 채 새 DB로 따로 시험하려면** (예: 새 폴더에서 README 재현): 기존 컨테이너는 지우지 말고 `docker stop library-mysql`로 멈춘 뒤, 새 폴더의 `docker-compose.yml`에서 `container_name`만 다른 이름(예: `library-mysql-test`)으로 바꾸고(이 변경은 커밋하지 않음) `docker compose -p seoro-test up -d`처럼 켜요. `-p` 이름은 영어 소문자·숫자·`-`·`_`만 돼요(한글 안 됨). 그러면 볼륨도 `seoro-test_mysql-data`로 새로 생겨요. 이후 명령의 `library-mysql`은 바꾼 컨테이너 이름으로 바꿔 쓰고, `docker compose ps`·`logs`·`down`에도 `-p seoro-test`를 붙여요. 두 DB를 동시에 켜려면 `ports`의 `3307`도 바꿔야 하고, 그때는 `application.properties`의 `spring.datasource.url` 포트도 맞춰야 해요.
 - `docker compose down -v`는 **DB 데이터(볼륨)까지 지워요.** 지워도 되는 DB인 게 확실할 때만 쓰고, 기본 해결책으로 쓰지 않아요.
 
 ### 5-5. 백엔드 실행 (http://localhost:8080)
@@ -259,6 +261,7 @@ sudo cp -r dist/. /var/www/seoro/
 | `Access denied for user 'library'` | DB를 만든 뒤 `.env`의 `DB_PASSWORD`를 바꿈 → `.env`를 처음 값으로 되돌려요. (DB를 지워도 될 때만 `docker compose down -v` 후 5-3부터. 데이터까지 지워져요) |
 | 5-4에서 `Table 'member' already exists` / `Duplicate entry '0001'` | 이미 표·데이터가 있는 DB(같은 이름의 기존 컨테이너·볼륨) → 5-4 건너뛰기. 따로 시험하려면 5-4 아래 안내 |
 | `mysql -e "…"` 명령이 `ERROR 1064` | PowerShell이 큰따옴표를 지움 → SQL을 `'…' \| docker exec -i …`로 넘기기 (5-4 확인 명령) |
+| `failed to connect to the docker API at npipe:////./pipe/dockerDesktopLinuxEngine` | Docker Desktop이 꺼져 있음 → 켜고 `Engine running` 확인 후 5-3 다시 |
 | `ERROR 2002 Can't connect` | MySQL이 아직 켜지는 중 → 30초 기다리기 |
 | 화면은 뜨는데 API가 전부 실패 | 백엔드(8080)가 안 켜져 있음 → 5-5 |
 | 관리자 화면에 못 들어감 | 역할을 바꾼 뒤 다시 로그인 안 함 → 로그아웃 → 로그인 |
