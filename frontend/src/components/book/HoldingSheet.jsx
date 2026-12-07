@@ -83,7 +83,7 @@ function Notes({ checkedAt }) {
 // 부모가 [소장 도서관 보기]를 처음 누를 때 이 부품을 붙임 → 붙을 때 한 번만 부름
 // 닫아도 부품은 남아 있어서, 다시 열면 받아 둔 결과를 그대로 보여 줌 (다시 안 부름)
 // visit = { days, slots, districts } (추천 결과에서만). 있으면 소장 조회에 같이 보내서 줄마다 '고른 시간에 갈 수 있어요' 배지
-// visit.districts: 마법사 5/5에서 [구 고르기]로 고른 구(최대 3개) → 내 위치(GPS)보다 그 구를 먼저 보여 줌 (BOOK-03 ②, 12/7 QA BUG-02)
+// visit.districts: 마법사 5/5에서 [구 고르기]로 고른 구(최대 3개) → 내 위치(GPS) 대신 그 구의 도서관만 보여 줌 (구 칸에서 서울 전체·다른 구로 바꿀 수 있음) (BOOK-03 ②, 12/7 QA BUG-02)
 const WIZARD = 'WIZARD' // 구 고르기 칸의 '마법사에서 고른 구' 값
 export default function HoldingSheet({ open, isbn13, title, onClose, visit }) {
   const visitDays = visit?.days?.join(',')
@@ -294,7 +294,7 @@ export default function HoldingSheet({ open, isbn13, title, onClose, visit }) {
       {!loading && result.denied && result.data?.libraries.length > 0 && (
         <p className="mb-2 rounded-lg bg-tint px-3 py-2 text-xs text-[#616161]">
           {wizardCodes
-            ? '추천에서 고른 구의 도서관부터 보여 드려요'
+            ? '추천에서 고른 구의 도서관을 보여 드려요'
             : result.outside
               ? '지금 위치가 서울 밖이라 구 이름순으로 보여 드려요'
               : '위치를 허용하면 내 주변 순으로 보여 드려요'}

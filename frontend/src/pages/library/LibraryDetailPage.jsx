@@ -81,7 +81,10 @@ export default function LibraryDetailPage() {
 
   // [더보기]: S4 기본 칩(행사·진행 중)엔 0건일 수 있어서(상세는 행사·프로그램, 진행 중·예정을 섞어 보여 줌)
   // 네 칸 수만 세어 보고(size 0) 처음으로 있는 칸을 켜서 엶. 세다가 실패하면 그냥 기본 칩으로 (12/7 QA, 수빈 ☆6)
+  const [openingEvents, setOpeningEvents] = useState(false) // 세는 중엔 [더보기] 막음 (두 번 눌러 두 번 이동 방지, 12/7 수빈 리뷰)
   const openMoreEvents = () => {
+    if (openingEvents) return
+    setOpeningEvents(true)
     const combos = [
       { kind: 'EVENT', status: 'ONGOING' },
       { kind: 'EVENT', status: 'UPCOMING' },
@@ -97,6 +100,7 @@ export default function LibraryDetailPage() {
         if (status !== 'ONGOING') query.set('status', status)
         navigate(`/events?${query}`)
       })
+      .finally(() => setOpeningEvents(false))
   }
   const showToast = useToast()
   const { me, setMe } = useAuth()
@@ -347,8 +351,13 @@ export default function LibraryDetailPage() {
             </ul>
             {library.upcomingEventCount > 3 && (
               // 행사 목록(S4)에서 이 도서관 것만 (API: /api/events?libraryId={id})
-              <button type="button" onClick={openMoreEvents} className="mt-3 inline-block text-sm text-[#616161]">
-                이 도서관 행사 더보기 ›
+              <button
+                type="button"
+                onClick={openMoreEvents}
+                disabled={openingEvents}
+                className="mt-3 inline-block text-sm text-[#616161] disabled:opacity-40"
+              >
+                {openingEvents ? '불러오는 중…' : '이 도서관 행사 더보기 ›'}
               </button>
             )}
           </>

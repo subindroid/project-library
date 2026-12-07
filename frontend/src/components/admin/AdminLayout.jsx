@@ -12,7 +12,7 @@ const MENUS = [
   { to: '/admin/events', label: '행사 관리' }, // A3
   { to: '/admin/members', label: '회원 · 리뷰' }, // A4
   { to: '/admin/contents', label: '장르 · 공지 · 알림 · 금칙어' }, // A5
-  { to: '/admin/action-logs', label: '작업 기록 (선택)' }, // A6
+  // A6 작업 기록(선택)은 서버 기능이 없어 빈 화면이라 메뉴에서 뺌. 라우트(/admin/action-logs)는 그대로 둠 (12/7 QA BUG-05)
 ]
 
 // 사이드바 열림 여부는 기기에 기억 (다음에 들어와도 그대로)
