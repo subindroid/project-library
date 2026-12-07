@@ -82,10 +82,11 @@ export default function RecommendLoadingPage() {
   const done = current?.data != null && books.length > 0 && current.doneAt < 60
   const failed = !done && (current?.error != null || current?.data != null || elapsed >= 60) // 0권도 실패로
 
-  const goResult = (mode) =>
+  // popularReason: 인기 도서로 보여 주는 까닭 (SLOW = 40초 버튼, FAILED = 실패 화면) → 결과 화면 안내 문구가 달라짐 (12/7 QA BUG-10)
+  const goResult = (mode, popularReason = null) =>
     navigate('/recommend/result', {
       replace: true, // 결과에서 뒤로 가도 로딩으로 안 돌아옴
-      state: { ...routeState, mode, books: mode === 'AI' ? books : null },
+      state: { ...routeState, mode, books: mode === 'AI' ? books : null, popularReason },
     })
 
   const retry = () => {
@@ -115,7 +116,7 @@ export default function RecommendLoadingPage() {
             )}
             <button
               type="button"
-              onClick={() => goResult('POPULAR')}
+              onClick={() => goResult('POPULAR', 'FAILED')}
               className="rounded-lg border border-[#D9D9D9] bg-white py-3 text-sm font-medium text-[#212121]"
             >
               인기 도서 보기
@@ -146,7 +147,7 @@ export default function RecommendLoadingPage() {
   )
   // 결과가 오면 시간 안내(25초 "조금만 더" · 40초 인기 도서)는 다 숨김 → [찾은 책 보러가기]만
   const notes = done ? null : (
-    <TimeNotes elapsed={elapsed} canPopular={elapsed >= 40} onPopular={() => goResult('POPULAR')} />
+    <TimeNotes elapsed={elapsed} canPopular={elapsed >= 40} onPopular={() => goResult('POPULAR', 'SLOW')} />
   )
 
   // ── S10 추천 로딩 + S10-1 호롱이 이야기 (한 화면) ──

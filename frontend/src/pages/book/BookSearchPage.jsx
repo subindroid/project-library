@@ -10,7 +10,7 @@ import HorongiFigure from '../../components/common/HorongiFigure'
 import PageHeader from '../../components/common/PageHeader'
 import Skeleton from '../../components/common/Skeleton'
 import { useAuth } from '../../context/AuthContext'
-import { AI_BOOK_LAST_KEY, AI_BOOK_RECENT_KEY } from '../../utils/aiBookSearchStorage'
+import { AI_BOOK_LAST_KEY, AI_BOOK_RECENT_KEY, TITLE_RECENT_KEY } from '../../utils/aiBookSearchStorage'
 
 // S14 책 검색: 탭 [제목·저자로] / [기억나는 내용으로](S14-2)
 // 탭은 주소 ?tab=memory 에, 제목·저자 검색어는 ?q= 에 둠 → S12 책 상세에 갔다가 뒤로 와도 같은 탭·같은 검색
@@ -102,7 +102,7 @@ function BookGroup({ title, books }) {
 // ── S14 [제목·저자로] (API-BOOK-02, 누구나) ──
 const TITLE_MAX = 100 // 서버 검색어 최대 글자 수와 같음
 const TITLE_PAGE = 20 // 한 번에 20권, [더 보기]로 20권씩 더
-const TITLE_RECENT_KEY = 'bookTitleRecent' // 최근 검색어 10개 (기기 저장, SB S14 ③)
+// 최근 검색어 10개 (기기 저장, SB S14 ③). 키 이름은 로그아웃 때 지우려고 aiBookSearchStorage에 둠
 const TITLE_RECENT_MAX = 10
 
 function loadTitleRecent() {
