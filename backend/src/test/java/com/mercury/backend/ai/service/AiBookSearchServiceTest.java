@@ -137,6 +137,31 @@ class AiBookSearchServiceTest {
         assertThat(receivedBody.get()).contains("구절");
     }
 
+    /* [BUG-13] AI가 related=false로 답하면 책을 같이 줬어도 버리고 빈 목록 (카카오도 안 불러요) */
+    @Test
+    void 책과_관계없는_글이라고_답하면_책을_줬어도_빈_목록() {
+        aiAnswer.set("""
+                {"related":false,"books":[
+                  {"title":"아몬드","author":"손원평","kind":"MATCH","reason":"이유"}]}
+                """);
+        AiBookSearchResponse res = service.search(ME, new AiBookSearchRequest("PLOT", "내일 주식 오를까"));
+
+        assertThat(res.matches()).isEmpty();
+        assertThat(res.similar()).isEmpty();
+        org.mockito.Mockito.verify(bookRepository, org.mockito.Mockito.never()).save(any(Book.class));
+        assertThat(receivedBody.get()).contains("related");               // JSON 모양에 새 칸이 실려 감
+    }
+
+    /* [BUG-13] related=true면 예전과 똑같이 */
+    @Test
+    void 책을_찾는_글이라고_답하면_예전처럼_나눠서_돌려준다() {
+        aiAnswer.set(AI_ANSWER.replace("{\"books\"", "{\"related\":true,\"books\""));
+        AiBookSearchResponse res = service.search(ME, new AiBookSearchRequest("PLOT", "주식 공부를 처음 시작하고 싶어"));
+
+        assertThat(res.matches()).extracting(AiBookSearchResponse.Item::title).containsExactly("아몬드");
+        assertThat(res.similar()).extracting(AiBookSearchResponse.Item::title).containsExactly("완득이");
+    }
+
     @Test
     void 책찾기_추론_정도를_설정하면_OpenAI_요청에_실려_간다_빈칸이면_안_보냄() {
         service.search(ME, new AiBookSearchRequest("QUOTE", "부끄러움 많은 생애를 보냈습니다"));

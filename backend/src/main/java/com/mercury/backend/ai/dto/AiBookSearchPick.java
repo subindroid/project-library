@@ -8,8 +8,15 @@ import java.util.List;
  */
 public record AiBookSearchPick(String title, String author, String kind, String reason) {
 
-    /* AI 답 전체 {"books":[…]} (BookSearchPrompt.schema()와 같은 모양) */
-    public record Answer(List<AiBookSearchPick> books) {
+    /*
+     * AI 답 전체 {"related":…, "books":[…]} (BookSearchPrompt.schema()와 같은 모양)
+     * [BUG-13] related = 책을 찾는 글이면 true. 칸이 없으면(null) 예전처럼 true로 봐요
+     */
+    public record Answer(Boolean related, List<AiBookSearchPick> books) {
+
+        public boolean unrelated() {
+            return Boolean.FALSE.equals(related);
+        }
     }
 
     /* 카카오 확인(7.1 BookMatcher)은 AiBookPick을 받아서 모양만 바꿔 넘겨요. 장르는 여기선 없음(null) */

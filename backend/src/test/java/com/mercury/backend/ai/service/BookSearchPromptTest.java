@@ -35,4 +35,21 @@ class BookSearchPromptTest {
         assertThat((List<String>) kind.get("enum")).containsExactly("MATCH", "SIMILAR");
         assertThat((List<String>) book.get("required")).containsExactly("title", "author", "kind", "reason");
     }
+
+    /* [BUG-13] related(책을 찾는 글인지)를 books보다 먼저, 둘 다 꼭 */
+    @Test
+    @SuppressWarnings("unchecked")
+    void 모양_related가_books보다_먼저_둘_다_필수() {
+        Map<String, Object> root = BookSearchPrompt.schema();
+        Map<String, Object> props = (Map<String, Object>) root.get("properties");
+        assertThat(props.keySet()).containsExactly("related", "books");
+        assertThat((Map<String, Object>) props.get("related")).containsEntry("type", "boolean");
+        assertThat((List<String>) root.get("required")).containsExactly("related", "books");
+    }
+
+    @Test
+    void 프롬프트_9번에_related_규칙() {
+        assertThat(BookSearchPrompt.system(BookSearchMode.PLOT)).contains("related").contains("주식");
+        assertThat(BookSearchPrompt.system(BookSearchMode.QUOTE)).contains("related").contains("주식");
+    }
 }
