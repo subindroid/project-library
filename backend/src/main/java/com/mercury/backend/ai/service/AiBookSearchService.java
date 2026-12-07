@@ -89,7 +89,7 @@ public class AiBookSearchService {
         return new AiBookSearchResponse(mode.name(), matches, similar);
     }
 
-    /* OpenAI에 묻고 답 읽기. 실패는 503, 0권은 빈 목록 (책과 관계없는 글이면 AI가 []를 줘요, 프롬프트 9번) */
+    /* OpenAI에 묻고 답 읽기. 실패는 503, 0권은 빈 목록 (책과 관계없는 글이면 related=false → 빈 목록, 프롬프트 9번) */
     private List<AiBookSearchPick> askAi(BookSearchMode mode, String text) {
         ChatOptions options = new ChatOptions(Duration.ofSeconds(mode.aiSeconds()), reasoningEffort);
         apiUsageService.tryUse(ApiName.AI);                 // 세기만 (한도 없음, [11/12])
@@ -99,6 +99,12 @@ public class AiBookSearchService {
             log.info("AI 책찾기 OpenAI: {}ms, 토큰 입력 {} 출력 {}", result.elapsedMillis(), result.promptTokens(),
                     result.completionTokens());
             AiBookSearchPick.Answer answer = jsonMapper.readValue(result.content(), AiBookSearchPick.Answer.class);
+            if (answer.unrelated()) {
+                // [BUG-13] AI가 "책을 찾는 글이 아님"이라고 답함 → 책을 줬어도 버리고 빈 목록 → 화면 "찾지 못했어요"
+                log.info("AI 책찾기 {}: 책과 관계없는 글로 판단 → 빈 목록 (AI가 준 {}권 버림)", mode,
+                        answer.books() == null ? 0 : answer.books().size());
+                return List.of();
+            }
             return answer.books() == null ? List.of() : answer.books().stream()
                     .filter(p -> p != null && p.title() != null && !p.title().isBlank())
                     .limit(BookSearchPrompt.ASK_COUNT)

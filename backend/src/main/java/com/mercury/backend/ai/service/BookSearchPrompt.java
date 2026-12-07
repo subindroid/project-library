@@ -28,7 +28,11 @@ public final class BookSearchPrompt {
         return PromptTemplate.fill(PromptTemplate.load(USER_FILE), Map.of("TEXT", text));
     }
 
-    /* {"books":[{"title","author","kind","reason"}]} (7.1 RecommendPrompt.schema에서 genre → kind) */
+    /*
+     * {"related":true/false, "books":[{"title","author","kind","reason"}]} (7.1 RecommendPrompt.schema에서 genre → kind)
+     * [BUG-13] related = 책을 찾는 글인지 AI가 먼저 답하는 칸. 칸 순서대로 답을 쓰니까 books보다 앞에 둠
+     *          false면 서버가 books를 버리고 빈 목록 (AiBookSearchService.askAi)
+     */
     public static Map<String, Object> schema() {
         Map<String, Object> book = new LinkedHashMap<>();
         book.put("type", "object");
@@ -42,8 +46,11 @@ public final class BookSearchPrompt {
 
         Map<String, Object> root = new LinkedHashMap<>();
         root.put("type", "object");
-        root.put("properties", Map.of("books", Map.of("type", "array", "items", book)));
-        root.put("required", List.of("books"));
+        Map<String, Object> props = new LinkedHashMap<>();
+        props.put("related", Map.of("type", "boolean"));
+        props.put("books", Map.of("type", "array", "items", book));
+        root.put("properties", props);
+        root.put("required", List.of("related", "books"));
         root.put("additionalProperties", false);
         return root;
     }
