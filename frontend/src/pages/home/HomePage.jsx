@@ -87,7 +87,8 @@ export default function HomePage() {
   const [eventCount, setEventCount] = useState(null) // null = 받는 중·실패 → '-'
     const [programCount, setProgramCount] = useState(null) // 진행 중 책 프로그램 수 (8.8 띠). null = 받는 중·실패 → '-'
   // 지금 열린 도서관: { label: 범위 이름, count: 수 }. count null = 받는 중·실패 → '-곳'
-  const [openInfo, setOpenInfo] = useState({ label: null, count: null })
+  // params = 센 범위 그대로 S2에 넘겨서, 눌렀을 때 같은 조건으로 바로 검색 (12/7 QA BUG-15)
+  const [openInfo, setOpenInfo] = useState({ label: null, count: null, params: null })
 
   // 범위 정하고 → S2 [지금 운영 중]과 같은 조건(quick=OPEN_NOW) + 범위, size 0 → totalCount만
   useEffect(() => {
@@ -95,7 +96,7 @@ export default function HomePage() {
     decideOpenScope()
       .then(({ label, params }) =>
         searchLibraries({ quick: 'OPEN_NOW', size: 0, ...params }).then((data) => {
-          if (!ignore) setOpenInfo({ label, count: data.totalCount })
+          if (!ignore) setOpenInfo({ label, count: data.totalCount, params })
         }),
       )
       .catch(() => {}) // 실패해도 홈은 조용히 '-곳'
@@ -171,7 +172,7 @@ export default function HomePage() {
       {/* 12/2 피드백: 칸 사이 여백 넓게(gap-7), 공지는 맨 위 말고 추천 띠 아래, 책 찾기는 책 칸 위로
           히어로는 헤더에 바로 붙임(위 여백 0, 12/3 승은) */}
       <div className="flex flex-col gap-7 px-4 pb-4">
-        <HeroCard openCount={openInfo.count} openScope={openInfo.label} todayBook={todayBook} />
+        <HeroCard openCount={openInfo.count} openScope={openInfo.label} openParams={openInfo.params} todayBook={todayBook} />
         <EventSummaryCard eventCount={eventCount} programCount={programCount} />
         <RecommendCard />
         {notice === undefined ? <Skeleton className="h-11 w-full rounded-xl" /> : <NoticeBanner notice={notice} />}
