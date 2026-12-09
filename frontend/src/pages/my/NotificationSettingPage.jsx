@@ -25,12 +25,8 @@ const ITEMS = [
     title: '월 1회 내 또래 인기 도서',
     desc: '매달 내 성별·연령대에서 많이 읽은 책을 알려 드려요',
   },
-  {
-    key: 'reviewEnabled',
-    field: 'pushReviewEnabled',
-    title: '리뷰 남기기 알림',
-    desc: '별점만 준 책은 3일 뒤 한 번 알려 드려요',
-  },
+  // '리뷰 남기기 알림'(NOTI-04, 선택)은 보내는 서버 기능이 없어 스위치만 있던 것이라 뺌 (12/9).
+  // 서버 칸(pushReviewEnabled)은 그대로 둠 → 기능이 생기면 이 자리에 항목 하나만 되살리면 됨
 ]
 
 // 이 기기 알림 상태별 안내 (CHECKING · OFF는 버튼과 같이)
